@@ -14,6 +14,7 @@ import {tale} from './tale.js';
 import {phone} from './phone.js';
 import {book} from './book.js';
 const {H:UH,CH,BX,TH,HALF}=M;
+if(/[?&]dev\b/.test(location.search)) window.__test=true; // for trying things out by hand
 const EYE=1.62, START={x:1.2,z:3.35,yaw:1.60,pitch:-.03}; const $=i=>document.getElementById(i), still=!!window.__still, touch=matchMedia('(pointer:coarse)').matches, canvas=$('view'), stage=$('stage'), lying=matchMedia('(pointer:coarse) and (orientation:portrait)');
 // a finger on the glass -> the place on the game's own sheet, which may lie on its side
 const at=e=>{ const b=stage.getBoundingClientRect(); return lying.matches?{x:e.clientY-b.top,y:b.right-e.clientX}:{x:e.clientX-b.left,y:e.clientY-b.top}; };
