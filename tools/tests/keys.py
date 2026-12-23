@@ -1,0 +1,13 @@
+# the keys of a computer, and silence when the page is hidden
+import asyncio,http.server,threading,functools,os
+from playwright.async_api import async_playwright
+class Q(http.server.SimpleHTTPRequestHandler):
+    def log_message(s,*a): pass
+srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Q,directory=os.environ.get('VDIR','/home/claude/work/maze/site'))); threading.Thread(target=srv.serve_forever,daemon=True).start()
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-angle=swiftshader','--use-gl=angle','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-sandbox']); c=await b.new_context(viewport={'width':480,'height':300},locale='ko-KR'); pg=await c.new_page(); bad=[]; pg.on('pageerror',lambda e: bad.append('E '+str(e)[:300])); await pg.add_init_script('window.__test=true;window.__seed=5;const A0=window.AudioContext;window.AudioContext=class extends A0{constructor(...a){super(...a);window.__ac=this;}};'); await pg.goto(f'http://127.0.0.1:{srv.server_port}/index.html'); await pg.wait_for_function("window.__ready===true",timeout=200000); await pg.wait_for_timeout(1500)
+        say=lambda: pg.evaluate("document.getElementById('say').textContent"); print('hint',await pg.evaluate("document.getElementById('hint').textContent")); await pg.keyboard.press('KeyE'); await pg.wait_for_timeout(900); print('E:',await say()); await pg.keyboard.press('KeyC'); await pg.wait_for_timeout(700); print('C:',await say(),await pg.evaluate("document.body.className")); await pg.keyboard.press('KeyC'); await pg.keyboard.press('KeyF'); await pg.wait_for_timeout(500); print('F:',await pg.evaluate("document.getElementById('lamp').getAttribute('aria-pressed')")); await pg.keyboard.press('KeyM'); await pg.wait_for_timeout(300); print('M:',await pg.evaluate("document.getElementById('mute').getAttribute('aria-label')")); await pg.keyboard.press('KeyM')
+        await pg.keyboard.down('KeyW'); await pg.wait_for_timeout(2500); await pg.keyboard.up('KeyW'); print('walked to',await pg.evaluate("[window.__game.me.x.toFixed(2),window.__game.me.z.toFixed(2)].join()"))
+        print('sound state',await pg.evaluate("(async()=>{ const S={state:()=>window.__ac?.state},a=S.state(); Object.defineProperty(document,'hidden',{configurable:true,get:()=>true}); document.dispatchEvent(new Event('visibilitychange')); await new Promise(r=>setTimeout(r,500)); const b=S.state?.(); Object.defineProperty(document,'hidden',{configurable:true,get:()=>false}); document.dispatchEvent(new Event('visibilitychange')); await new Promise(r=>setTimeout(r,500)); return [a,b,S.state?.()].join(' / '); })()"),'problems',bad); await b.close()
+asyncio.run(main())

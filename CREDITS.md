@@ -1,0 +1,54 @@
+# 출처와 사용 조건
+
+게임에 들어간 자료 가운데 다른 사람이 만든 것과 만든 도구입니다.
+
+## 자동차 (CC BY 4.0)
+
+만든 사람: [Daniel Zhabotinsky](https://sketchfab.com/DanielZhabotinsky). 조건은 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)이고, 이 게임에서는 면 수를 줄이고 색과 재질, 번호판을 고쳐 썼습니다.
+
+- [Generic sedan 2010 - Low poly model](https://sketchfab.com/3d-models/generic-sedan-2010-low-poly-model-7fd6e15785fa4aa9bfd6e31eb7c97ba6)
+- [Japanese sedan '86 - Low poly model](https://sketchfab.com/3d-models/japanese-sedan-86-low-poly-model-5c17c582ef9549798f694b660feea42a)
+- [City Compact '95 - Low poly model](https://sketchfab.com/3d-models/city-compact-95-low-poly-model-122a22d210234596ad23623588d0d166)
+- [Old Chevy van - Low poly model](https://sketchfab.com/3d-models/old-chevy-van-low-poly-model-09d718c9cf72401b8534d265a06a803f)
+
+## 물건과 표면 (CC0)
+
+[Poly Haven](https://polyhaven.com)의 모델과 표면 사진입니다.
+
+- 물건: covered_car, WetFloorSign_01, cardboard_box_01, hand_truck, korean_fire_extinguisher_01, metal_trash_can, old_tyre, plastic_crate_01, power_box_01, security_camera_01, trashbag, utility_box_01, wheelchair_01, wooden_ladder
+- 표면: concrete_floor_worn_001, concrete_wall_006, concrete_wall_008, concrete_wall_009, garage_floor, painted_plaster_wall, decrepit_wallpaper, dirty_carpet, ceiling_interior
+
+## 소리 (CC0)
+
+발소리, 문소리, 두드리는 소리는 [Kenney](https://kenney.nl)의 Impact Sounds와 RPG Audio입니다.
+
+괴물 소리는 [Freesound](https://freesound.org)의 녹음을 FSD50K 자료에서 받아 자르고 높낮이를 바꿔 썼습니다.
+
+| 번호 | 제목 | 올린 사람 |
+|---|---|---|
+| [65620](https://freesound.org/s/65620/) | Inhale_10115a.wav | otherthings |
+| [104031](https://freesound.org/s/104031/) | Scream4_High.aif | RutgerMuller |
+| [104032](https://freesound.org/s/104032/) | Scream5_Hissy.aif | RutgerMuller |
+| [110140](https://freesound.org/s/110140/) | Scary scream 2.wav | Ryding |
+| [110141](https://freesound.org/s/110141/) | Scary scream 3.wav | Ryding |
+| [160828](https://freesound.org/s/160828/) | Bone slowly being broken.wav | animationIsaac |
+| [185069](https://freesound.org/s/185069/) | dragonroar.wav | juryduty |
+| [221650](https://freesound.org/s/221650/) | Footstep Drag Indoors .wav | abbahoot |
+| [261336](https://freesound.org/s/261336/) | Slowmo Voice Growl.wav | Stereo Surgeon |
+| [326930](https://freesound.org/s/326930/) | Knuckles Clicking.wav | BuddyGuyTrask |
+| [364481](https://freesound.org/s/364481/) | Mujer_Llorando_s.wav | Samusasi |
+| [389708](https://freesound.org/s/389708/) | Large Angry Cats.wav | suspensiondigital |
+| [389805](https://freesound.org/s/389805/) | Tearing Cotton Cloth.wav | krnash |
+| [412036](https://freesound.org/s/412036/) | keys.mp3 | Spooky72 |
+| [426229](https://freesound.org/s/426229/) | zombie breath | derjuli |
+| [433735](https://freesound.org/s/433735/) | TiffanyMarzVO_Shrieker_Screeching_Screaming_Nazgul_Demon_Voice.wav | Voices_Of_Marz |
+
+기는 것의 목 울림, 경비원의 휘파람(아리랑), 심장 소리, 형광등과 환풍기 소리는 계산해서 만든 소리입니다.
+
+## 괴물 모델
+
+긴 사람, 기는 것, 경비원, 젖은 여자는 [Tripo](https://www.tripo3d.ai)로 모델과 기본 움직임을 만든 다음 면 수를 줄이고 색을 다시 칠했습니다. 덮개는 천을 계산해서 만들었습니다.
+
+## 글꼴
+
+표지판과 안내문 그림에는 [Noto Sans KR](https://fonts.google.com/noto/specimen/Noto+Sans+KR)(SIL OFL 1.1)을 썼습니다.
