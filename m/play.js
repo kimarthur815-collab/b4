@@ -8,7 +8,7 @@ export function game(app,MK){
   const KEPT='b4-head'; let HEAD={}; try{ HEAD=JSON.parse(localStorage.getItem(KEPT))||{}; }catch(e){} const LAST={}; G.with=(t,k)=>t+(k&&!app.touch?` (${k})`:'');
   G.think=(id,text,k,{s=3.4,max=2,gap=14,now=false}={})=>{ if((HEAD[id]||0)>=max||G.t-(LAST[id]??-999)<gap||(!now&&performance.now()<sayEnd)) return false; LAST[id]=G.t; HEAD[id]=(HEAD[id]||0)+1; if(max<90) try{ localStorage.setItem(KEPT,JSON.stringify(HEAD)); }catch(e){} say(G.with(text,k),s); return true; };
   // ---------- where something is, said in words
-  const side=(x,z)=>{ const dx=x-me.x,dz=z-me.z,a=Math.atan2(dx*Math.cos(me.yaw)+dz*Math.sin(me.yaw),dx*Math.sin(me.yaw)-dz*Math.cos(me.yaw))*180/Math.PI, b=Math.abs(a), r=a>0?'오른쪽':'왼쪽'; return b<24?'앞쪽':b<66?r+' 앞':b<114?r:b<156?r+' 뒤':'뒤쪽'; }, howFar=d=>d<9?'바로 근처야':d<20?'가까워':d<34?'조금 멀어':'멀어'; G.where=(x,z)=>`${side(x,z)}이야. ${howFar(Math.hypot(x-me.x,z-me.z))}`.replace('뒤이야','뒤야');
+  const side=(x,z)=>{ const dx=x-me.x,dz=z-me.z,a=Math.atan2(dx*Math.cos(me.yaw)+dz*Math.sin(me.yaw),dx*Math.sin(me.yaw)-dz*Math.cos(me.yaw))*180/Math.PI, b=Math.abs(a), r=a>0?'오른쪽':'왼쪽'; return b<24?'앞쪽':b<66?r+' 앞':b<114?r:b<156?r+' 뒤':'뒤쪽'; }, howFar=d=>d<9?'바로 근처야':d<20?'가까워':d<34?'조금 멀어':'멀어'; G.side=side; G.where=(x,z)=>`${side(x,z)}이야. ${howFar(Math.hypot(x-me.x,z-me.z))}`.replace('뒤이야','뒤야');
   G.key=()=>{ if(G.t<G.next||G.hold||app.hide?.on) return; G.next=G.t+1.25; G.ask=0; snd.click(); { const b=$('key'); b?.classList.add('lit'); setTimeout(()=>b?.classList.remove('lit'),1500); } setTimeout(()=>{ if(!G.hold) app.lift?.call(); },320); };
   // ---------- light dies for a moment
   function blink(){ G.veil=.46; snd.blink(); buzz(30); }
@@ -29,17 +29,17 @@ export function game(app,MK){
   const floorOf=(x,z)=>M.isCabin(cell(x),cell(z))?0:M.zone(cell(x),cell(z))===2?1:wetAt(x,z)?2:0;
   // ---------- a new floor. the places that must not change are asked for from those who built there
   G.keepers=[]; G.rekeep=()=>{ G.keep=new Set(); for(const f of G.keepers) for(const k of f()) G.keep.add(k); };
-  G.enter=(first,riding)=>{ app.HU?.clear(); app.hide?.reset(); app.gear?.rest(); if(!riding) Object.assign(me,{x:app.START.x,z:app.START.z,yaw:app.START.yaw,pitch:app.START.pitch,ty:app.START.yaw,tp:app.START.pitch,vx:0,vz:0}); SEEN.clear(); TRAIL.length=0; LEFT.length=0; was=null; G.man=null; HERE.extra=[]; const k=RUN.lv?.7:1; G.stirAt=G.t+rand(24,34)*k; G.echoAt=G.t+rand(26,40)*k; G.manAt=G.t+(first&&!RUN.lv?rand(100,140):rand(28,55)); S=M.viewSet(me.x,me.z); app.lift?.enter(first,riding); app.phone?.enter(first); app.book?.record(); };
+  G.enter=(first,riding)=>{ app.guide?.off(); app.HU?.clear(); app.hide?.reset(); app.gear?.rest(); if(!riding) Object.assign(me,{x:app.START.x,z:app.START.z,yaw:app.START.yaw,pitch:app.START.pitch,ty:app.START.yaw,tp:app.START.pitch,vx:0,vz:0}); SEEN.clear(); TRAIL.length=0; LEFT.length=0; was=null; G.man=null; HERE.extra=[]; const k=RUN.lv?.7:1; G.stirAt=G.t+rand(24,34)*k; G.echoAt=G.t+rand(26,40)*k; G.manAt=G.t+(first&&!RUN.lv?rand(100,140):rand(28,55)); S=M.viewSet(me.x,me.z); app.lift?.enter(first,riding); app.phone?.enter(first); app.book?.record(); };
   const wait=s=>new Promise(r=>setTimeout(r,s*1000));
   // caught: everything goes black, and you wake in the elevator that brought you; its doors open once more. the maze is the same, the elevator that waits is not where it was
   G.fall=async(who,done)=>{ const f=$('floor'); f.className='cut on'; f.innerHTML=''; act(null); snd.heart?.(); G.dark=true; app.veil(1); G.veil=0; try{ await wait(.3); done(); RUN.n=(RUN.n||0)+1; app.save(); G.enter(false); note('wakes',who); await wait(.05); const t0=performance.now(), go=app.light(); await wait(2.4); const h=document.createElement('b'),p=document.createElement('p'); h.textContent='…정신을 차려 보니, 또 엘리베이터 안이야'; p.textContent=app.HU?.how?.(who)||''; f.append(h,p); f.className='cut on wake'; await wait(.05); f.className='on wake text'; await go; await wait(Math.max(.2,7-(performance.now()-t0)/1000)); }catch(e){ console.error(e); } G.dark=false; app.lift?.doors(); await wait(.25); f.className='wake'; G.hold=false; G.next=G.t+.6; setTimeout(()=>{ if(!G.hold){ f.innerHTML=''; f.className=''; } },1500); };
-  let now=null, offT=0; const OUT={text:'나오기',thin:1,run:()=>app.hide.leave()}, act=o=>{ o=o||null; G.open=!!(o&&o.ride); if((o&&o.text)!==(now&&now.text)){ const b=$('act'); if(b){ b.hidden=!o; if(o){ b.textContent=o.text; b.classList.toggle('thin',!!o.thin); } } } now=o; };
+  let now=null, offT=0; const OUT={text:'나오기',thin:1,run:()=>app.hide.leave()}, act=o=>{ o=o||null; G.open=!!(o&&o.ride); if((o&&o.text)!==(now&&now.text)){ const b=$('act'); if(b){ b.hidden=!o; if(o){ b.textContent=o.text; b.classList.toggle('thin',!!o.thin); b.classList.toggle('mash',!!o.mash); } } } now=o; };
   // what can be done here, the most important first
   G.more=[]; function offers(){ if(G.hold||MK.on||app.hide?.moving()) return act(null); find(); if(now&&!app.touch&&app.phone?.wants(now)) $('act').hidden=true; else if(now) $('act').hidden=false; }
   function find(){ if(app.hide?.on) return act(OUT); for(const f of G.more){ const o=f(); if(o) return act(o); } if(app.gear&&app.gear.bat<.97){ const e=app.gear.find(); if(e) return act({text:'건전지 꺼내기',id:'bat',run:()=>{ app.gear.take(e); offT=0; }}); } const s=app.hide?.find(); act(s?{text:s.kind==='car'?'차 밑에 숨기':'사물함에 숨기',id:s.kind,thin:1,run:()=>app.hide.enter(s)}:null); }
   // what one thinks when something can be done, or has to be
-  const IDEA={ride:'왔다, 엘리베이터야. 올라가자',bat:'비상조명등이다. 건전지가 들어 있을 거야',car:'급하면 이 차 밑에 숨을 수 있겠어',locker:'급하면 이 사물함에 숨을 수 있겠어'}; let mindT=0;
-  function mind(dt){ if((mindT-=dt)>0) return; mindT=.35; if(G.hold||G.read||MK.on||app.phone?.busy()||app.HU?.scene) return; if(app.lift?.ride) return; const L=(app.HU?.list||[]).filter(b=>!b.tame), h=app.hide;
+  const IDEA={ride:'엘리베이터다! 빨리 문부터 닫자',bat:'비상조명등이다. 건전지가 들어 있을 거야',car:'급하면 이 차 밑에 숨을 수 있겠어',locker:'급하면 이 사물함에 숨을 수 있겠어'}; let mindT=0;
+  function mind(dt){ if((mindT-=dt)>0) return; mindT=.35; if(G.hold||G.read||MK.on||app.phone?.busy()||app.HU?.scene) return; if(app.lift?.ride||(app.lift?.within?.()&&now?.ride&&(HEAD['do-ride']||0)>1)) return; const L=(app.HU?.list||[]).filter(b=>!b.tame), h=app.hide;
     if(h?.on){ if(h.moving()) return; const d=app.HU?.close?.()??99; if(d<6&&!h.held) G.think('hold','온다… 숨 참아','스페이스',{max:3,gap:20,now:true,s:2.4}); else if(d>13&&h.t>8) G.think('out','…갔나? 이제 나가자','E',{max:2,gap:30}); return; }
     if(me.run<.2&&!app.gear?.tired&&L.some(b=>(b.mode==='chase'||b.mode==='rush')&&Math.hypot(b.x-me.x,b.z-me.z)<15)){ G.think('run','뛰어!!','Shift',{max:3,gap:40,now:true,s:2}); return; }
     if(now){ const k=now.ride?'ride':now.id; if(IDEA[k]) G.think('do-'+k,IDEA[k],'E',{max:2,gap:25}); return; }
@@ -62,7 +62,7 @@ export function game(app,MK){
       if(G.t>G.stirAt){ G.stirAt=G.t+(stir()?rand(38,70)*(1-.45*odd):4); }
       if(G.t>G.echoAt){ G.echoAt=G.t+(LEFT.length<6&&echo()?rand(45,80)*(1-.35*odd):6); } for(const e of LEFT) if(!e.met){ const q=Math.hypot(e.x-me.x,e.z-me.z); if(q<8.5&&app.inView(e.x,1.5,e.z,.4)&&S.has(key(cell(e.x+(me.x-e.x)*.12),cell(e.z+(me.z-e.z)*.12)))){ e.met=true; snd.sting(e.x,e.z); note('mark met'); } }
       if(!G.man&&G.t>G.manAt&&!app.HU?.busy()){ if(!stand()) G.manAt=G.t+3; } }
-    if(G.ask&&G.t>G.ask&&!G.hold&&!app.lift?.ride){ G.ask=0; say(G.with('엘리베이터를 불러 보자. 띵 소리가 나는 쪽으로 가면 돼','E'),5); }
+    if(G.ask&&G.t>G.ask&&!G.hold&&!app.lift?.ride){ G.ask=0; say(G.with('엘리베이터를 불러 보자. 천장에 초록 등이 켜지면 따라가면 돼','E'),5); }
     if((offT-=dt)<0){ offT=.12; offers(); } mind(dt); if(!G.hold){ app.gear?.step(dt); app.hide?.step(dt); }
-    man(dt); app.HU?.step(dt); app.lift?.step(dt); if(!G.hold) app.phone?.step(dt); snd.listen(me,dt,{lamps:HERE.lamps,flick:app.flick(),veil:G.veil>0?0:1,odd}); };
+    man(dt); app.HU?.step(dt); app.lift?.step(dt); app.guide?.step(dt); if(!G.hold) app.phone?.step(dt); snd.listen(me,dt,{lamps:HERE.lamps,flick:app.flick(),veil:G.veil>0?0:1,odd}); };
   Object.assign(G,{stir,echo,stand,blink,say,SEEN,TRAIL,LEFT,sight:()=>S,wetAt}); return G; }

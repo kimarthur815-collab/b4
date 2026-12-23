@@ -32,7 +32,7 @@ export function sound(M){
   // the car answers: two short electronic chirps, and the lights click
   S.beep=(x,z)=>{ if(!ac) return; const t=T()+.03, to=place(x,z,2.1,19,1); for(const d of [0,.17]){ const g=gain(0,to); for(const [f,a] of [[2050,.5],[4100,.16],[6150,.07]]){ const o=ac.createOscillator(); o.type='square'; o.frequency.value=f; o.connect(gain(a*.32,g)); o.start(t+d); o.stop(t+d+.11); } g.gain.setValueAtTime(0,t+d); g.gain.linearRampToValueAtTime(1,t+d+.004); g.gain.setValueAtTime(1,t+d+.075); g.gain.linearRampToValueAtTime(0,t+d+.095); } };
   S.one=(k,x,z,vol=1,rate=1,reach=5,lp=0)=>{ if(!ac||!buf[k]) return; const to=place(x,z,vol,reach); play(buf[k],lp?filt('lowpass',lp,.5,to):to,rate); };
-  S.click=()=>S.one('click',undefined,undefined,.5,1.5);
+  S.relay=(x,z,v)=>S.one('click',x,z,v*rand(.8,1.1),rand(1.75,2.15),4,5200); S.click=()=>S.one('click',undefined,undefined,.5,1.5);
   // something heavy moves far behind
   S.grind=(x,z)=>{ if(!ac) return; const t=T(),to=place(x,z,1.7,9),g=gain(0,to),f=filt('bandpass',170,.6,g); play(noiseB(),f,1.4); env(g,[[t,0],[t+.25,.9],[t+.9,.6],[t+1.5,0]]); const g2=gain(0,to),f2=filt('bandpass',560,1.6,g2); play(S.wh,f2,.5); env(g2,[[t,0],[t+.3,.10],[t+1.1,.07],[t+1.45,0]]); if(buf.creak) play(buf.creak,filt('lowpass',1500,.5,gain(.5,to)),.42,t+.15); if(buf.thud) play(buf.thud,gain(.9,to),.62,t+1.35); if(buf.plate) play(buf.plate,filt('lowpass',1300,.5,gain(.30,to)),.5,t+1.36); };
   let nb=null; const noiseB=()=>nb||(nb=noise(3,true));

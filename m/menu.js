@@ -7,8 +7,8 @@ export function menu(app,FRONT){
   const mins=()=>Math.max(1,Math.round((RUN.t||0)/60)), floor=(n=RUN.lv)=>`지하 ${4-n%4}층`;
   // ---------- what can be done, and with what
   const pic=id=>`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${$(id).querySelector('svg').innerHTML.replace(/<path class="beam".*?\/?>(<\/path>)?/,'')}</svg>`;
-  const HOW=touch?[['걷기','화면 왼쪽을 끌기'],['뛰기','왼쪽을 원 밖으로 멀리 밀기'],['둘러보기','화면 오른쪽을 끌기'],['엘리베이터',pic('key')+'부르기. 띵 소리가 나는 쪽에 있다'],['손전등',pic('lamp')+'건전지는 벽에 걸린 비상조명등에 있다'],['숨기','사물함이나 차 가까이에서'],['숨 참기','숨어서 누르고 있기']]
-    :[['걷기','<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>'],['뛰기','<kbd>Shift</kbd>'],['둘러보기','마우스'],['엘리베이터','<kbd>E</kbd>부르기. 띵 소리가 나는 쪽에 있다'],['손전등','<kbd>F</kbd>건전지는 벽에 걸린 비상조명등에 있다'],['숨기, 전화','<kbd>E</kbd>'],['숨 참기','<kbd>스페이스</kbd>누르고 있기'],['메뉴','<kbd>Esc</kbd>']];
+  const HOW=touch?[['걷기','화면 왼쪽을 끌기'],['뛰기','왼쪽을 원 밖으로 멀리 밀기'],['둘러보기','화면 오른쪽을 끌기'],['엘리베이터',pic('key')+'부르기. 천장에 켜지는 초록 등을 따라간다'],['손전등',pic('lamp')+'건전지는 벽에 걸린 비상조명등에 있다'],['숨기','사물함이나 차 가까이에서'],['숨 참기','숨어서 누르고 있기']]
+    :[['걷기','<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>'],['뛰기','<kbd>Shift</kbd>'],['둘러보기','마우스'],['엘리베이터','<kbd>E</kbd>부르기. 천장에 켜지는 초록 등을 따라간다'],['손전등','<kbd>F</kbd>건전지는 벽에 걸린 비상조명등에 있다'],['숨기, 전화','<kbd>E</kbd>'],['숨 참기','<kbd>스페이스</kbd>누르고 있기'],['메뉴','<kbd>Esc</kbd>']];
   $('how').innerHTML=HOW.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
   // ---------- drawing it
   const sound=()=>{ $('loud').textContent=snd.on?'켬':'끔'; }; U.sound=sound;
