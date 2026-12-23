@@ -8,6 +8,9 @@ export function self(app,G){
   // what goes on all the time: which way the feet stand, and what the hands are at
   U.step=dt=>{ t+=dt; const v=Math.hypot(me.vx,me.vz); if(U.yaw===null) U.yaw=me.yaw; let to=me.yaw; if(v>.35){ const g=wrap(Math.atan2(me.vx,-me.vz)-me.yaw); to=me.yaw+clamp(Math.abs(g)>1.7?wrap(g+Math.PI):g,-.6,.6); turn=true; } const w=wrap(to-U.yaw); if(Math.abs(w)>.62) turn=true; if(turn){ U.yaw+=w*(1-Math.exp(-dt*(v>.35?8:5))); if(Math.abs(w)<.04) turn=false; }
     const k=1-Math.exp(-dt*9), H=app.hands||{}; lit+=((app.torch()?1:0)-lit)*k; tele+=((H.up||0)-tele)*k; cry+=((H.arms>.05?1:0)-cry)*k; };
+  // somebody who wears what you wear and has no face. only the round mirrors know him
+  let two=null, base=0; U.other=w=>{ if(!two){ body(); two=BO.make('me'); BO.list.splice(BO.list.indexOf(two),1); two.dark=1; two.s=1.03; two.fk(); base=Math.min(two.at('LeftToeBase')[1],two.at('RightToeBase')[1]); } const f=two, F=f.F; f.pose('look',2.6+.10*Math.sin(t*.37)); for(const s of ['Left','Right']) for(const b of ['Shoulder','Arm','ForeArm','Hand']){ const i=F.at[s+b]*4; for(let c=0;c<4;c++) f.q[i+c]=F.rest[i+c]; }
+    const H=F.at.Phone*3; for(let c=0;c<3;c++) F.off[H+c]=-F.fingerL[c]*HID; f.x=w.x; f.z=w.z; f.y=0; f.yaw=w.yaw; f.fk(); f.y=(base-Math.min(f.at('LeftToeBase')[1],f.at('RightToeBase')[1]))*f.s; f.look([w.q.p[0],w.q.p[1]-.1,w.q.p[2]],1,1.1,w.n>1?.20*ss(.4,3,w.t):0); f.send(); return f; };
   // the whole figure, only when it is about to be looked at
   U.pose=()=>{ const f=body(), F=f.F, v=Math.hypot(me.vx,me.vz), fw=(me.vx*Math.sin(U.yaw)-me.vz*Math.cos(U.yaw))<-.2?-1:1, w=ss(.12,.9,v), r=ss(2.2,4.2,v), ph=me.ph/6.2831853*fw, cp=Math.cos(cam.pitch), look=[Math.sin(cam.yaw)*cp,Math.sin(cam.pitch),-Math.cos(cam.yaw)*cp];
     f.pose('look',1.5+.22*Math.sin(t*.61)); if(w>0) f.pose('walk',ph*F.clips.walk.d,w); if(r>0) f.pose('run',ph*F.clips.run.d,r);

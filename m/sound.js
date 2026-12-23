@@ -91,6 +91,7 @@ export function sound(M){
   S.ping=()=>{ if(!ac) return; const to=gain(1,bus); to.connect(gain(.4,echo)); tone(1318.5,T(),.35,.24,to); tone(1975.5,T()+.13,.55,.22,to); };
   S.alarm=()=>{ if(!ac) return; const to=gain(.5,bus); to.connect(gain(.5,echo)); for(let k=0;k<5;k++){ const t=T()+k*.42; for(const [f,v] of [[1046,.20],[1318,.16]]){ const o=ac.createOscillator(),g=gain(0,to); o.type='square'; o.frequency.value=f; o.connect(g); o.start(t); o.stop(t+.3); env(g,[[t,0],[t+.01,v],[t+.24,v],[t+.27,0]]); } } };
   S.hush=()=>{ if(!ac) return; const t=T(),o=ac.createOscillator(),g=gain(0,bus); o.frequency.setValueAtTime(74,t); o.frequency.exponentialRampToValueAtTime(41,t+1.6); o.connect(g); o.start(t); o.stop(t+2.4); env(g,[[t,0],[t+.02,.30],[t+.5,.17],[t+2.3,0]]); S.one('gasp',undefined,undefined,.5,.72,5,1800); };
+  S.tap=(x,z)=>{ for(const k of [0,170,520]) setTimeout(()=>{ S.one('plate',x,z,.62*rand(.8,1.1),rand(2.25,2.45),7,6500); S.one('click',x,z,.55,1.15,7,5200); },k); };
   S.knock=(x,z)=>{ S.one('plate',x,z,1.4,.62,14,2600); S.one('thud',x,z,1.2,.9,14); };
   S.leave=()=>{ if(!ac) return; S.one('open',undefined,undefined,.75,.72); S.one('creak',undefined,undefined,.55,.6); setTimeout(()=>S.one('shut',undefined,undefined,.9,.6),5200); };
   // ---------- the elevator: its bell, doors, motor, buzzer and the voice in its ceiling ----------
