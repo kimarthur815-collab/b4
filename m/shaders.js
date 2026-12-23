@@ -16,7 +16,7 @@ void spots(vec4 l, out vec4 a, out vec4 b){ const vec2 A=vec2(2048.,1904.), B=ve
   if(l.y<63.5){ vec2 t=mod(l.xy,32.); a=vec4((t*TD+l.zw*(TD-1.)+.5)/A,(t*TI+l.zw*(TI-1.)+.5)/B); b=vec4((l.xy*TF+l.zw*(TF-1.)+.5)/C,(l.xy*TG+l.zw*(TG-1.)+.5)/B); }
   else { int k=int(l.x+.5), n=(((k>>6)&7)*8+((k>>2)&7))*4+(k&3); const vec2 q=vec2(.25,1.); vec2 t=vec2(float(n&127),float(32+(n>>7))), w=vec2(float(k&255),float(64+(k>>8))); a=vec4((t*TD*q+l.zw*(TD*q-1.)+.5)/A,(t*TI*q+l.zw*(TI*q-1.)+.5)/B); b=vec4((w*TF*q+l.zw*(TF*q-1.)+.5)/C,(w*TG*q+l.zw*(TG*q-1.)+.5)/B); } }
 `;
-// switches: 1 plain light, 2 no scans, 4 smooth surfaces, 8 clean, 16 dry floor, 32 dull metal, 64 no film curve, 128 lens pass follows
+// switches: 1 plain light, 2 no scans, 4 smooth surfaces, 8 clean, 16 dry floor, 32 dull metal, 64 no film curve, 128 lens pass follows, 256 several pictures are put together
 const PIC = `
 uniform sampler2DArray tCol, tNor, tGr; uniform highp sampler2DShadow tSh; const vec3 COOL=vec3(1.,1.04,.95);
 float blocked(vec3 p, vec3 n){ if(uSh.x<.5) return 1.; vec4 q=uSm*vec4(p+n*.015,1.); if(q.w<.15) return 1.; vec3 s=q.xyz/q.w*.5+.5; s.z-=.00012+.0009/q.w; float r=uSh.y; vec2 e=abs(s.xy-.5); if(max(e.x,e.y)>.497) return 1.; float c=0.; c+=texture(tSh,vec3(s.xy+vec2(-.9,-.4)*r,s.z)); c+=texture(tSh,vec3(s.xy+vec2(.4,-.9)*r,s.z)); c+=texture(tSh,vec3(s.xy+vec2(.9,.4)*r,s.z)); c+=texture(tSh,vec3(s.xy+vec2(-.4,.9)*r,s.z)); return c*.25; }
@@ -35,7 +35,8 @@ vec3 dusk(vec3 c, float d){ return mix(vec3(.0052,.0056,.0050)*exp(-d*.02),c,exp
 vec3 photo(vec3 c, vec3 p){ // thin dusty air, then a night photo: soft shoulder, lifted grain
   float d=distance(p.xz,uCam.xz); c=dusk(c,d); c*=uTone.x;
   if(OFF(64)) c=pow(clamp(c*1.2,0.,1.),vec3(1./2.2)); else { c=(c*(2.51*c+.055))/(c*(2.43*c+.59)+.14); c=pow(clamp(c,0.,1.),vec3(1./2.2)); c=mix(c,c*c*(3.-2.*c),.18); }
-  if(OFF(128)) return c;
+ 
+  if(OFF(128)) return OFF(256)?c+(hash(gl_FragCoord.xy)-.5)/255.:c;
   vec2 v=gl_FragCoord.xy*uPix.xy-.5; c*=1.-dot(v,v)*.42*uFx.z; float L=dot(c,vec3(.3,.6,.1)), g=hash(gl_FragCoord.xy)+hash(gl_FragCoord.xy+71.)-1.; return c+g*mix(.050,.018,smoothstep(0.,.5,L))*uFx.y; }
 `;
 // what a shiny surface sees: slab above, floor below, and the nearest tubes as real highlights
@@ -125,7 +126,7 @@ void main(){ vec4 t=texture(tMon,vec3(vU,vL.x)); vec3 a=t.rgb*t.rgb; float ao=t.
  ${m?`vec3 c=a*(E+hazard(vP,N)+torch(vP,N)); o=vec4(dusk(c,distance(vP.xz,uCam.xz)),distance(vP,uCam.xyz));`:`if(dot(N,V)<0.) N=-N; vec4 b=texture(tMoN,vec3(vU,vL.x)); if(!OFF(4)){ vec2 q=b.xy*2.-1.; vec3 px=dFdx(vP),py=dFdy(vP); vec2 ux=dFdx(vU),uy=dFdy(vU); vec3 qx=cross(py,N),qy=cross(N,px), T=qx*ux.x+qy*uy.x, B=qx*ux.y+qy*uy.y; float iv=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-20)); vec3 n2=normalize((T*q.x+B*q.y)*iv+N*sqrt(max(1.-dot(q,q),.02))); E*=clamp(1.+(n2.y-N.y)*.85,.30,1.8); N=n2; }
  vec3 ex=dFdx(N),ey=dFdy(N); float ro=clamp(b.b*(1.-vL.y),.05,1.); ro=min(sqrt(sqrt(ro*ro*ro*ro+min(.5*(dot(ex,ex)+dot(ey,ey)),.20))),1.); /* fine folds far away must not sparkle */ float g=1.-ro, skin=b.a, nv=max(dot(N,V),.04); E+=hazard(vP,N)*ao; vec3 c=a*E;
  if(uTor.w>.01){ vec3 l=normalize(uTor.xyz-vP), I=torch(vP,l), h=normalize(l+V); float nl=dot(N,l), nh=max(dot(N,h),0.); vec3 w=vec3(.34,.15,.10)*skin; c+=a*I*max((nl+w)/(1.+w),0.)*mix(.45,1.,ao); float al=max(ro*ro,.012), a2=al*al, d=nh*nh*(a2-1.)+1., F=.04+.96*pow(1.-max(dot(h,V),0.),5.), k=al*.5, G=.25/((nv*(1.-k)+k)*(max(nl,0.)*(1.-k)+k)); c+=I*max(nl,0.)*min(a2/(d*d)*F*G,OFF(32)?0.:14.)*ao; }
- if(!OFF(32)&&g>.12){ float F=(.04+.96*pow(1.-nv,5.))*g*g*ao; if(F>.002){ vec3 R=reflect(-V,N); c=c*(1.-F)+env(vP,R,g,clamp(dot(E,vec3(.33))/.035,0.,1.),0)*F; } } o=vec4(photo(c,vP),away(vP));`} }`;
+ if(!OFF(32)&&g>.12){ float F=(.04+.96*pow(1.-nv,5.))*g*g*ao; if(F>.002){ vec3 R=reflect(-V,N); c=c*(1.-F)+env(vP,R,g,clamp(dot(E,vec3(.33))/.035,0.,1.),0)*F; } } o=vec4(photo(c,vP),OFF(256)?0.:away(vP));`} }`;
 export const BODYD_VS = HEAD+BENT+`void main(){ vec3 p,n; bend(p,n); gl_Position=uVP*vec4(p,1.); }`;
 // a sheet over somebody: every moment of it is a page of places; two pages are mixed, and two movements when one runs into the other
 const PAGES = `layout(std140) uniform Bones { vec4 uBn[192]; vec4 uWho; vec4 uLo; vec4 uSp; vec4 uMore; }; uniform highp isampler2DArray tClk; // place rows | page a, page b, how far, 0 | columns, rows, 0, 0 | second movement | how much of the second
@@ -146,7 +147,7 @@ void main(){ vec3 N=normalize(vN), V=normalize(uCam.xyz-vP); if(dot(N,V)<0.) N=-
  // threads
  float fine=(1.-smoothstep(.00022,.00062,max(fw.x,fw.y)))*(1.-smoothstep(.7,1.2,distance(vP,uCam.xyz))); if(fine>.01){ vec2 w=sin(vM*6.2831853/.00155); float th=w.x*w.y; a*=1.+fine*.17*th; q+=fine*.16*cos(vM*6.2831853/.00155)*vec2(w.y,w.x); }
  vec4 E4=vE; vec3 E=whole(E4); if(!OFF(4)){ vec3 px=dFdx(vP),py=dFdy(vP); vec2 ux=dFdx(vM),uy=dFdy(vM); vec3 qx=cross(py,N),qy=cross(N,px); vec3 T=qx*ux.x+qy*uy.x,B=qx*ux.y+qy*uy.y; float iv=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-20)); vec3 n2=normalize((T*q.x+B*q.y)*iv+N*sqrt(max(1.-dot(q,q),.05))); E*=clamp(1.+(n2.y-N.y)*1.05,.25,1.9); N=n2; } if(OFF(1)) E=plain(N);
- E+=hazard(vP,N)*mix(.4,1.,vA)*smoothstep(2.35,2.9,distance(vP.xz,uCar.xy)); vec3 c=a*(E+torch(vP,N)); float nv=max(dot(N,V),0.); c+=a*E*pow(1.-nv,3.)*.55; o=vec4(photo(c,vP),away(vP)); }`;
+ E+=hazard(vP,N)*mix(.4,1.,vA)*smoothstep(2.35,2.9,distance(vP.xz,uCar.xy)); vec3 c=a*(E+torch(vP,N)); float nv=max(dot(N,V),0.); c+=a*E*pow(1.-nv,3.)*.55; o=vec4(photo(c,vP),OFF(256)?0.:away(vP)); }`;
 export const SHEETD_VS = HEAD+PAGES+`void main(){ int w=int(uLo.x); gl_Position=uVP*vec4(put(page(ivec2(gl_VertexID%w,gl_VertexID/w)).xyz),1.); }`;
 // the dark under a body, a soft round spot for every part that is close to the floor
 export const SPOT_VS = HEAD+`layout(location=0) in vec2 aQ; layout(location=1) in vec4 iA; out vec2 vQ; flat out float vK; void main(){ vQ=aQ; vK=iA.w; gl_Position=uVP*vec4(iA.x+aQ.x*iA.z,.003,iA.y+aQ.y*iA.z,1.); }`;
@@ -165,21 +166,73 @@ export const DARK_VS = (inst)=>HEAD+(inst?PLACE+`void main(){ gl_Position=uVP*ve
 export const DARK_FS = HEAD+`out vec4 o; void main(){ o=vec4(1.); }`;
 export const MARK_VS = HEAD+`layout(location=0) in vec3 aP; layout(location=1) in vec4 aL; layout(location=2) in vec3 aU; layout(location=3) in vec3 aN; out vec3 vP; out vec4 vL, vF; out vec3 vU; flat out vec3 vN; void main(){ vP=aP; spots(aL,vL,vF); vU=aU; vN=aN; gl_Position=uVP*vec4(aP,1.); }`;
 export const MARK_FS = HEAD+PIC+`uniform sampler2DArray tMk; in vec3 vP; in vec4 vL, vF; in vec3 vU; flat in vec3 vN; out vec4 o; void main(){ float m=texture(tMk,vU).r; if(m<.02) discard; vec2 q=abs(vN.y)>.5?vP.xz:abs(vN.x)>.5?vP.zy:vP.xy; float g=texture(tCol,vec3(q*.95,3.)).g*.55+texture(tCol,vec3(q*2.7+.3,4.)).g*.45; vec3 t_=texture(tNor,vec3(q*1.9,4.)).xyz; vec2 gr=floor(q*620.); float gn=fract(sin(dot(mod(gr,97.),vec2(12.9898,78.233)))*43758.5453); float a=smoothstep(.30,.86,m*1.02+(g-.63)*3.4+(t_.x+t_.y-1.)*1.5+(gn-.5)*.42)*.93*smoothstep(.02,.24,m); vec3 E=whole(abs(vN.y)>.5?lightFlat(vP.xz,0.):lightWall(vL,vF,vP.xz)); if(OFF(1)) E=plain(vN); E+=hazard(vP,vN)+torch(vP,vN); o=vec4(photo(vec3(.46,.040,.030)*(.7+.6*g)*E,vP),a); }`;
-export const LENS_VS = `#version 300 es
-precision highp float; uniform highp sampler2D tScene; uniform vec4 uBlur; out vec2 vQ; flat out float vFoc;
-void main(){ vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.); vQ=p; gl_Position=vec4(p,0.,1.); vFoc=0.; if(uBlur.x>0.){ float s=0.; for(int i=0;i<15;i++){ vec2 u=vec2(.5)+vec2(float(i%5)-2.,float(i/5)-1.)*vec2(.045,.03); float a=textureLod(tScene,u,0.).a; s+=(1.-a)/max(3.*a,.01); } vFoc=s/15.; } }`;
-export const LENS_FS = `#version 300 es
-precision highp float; precision highp int; uniform highp sampler2D tScene; uniform vec4 uSz, uLens, uBlur, uLook; uniform mat4 uPrev; uniform vec3 uEye, uR, uU, uF; in vec2 vQ; flat in float vFoc; out vec4 o; // size | bend, colour shift, corners, grain | focus, motion, sharpen, samples | style, time, seed
+// inside a locker: a steel door a hand's breadth before the eyes, with slots stamped into it. worked out for every point of the picture, so that the near edges are soft, as they are for an eye that looks past them, and the lamps outside throw their light through the slots
+export const LOCK_VS = `#version 300 es
+out vec2 vQ; void main(){ vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.); vQ=p; gl_Position=vec4(p,0.,1.); }`;
+export const LOCK_FS = HEAD+PIC+`
+uniform vec4 uBox, uFr; uniform vec3 uR, uU, uF; uniform vec4 uLp[4], uLa[4], uLc[4]; in vec2 vQ; out vec4 o; // where the locker stands, its turn | place before the door, how much light somebody takes away | lamps: place and how much of it arrives, axis and flicker, colour
+const float X=.318, BACK=-.242, DOOR=.238, TOP=1.862, MID=1.562, STEP=.050, OPEN=.0165, WIDE=.176;
+const vec3 PAINT=vec3(.150,.178,.165);
+float line(vec2 p, vec2 a, vec2 b){ vec2 d=b-a; return length(p-a-d*clamp(dot(p-a,d)/dot(d,d),0.,1.)); }
+// how far a point of the door is from the edge of the nearest slot; k: which one
+float slot(vec2 q, out float mid){ float k=clamp(floor((q.y-MID)/STEP+.5),-3.,3.); mid=MID+k*STEP; const float r=.011; vec2 d=vec2(abs(q.x)-WIDE+r,abs(q.y-mid)-OPEN+r); return length(max(d,0.))+min(max(d.x,d.y),0.)-r; }
+// light of the lamps on a point inside, through the slots
+vec3 through(vec3 p, vec3 n){ vec3 s=vec3(0.); for(int k=0;k<4;k++){ if(uLp[k].w<.002) continue; vec3 l=uLp[k].xyz-p; if(l.z<.01) continue; float d2=dot(l,l), c=dot(n,l)*inversesqrt(d2); if(c<=0.) continue; float u=(DOOR-p.z)/l.z; vec3 q=p+l*u; float m, w=length(q-p), b=.0016+.010*w, e=slot(q.xy,m); float v=smoothstep(b,-b,e+.0035)*smoothstep(-b,b,m+OPEN-.008-q.y-l.y/l.z*.015); s+=uLc[k].rgb*(uLa[k].w>.5?uTone.y:1.)*(uLp[k].w*uLc[k].w/d2*c*v); } return s; }
+void main(){ vec3 d=uF+uR*vQ.x+uU*vQ.y; float c=uBox.z, s=uBox.w; vec2 q=uCam.xz-uBox.xy; vec3 O=vec3(c*q.x-s*q.y,uCam.y,s*q.x+c*q.y), D=vec3(c*d.x-s*d.z,d.y,s*d.x+c*d.z);
+ vec3 t3=vec3(((D.x>0.?X:-X)-O.x)/D.x,((D.y>0.?TOP:.045)-O.y)/D.y,((D.z>0.?DOOR:BACK)-O.z)/D.z); float t=min(t3.x,min(t3.y,t3.z)); vec3 P=O+D*t; bool door=t==t3.z&&D.z>0.; vec3 N=t==t3.x?vec3(-sign(D.x),0.,0.):t==t3.y?vec3(0.,-sign(D.y),0.):vec3(0.,0.,-sign(D.z));
+ // what the room outside gives: from above, thrown back by the floor
+ vec3 up=whole(lightFlat(uFr.xy,0.))*1.35*uFr.z, dn=whole(lightFlat(uFr.xy,1.))*uFr.z; vec2 w=abs(N.x)>.5?P.zy:abs(N.y)>.5?P.xz:P.xy; float g1=texture(tCol,vec3(w*1.7+.31,3.)).g, g2=texture(tCol,vec3(w*.45+.7,4.)).g, g3=texture(tCol,vec3(w*5.1,4.)).g;
+ vec3 a=PAINT*mix(.62,1.18,g1)*mix(.80,1.12,g2); float rust=smoothstep(.62,.80,g2*.62+g3*.40+.10*smoothstep(1.35,1.0,P.y)); a=mix(a,vec3(.115,.050,.022)*(.6+.8*g3),rust*.85); a*=1.-.22*smoothstep(.50,.66,g3)*(1.-rust);
+ float near=exp(-pow((P.y-MID)/.23,2.)), al=1.; vec3 E=(up*.6+dn*1.6)*(.052+.062*near)+vec3(.00035); 
+ if(door){ float m, e=slot(P.xy,m), b=.0030; al=smoothstep(-b,b,e); // open where there is a slot; the sheet is bent outwards above it and hangs over the upper part
+   float yl=m+OPEN, u=(yl-P.y)/max(D.y*.0+1.,1.); vec2 r=D.yz/D.z; float yo=P.y+r.x*.016, hood=smoothstep(-b*.8,b*.8,yo-(yl-.0095)); 
+   // where the ray meets that bent piece: lit by the floor outside
+   float h=clamp((P.y+r.x*.008-(yl-.0095))/.0095,0.,1.); vec3 Hc=a*(dn*1.1+up*.30)*(.22+.78*(1.-h)); 
+   float lip=exp(-max(e,0.)/.0024)*smoothstep(m+.002,m-.006,P.y), edge=exp(-max(e,0.)/.0035)*smoothstep(m-.002,m+.006,P.y); vec3 body=a*E*(1.-.45*exp(-max(e-.004,0.)/.007))+a*up*lip*1.25+a*dn*edge*.40;
+   // somebody has counted something in here
+   float sc=9.; for(int i=0;i<13;i++){ float f=float(i), gq=floor(f/5.), x=.292-mod(f,5.)*.0125, y=1.602-gq*.052; if(mod(f,5.)<3.5) sc=min(sc,line(P.xy,vec2(x+.0018*sin(f*7.),y+.002*sin(f*3.1)),vec2(x-.0022*cos(f*5.),y+.034+.003*sin(f*4.7)))); else sc=min(sc,line(P.xy,vec2(.299,y+.004),vec2(.246,y+.029))); } body=mix(body,vec3(.36,.36,.34)*E*1.25,(1.-smoothstep(.0004,.0017,sc))*(.35+.65*g3));
+   vec3 col=mix(Hc,body,al); float cover=max(al,hood); o=vec4(col,cover); a=col; al=cover; }
+ else { E+=through(P,N)*.95; // the light of the lamps lies in stripes on the sheet at the side
+   float corner=smoothstep(0.,.05,min(min(X-abs(P.x)+(abs(N.x)>.5?1.:0.),TOP-P.y+(abs(N.y)>.5?1.:0.)),DOOR-P.z+(abs(N.z)>.5?1.:0.))); a*=E*(.45+.55*corner); float seam=abs(N.x)>.5?abs(P.z-.205):1.; a*=1.-.6*(1.-smoothstep(.0008,.0030,seam)); }
+ // a broom stands in the corner, much too near to be sharp
+ for(int i=0;i<2;i++){ vec3 S=i==0?vec3(-.212,.182,.0125):vec3(-.268,.150,.0095); vec2 v=normalize(D.xz), f=S.xy-O.xz; float k=dot(f,v), x=f.x*v.y-f.y*v.x; if(k<.02) continue; float cv=smoothstep(S.z+.0032,S.z-.0032,abs(x)); if(cv<.003) continue; float y=O.y+D.y*k/length(D.xz); vec2 nn=normalize(-v*sqrt(max(1.-x*x/(S.z*S.z),.05))+vec2(-v.y,v.x)*x/S.z); vec3 p=vec3(S.x+nn.x*S.z,y,S.y+nn.y*S.z), n=vec3(nn.x,0.,nn.y); float gr=texture(tCol,vec3(vec2(x*9.,y*.35)+S.xy,3.)).g; vec3 wood=(i==0?vec3(.29,.205,.115):vec3(.16,.17,.18))*mix(.7,1.15,gr); vec3 L=wood*((up*.6+dn*1.6)*(.034+.060*exp(-pow((y-MID)/.23,2.)))*(.55+.45*nn.y)+through(p,n)); a=mix(a,L,cv/max(1.-(1.-cv)*(1.-al),.001)); al=1.-(1.-cv)*(1.-al); }
+ vec3 P3=uCam.xyz+d*t; if(OFF(1)) a=vec3(.02); vec3 col=photo(a,P3); o=vec4(col,1.-pow(1.-clamp(al,0.,1.),.50)); }`;
+export const LENS_VS = (ta)=>`#version 300 es
+precision highp float; uniform highp sampler2D tScene, tDep; uniform vec4 uBlur; uniform vec2 uZ, uPart; out vec2 vQ; flat out float vFoc;
+void main(){ vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.); vQ=p; gl_Position=vec4(p,0.,1.); vFoc=0.; if(uBlur.x>0.){ float s=0.; for(int i=0;i<15;i++){ vec2 u=vec2(.5)+vec2(float(i%5)-2.,float(i/5)-1.)*vec2(.045,.03); ${ta?'s+=(uZ.y-textureLod(tDep,u*uPart,0.).r)/uZ.x;':'float a=textureLod(tScene,u,0.).a; s+=(1.-a)/max(3.*a,.01);'} } vFoc=s/15.; } }`;
+export const LENS_FS = (ta)=>`#version 300 es
+precision highp float; precision highp int; uniform highp sampler2D tScene, tDep; uniform vec2 uZ, uPart; uniform vec4 uSz, uLens, uBlur, uLook; uniform mat4 uPrev; uniform vec3 uEye, uR, uU, uF; in vec2 vQ; flat in float vFoc; out vec4 o; // size | bend, colour shift, corners, grain | focus, motion, sharpen, samples | style, time, seed
 float hash(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031+uLook.z); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
-float dist(float a){ return 3.*a/max(1.-a,.004); }
+float dist(float a, vec2 u){ return ${ta?'uZ.x/(uZ.y-textureLod(tDep,clamp(u,0.,1.)*uPart,0.).r)':'3.*a/max(1.-a,.004)'}; }
 float coc(float d){ return min(abs(1./max(d,.12)-vFoc)*uBlur.x*uSz.y,uSz.y*.014); }
 void main(){ float as=uSz.x*uSz.w, rc=as*as+1.; vec2 a2=vQ*vec2(as,1.); float r2=dot(a2,a2); vec2 q=vQ*(1.+uLens.x*r2)/(1.+uLens.x*rc), uv=q*.5+.5; float h=hash(gl_FragCoord.xy); int style=int(uLook.x); vec3 c;
  if(style==3){ // old tape: few lines, wandering, colour lags behind brightness
   float H=400., T=floor(uLook.y*25.), y=floor(uv.y*H), roll=fract(uLook.y*.11), near=exp(-pow((uv.y-1.1+roll*1.2)*26.,2.)); float j=(hash(vec2(y,T))-.5)*(.0016+near*.022); vec2 p=vec2(uv.x+j,(y+.5+smoothstep(.2,.8,fract(uv.y*H))-.5)/H); float s=.0032/as; vec3 k=texture(tScene,p).rgb*.4+texture(tScene,p-vec2(s,0.)).rgb*.3+texture(tScene,p+vec2(s,0.)).rgb*.3; float Y=dot(k,vec3(.3,.59,.11)); vec3 m=vec3(0.); for(int i=0;i<6;i++) m+=texture(tScene,p-vec2((float(i)*.006-.004)/as,0.)).rgb; m/=6.; m-=dot(m,vec3(.3,.59,.11)); c=vec3(Y)+m*1.15; c=c*vec3(.90,.86,.90)+vec3(.040,.042,.055); c+=(hash(vec2(floor(gl_FragCoord.x/3.),y)+T)-.5)*(.070+near*.22); c*=.93+.07*cos(6.2831853*uv.y*H); }
- else { vec4 m=texture(tScene,uv); c=m.rgb; int N=int(uBlur.w); if(N>1){ float d=dist(m.a), cc=uBlur.x>0.?coc(d):0.; vec2 vel=vec2(0.), rad=vQ*uLens.y*r2/rc*uSz.zw; if(uBlur.y>0.){ vec4 p=uPrev*vec4(uEye+normalize(uF+uR*q.x+uU*q.y)*d,1.); vel=(uv-(p.xy/p.w*.5+.5))*uBlur.y; float L=length(vel*uSz.xy); vel*=L<.6?0.:min(1.,uSz.y*.04/L); }
-   vec3 s=vec3(0.), k=vec3(1e-4); for(int i=0;i<N;i++){ float f=float(i), t=(f+.5)/float(N), an=f*2.399963+h*6.2831853, rr=sqrt(fract(f*.618034+h))*cc; vec2 u=uv+vec2(cos(an),sin(an))*rr*uSz.zw+vel*(fract(f*.7548777+h)-.5)+rad*(t*2.-1.); vec4 x=textureLod(tScene,u,0.); float dx=dist(x.a), w=(uBlur.x<=0.||dx>=d-.08)?1.:clamp(coc(dx)-rr+1.,0.,1.); vec3 g=uLens.y>0.?vec3(clamp(2.*t-.6,0.,1.),1.-abs(2.*t-1.),clamp(1.4-2.*t,0.,1.)):vec3(1.); s+=x.rgb*g*w; k+=g*w; } c=s/k; }
+ else { vec4 m=texture(tScene,uv); c=m.rgb; int N=int(uBlur.w); if(N>1){ float d=dist(m.a,uv), cc=uBlur.x>0.?coc(d):0.; vec2 vel=vec2(0.), rad=vQ*uLens.y*r2/rc*uSz.zw; if(uBlur.y>0.){ vec4 p=uPrev*vec4(uEye+${ta?'':'normalize'}(uF+uR*q.x+uU*q.y)*d,1.); vel=(uv-(p.xy/p.w*.5+.5))*uBlur.y; float L=length(vel*uSz.xy); vel*=L<.6?0.:min(1.,uSz.y*.04/L); }
+   vec3 s=vec3(0.), k=vec3(1e-4); for(int i=0;i<N;i++){ float f=float(i), t=(f+.5)/float(N), an=f*2.399963+h*6.2831853, rr=sqrt(fract(f*.618034+h))*cc; vec2 u=uv+vec2(cos(an),sin(an))*rr*uSz.zw+vel*(fract(f*.7548777+h)-.5)+rad*(t*2.-1.); vec4 x=textureLod(tScene,u,0.); float dx=dist(x.a,u), w=(uBlur.x<=0.||dx>=d-.08)?1.:clamp(coc(dx)-rr+1.,0.,1.); vec3 g=uLens.y>0.?vec3(clamp(2.*t-.6,0.,1.),1.-abs(2.*t-1.),clamp(1.4-2.*t,0.,1.)):vec3(1.); s+=x.rgb*g*w; k+=g*w; } c=s/k; }
   if(uBlur.z>0.){ vec2 e=uSz.zw*1.3; vec3 b=(texture(tScene,uv+vec2(e.x,0.)).rgb+texture(tScene,uv-vec2(e.x,0.)).rgb+texture(tScene,uv+vec2(0.,e.y)).rgb+texture(tScene,uv-vec2(0.,e.y)).rgb)*.25; c+=clamp((m.rgb-b)*uBlur.z,-.14,.14); }
   if(style==1){ c=pow(max(c,0.),vec3(.76)); float Y=dot(c,vec3(.3,.59,.11)); c=mix(vec3(Y),c,1.22)*vec3(1.01,1.,.985); }
   if(style==2){ float Y=dot(c,vec3(.3,.59,.11)); c=mix(vec3(Y),c,.74)*vec3(.95,1.02,1.); c=mix(c,smoothstep(0.,1.,c),.45)*1.12; } }
  vec2 v=vQ*.5; c*=1.-min(dot(v,v)*.42*uLens.z,1.); if(style==2) c*=1.-smoothstep(.80,1.12,sqrt(r2/rc))*.85; float L=dot(c,vec3(.3,.6,.1)), g=h+hash(gl_FragCoord.xy+71.)-1.; o=vec4(c+g*mix(.050,.018,smoothstep(0.,.5,L))*uLens.w,1.); }`;
-
+// ---------- several pictures become one. every new one was drawn a little beside the last: its points are put where they belong on a finer sheet
+export const MIX_VS = `#version 300 es
+out vec2 vQ; void main(){ vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.); vQ=p; gl_Position=vec4(p,0.,1.); }`;
+export const MIX_FS = `#version 300 es
+precision highp float; precision highp int; uniform highp sampler2D tScene, tDep, tPast; uniform vec4 uIn, uOut, uJ; uniform vec2 uZ; uniform mat4 uWas; in vec2 vQ; out vec4 o; // points drawn, 1/sheet | points shown, 1/that | how far beside, share of the new picture at least, only the new one | depth | the camera of the last picture
+// the old sheet, read sharply with five looks
+vec3 past(vec2 u){ vec2 p=u*uOut.xy, c=floor(p-.5)+.5, f=p-c, w0=f*(-.5+f*(1.-.5*f)), w1=1.+f*f*(-2.5+1.5*f), w2=f*(.5+f*(2.-1.5*f)), w3=f*f*(-.5+.5*f), w=w1+w2; vec2 t0=(c-1.)*uOut.zw, t3=(c+2.)*uOut.zw, t=(c+w2/w)*uOut.zw; float a=w.x*w0.y, b=w0.x*w.y, d=w.x*w.y, e=w3.x*w.y, g=w.x*w3.y; return (textureLod(tPast,vec2(t.x,t0.y),0.).rgb*a+textureLod(tPast,vec2(t0.x,t.y),0.).rgb*b+textureLod(tPast,t,0.).rgb*d+textureLod(tPast,vec2(t3.x,t.y),0.).rgb*e+textureLod(tPast,vec2(t.x,t3.y),0.).rgb*g)/(a+b+d+e+g); }
+void main(){ vec2 p=(vQ*.5+.5)*uIn.xy+uJ.xy, c=clamp(floor(p),vec2(1.),uIn.xy-2.)+.5, d=c-p, q=c*uIn.zw; vec4 m=textureLod(tScene,q,0.); if(uJ.w>.5){ o=vec4(m.rgb,1.); return; }
+ vec4 r=textureLodOffset(tScene,q,0.,ivec2(1,0)), l=textureLodOffset(tScene,q,0.,ivec2(-1,0)), u=textureLodOffset(tScene,q,0.,ivec2(0,1)), b=textureLodOffset(tScene,q,0.,ivec2(0,-1));
+ vec3 lo=min(m.rgb,min(min(r.rgb,l.rgb),min(u.rgb,b.rgb))), hi=max(m.rgb,max(max(r.rgb,l.rgb),max(u.rgb,b.rgb))), e=(hi-lo)*.12+.004; lo-=e; hi+=e;
+ // the nearest thing among the five says where this place was in the last picture. figures that move by themselves are marked with nothing at all
+ vec4 a=vec4(r.a,l.a,u.a,b.a); vec2 s=vec2(0.); float n=m.a; if(a.x<n){ n=a.x; s=vec2(1.,0.); } if(a.y<n){ n=a.y; s=vec2(-1.,0.); } if(a.z<n){ n=a.z; s=vec2(0.,1.); } if(a.w<n){ n=a.w; s=vec2(0.,-1.); }
+ float D=uZ.x/(uZ.y-textureLod(tDep,q+s*uIn.zw,0.).r); vec4 w=uWas*vec4(vQ*D,D,1.); vec2 v=w.xy/w.w*.5+.5, g=d*uOut.xy/uIn.xy, f=abs(v-.5), k2=abs(d); bool out_=max(f.x,f.y)>.5;
+ float k=max(.025+.105*exp2(-1.5*dot(g,g)),uJ.z); if(n<.002) k=max(k,.30); if(out_) k=1.;
+ vec3 soft=m.rgb*(1.-k2.x-k2.y)+(d.x<0.?r.rgb:l.rgb)*k2.x+(d.y<0.?u.rgb:b.rgb)*k2.y, now=mix(m.rgb,soft,clamp(k*2.2-.3,0.,1.)); o=vec4(out_?now:mix(clamp(past(v),lo,hi),now,k),1.); }`;
+// shown: a little sharper, darker towards the corners, with the grain of a night photo
+export const SHOW_FS = `#version 300 es
+precision highp float; uniform highp sampler2D tScene; uniform vec4 uOut, uHow; in vec2 vQ; out vec4 o; float hash(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031+uHow.w); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+void main(){ vec2 u=vQ*.5+.5; vec3 c=textureLod(tScene,u,0.).rgb; if(uHow.x>0.){ vec3 b=(textureLodOffset(tScene,u,0.,ivec2(1,0)).rgb+textureLodOffset(tScene,u,0.,ivec2(-1,0)).rgb+textureLodOffset(tScene,u,0.,ivec2(0,1)).rgb+textureLodOffset(tScene,u,0.,ivec2(0,-1)).rgb)*.25; c+=clamp((c-b)*uHow.x*1.6,-.09,.09); }
+ vec2 v=vQ*.5; c*=1.-dot(v,v)*.42*uHow.y; float L=dot(c,vec3(.3,.6,.1)), g=hash(gl_FragCoord.xy)+hash(gl_FragCoord.xy+71.)-1.; o=vec4(c+g*mix(.050,.018,smoothstep(0.,.5,L))*uHow.z,1.); }`;
+// a picture drawn with fewer points still looks up its photos as finely as it will be shown
+export const finer=src=>{ const T=['tCol','tNor','tOb','tObN','tMon','tMoN','tFab','tPl']; let out='',i=0; for(;;){ const a=src.indexOf('texture(',i); if(a<0) return out+src.slice(i); let k=a+8,deep=0,commas=0; for(;;k++){ const c=src[k]; if(c==='(') deep++; else if(c===')'){ if(!deep) break; deep--; } else if(c===','&&!deep) commas++; } const name=src.slice(a+8,src.indexOf(',',a)); const body=src.slice(a+8,k); out+=src.slice(i,a)+'texture('+(commas===1&&T.includes(name)?finer(body)+',uSea.y)':finer(body)+')'); i=k+1; } };
