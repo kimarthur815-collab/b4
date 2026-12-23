@@ -73,6 +73,7 @@ void main(){ vec3 P=vP; bool flat_=abs(vN.y)>.5; float s=abs(vN.x)>.5?P.z:P.x, y
  #define EDGE(h) smoothstep(h-w,h+w,y)
  if(k==0){ t=mix(mix(mix(RAW,GREEN,EDGE(.12)),LINE,EDGE(1.12)),WHITE,EDGE(1.17)); lay=y<.12?4.:3.; } else if(k==1){ t=mix(mix(mix(mix(vec3(.50,.50,.47),vec3(.50,.36,.055),EDGE(.10)),LINE,EDGE(1.30)),vec3(.76,.76,.71),EDGE(1.36)),BARE,EDGE(2.36)); lay=y<.10?4.:y<2.36?3.:2.; }
  else if(k==2){ t=BARE; lay=2.; tile=1.8; } else if(k==3){ t=vec3(.62,.61,.58); lay=1.; tile=2.7; } else if(k==4){ t=mix(vec3(.30,.235,.10),vec3(.64,.535,.195),EDGE(.085)); lay=y<.085?3.:7.; tile=1.35; } else if(k==5){ t=vec3(.64,.635,.57); lay=9.; tile=1.35; } else if(k==6){ t=WHITE*.92; lay=3.; } else { t=vec3(.60,.59,.55); lay=4.; }
+ if(k==2){ t=BARE; lay=2.; tile=1.8; } // said once more on its own: in the chain above some windows drivers lose the blue of it
  uv=vec2(uv.x,-uv.y)/tile; vec3 d=texture(tCol,vec3(uv,lay)).rgb; d*=d*2.6; if(OFF(2)) d=vec3(1.); d*=t; vec3 g=flat_||k==2?texture(tGc,(flat_?P.xz:vec2(s,P.y+(abs(vN.x)>.5?P.x:P.z)))/24.3).rgb:texture(tGr,vec3(vM.z==1?1.-(s-vO)/H:(s-vO)/H,1.-y/CH,float(vM.y))).rgb; if(k==5) g=mix(vec3(.7071),g,.55); if(OFF(8)) g=vec3(.7071); d*=g*g*2.;
  vec4 El=vM.w==1?lightFlat(P.xz,1.):lightWall(vL,vF,P.xz);
 ${m?'':`${WORN}`} vec3 E=whole(El); if(OFF(1)) E=plain(vN); E+=hazard(P,vN); vec3 c=d*E;
