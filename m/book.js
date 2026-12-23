@@ -5,7 +5,7 @@ export function book(app,G){
   const keep=()=>{ try{ localStorage.setItem('b4-best',JSON.stringify(best)); }catch(e){} };
   U.record=out=>{ if(RUN.lv>best.lv){ best.lv=RUN.lv; keep(); } if(!out) return false; best.outs++; const m=Math.max(1,Math.round((RUN.t||0)/60)), first=!best.min||m<best.min; if(first) best.min=m; keep(); return first; };
   const mins=()=>Math.max(1,Math.round((RUN.t||0)/60));
-  const HOW=app.touch?[['왼쪽 끌기','걷기. 끝까지 밀면 뛴다'],['오른쪽 끌기','둘러보기'],['손전등 버튼','켜고 끄기. 건전지는 벽에 걸린 비상조명등에 있다'],['엘리베이터 버튼','부르기. 띵 소리가 나는 쪽으로 가면 된다'],['사물함, 차','가까이 가면 숨을 수 있다']]:[['W A S D','걷기'],['Shift','뛰기'],['마우스','둘러보기. Esc를 누르면 화살표가 나온다'],['F','손전등. 건전지는 벽에 걸린 비상조명등에 있다'],['E','엘리베이터 부르기, 타기, 숨기, 전화 받기'],['Space','숨 참기'],['N','수첩']];
+  const HOW=app.touch?[['왼쪽 끌기','걷기. 원 밖으로 멀리 밀면 뛴다'],['오른쪽 끌기','둘러보기'],['손전등 버튼','켜고 끄기. 건전지는 벽에 걸린 비상조명등에 있다'],['엘리베이터 버튼','부르기. 띵 소리가 나는 쪽으로 가면 된다'],['사물함, 차','가까이 가면 숨을 수 있다']]:[['W A S D','걷기'],['Shift','뛰기'],['마우스','둘러보기. Esc를 누르면 화살표가 나온다'],['F','손전등. 건전지는 벽에 걸린 비상조명등에 있다'],['E','엘리베이터 부르기, 타기, 숨기, 전화 받기'],['Space','숨 참기'],['N','수첩']];
   function paint(){ const L=$('keys'); if(!L.firstChild) for(const [a,b] of HOW){ const t=document.createElement('dt'),d=document.createElement('dd'); t.textContent=a; d.textContent=b; L.append(t,d); }
     $('num').textContent=RUN.seed; $('score').innerHTML=`지금 ${app.floor()}, ${mins()}분째, 붙잡힌 횟수 ${RUN.n||0}번${best.outs?`<br>탈출 ${best.outs}번, 가장 빠른 기록 ${best.min}분`:''}`; }
   const page=n=>{ $('mine').hidden=n!=='mine'; $('pad').hidden=n!=='pad'; };
