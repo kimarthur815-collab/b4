@@ -1,22 +1,18 @@
 // the phone in your pocket. it should have no signal down here. it rings loud enough for those who listen
-const FROM={office:'관리사무소',mom:'엄마',blank:'발신번호 표시 제한',self:'내 번호',guard:'지하 경비실',her:'한수연',last:'발신번호 표시 제한'};
+const FROM={office:'관리사무소',mom:'엄마',blank:'발신번호 표시 제한',self:'내 번호',guard:'지하 경비실'};
 export function phone(app,G){
   const {M,me,snd,RUN,$}=app, rand=(a,b)=>a+Math.random()*(b-a), H=M.H, cell=v=>Math.floor(v/H), U={on:null,did:new Set(),log:[]}; let Q=[], msg=null, big=null, lines=null, wait=0, told=0;
   const key=()=>`${RUN.seed}`; try{ const v=JSON.parse(localStorage.getItem('b4-calls')); if(v&&v.seed===RUN.seed) for(const q of v.did) U.did.add(q); told=+localStorage.getItem('b4-rang')||0; }catch(e){}
   const save=()=>{ try{ localStorage.setItem('b4-calls',JSON.stringify({seed:RUN.seed,did:[...U.did]})); }catch(e){} }, note=(...a)=>{ U.log.push([+G.t.toFixed(1),...a]); if(U.log.length>40) U.log.shift(); }, buzz=p=>{ try{ navigator.vibrate?.(p); }catch(e){} };
-  // the bill for a car that has stood here since that night
-  const days=()=>Math.floor((Date.now()-Date.UTC(1998,10,16,19,41))/864e5), won=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');
-  const TEXT={fee:()=>['주차 관리',`38다 4172 차량이 ${won(days())}일째 주차 중입니다. 요금 ${won(days()*30000)}원을 내고 나가 주세요.`],
-    find:()=>['안전 안내 문자',`${app.floor()}에서 실종된 분을 찾습니다. 휴대폰을 들고 혼자 걷고 있습니다. 보신 분은 대답하지 마세요.`],
+  const TEXT={find:()=>['안전 안내 문자',`${app.floor()}에서 실종된 분을 찾습니다. 휴대폰을 들고 혼자 걷고 있습니다. 보신 분은 대답하지 마세요.`],
     mom2:()=>['엄마','방에 있던 애가 방금 밖으로 나갔어. 너 데리러 간대'],
     behind:()=>['발신번호 표시 제한','여기 계셨네요'],
     back:()=>['내 번호','뒤에서 부르면 돌아보지 마. 나는 돌아봤어'],
     count:()=>['발신번호 표시 제한',`지금 이 층에 ${2+Math.floor(rand(0,3))}명 있어요. 당신 빼고요`]};
   // when what comes: seconds after a floor begins. everything comes once
-  const PLAN=[[['call','office',55,80],['text','fee',120,150],['text','count',230,280]],[['call','mom',45,65],['text','mom2',105,125],['photo','behind',150,185],['call','blank',240,290]],[['call','guard',45,65],['text','find',110,140],['call','self',175,215]],[['text','back',40,60],['photo','behind2',110,150],['call','blank',200,240]]];
+  const PLAN=[[['call','office',55,80],['text','count',170,220]],[['call','mom',45,65],['text','mom2',105,125],['photo','behind',150,185],['call','blank',240,290]],[['call','guard',45,65],['text','find',110,140],['call','self',175,215]],[['text','back',40,60],['photo','behind2',110,150],['call','blank',200,240]]];
   U.enter=first=>{ stop(true); hideMsg(); Q=[]; const L=PLAN[RUN.lv]||[['photo','deep'+RUN.lv,60,120],['text','count'+RUN.lv,150,220]]; for(const [k,id,a,b] of L) if(!U.did.has(id)) Q.push({k,id,at:G.t+rand(a,b)*(first?1:.6)}); };
-  U.call=(id,sec)=>{ if(U.did.has(id)) return 1; Q=Q.filter(q=>q.id!==id); Q.push({k:'call',id,at:G.t+sec,must:true}); return sec+1; };
-  U.found=id=>{ if(id==='pump') U.call('her',9); }; U.busy=()=>!!U.on||Q.some(q=>q.must);
+  U.busy=()=>!!U.on;
   // ---------- the card at the top of the picture
   const card=(from,state,words,mode)=>{ $('from').textContent=from; $('state').textContent=state; const w=$('words'); w.textContent=words||''; w.hidden=!words; const b=$('phone'); b.className=mode; b.hidden=false; document.body.classList.add('ringing'); }, away=()=>{ $('phone').hidden=true; document.body.classList.remove('ringing'); };
   const clock=t=>`${String(Math.floor(t/60)).padStart(2,'0')}:${String(Math.floor(t%60)).padStart(2,'0')}`, KEYS=app.touch?['','']:[' (Enter)',' (Backspace)'];
@@ -38,6 +34,6 @@ export function phone(app,G){
   U.step=dt=>{ if(U.on) calling(dt); if(msg){ msg.t+=dt; if(msg.t>(msg.img?11:8)) hideMsg(); } if((wait-=dt)>0) return; wait=.4; if(U.on||G.veil>0||app.HU.scene||app.drawing?.()||app.hide?.moving()) return; const k=Q.findIndex(q=>G.t>=q.at); if(k<0) return; const q=Q.splice(k,1)[0]; if(q.k==='call'){ if(U.did.has(q.id)) return; ring(q); return; } done(q.id);
     if(q.k==='photo'){ const i=behind(); if(i) text(...TEXT.behind(),i); else { U.did.delete(q.id); Q.push({...q,at:G.t+4}); } } else { const id=q.id.replace(/\d+$/,''), t=(TEXT[q.id]||TEXT[id])(); text(t[0],t[1],null,id==='find'); } };
   $('yes')?.addEventListener('click',()=>{ snd.wake(); U.take(); }); $('no')?.addEventListener('click',()=>{ snd.wake(); U.deny(); }); if(!app.touch){ $('yes').title='받기'+KEYS[0]; $('no').title='끊기'+KEYS[1]; }
-  $('phone')?.addEventListener('click',e=>{ if(!msg||e.target.closest('button')) return; const m=msg, f=$('from').textContent, w=$('words').textContent; hideMsg(); if(m.img) app.tale?.photo(m.img,f,w+'. 방금 내 뒤에서 찍은 사진이에요.',()=>{ const a=me.yaw+Math.PI; setTimeout(()=>snd.boot?.(me.x+Math.sin(a)*3,me.z-Math.cos(a)*3,.7),250); }); });
+  $('phone')?.addEventListener('click',e=>{ if(!msg||e.target.closest('button')) return; const m=msg, f=$('from').textContent, w=$('words').textContent; hideMsg(); if(m.img) app.end?.photo(m.img,f,w+'. 방금 내 뒤에서 찍은 사진이에요.',()=>{ const a=me.yaw+Math.PI; setTimeout(()=>snd.boot?.(me.x+Math.sin(a)*3,me.z-Math.cos(a)*3,.7),250); }); });
   addEventListener('keydown',e=>{ if(e.repeat||!U.on||G.read) return; if(e.code==='Enter'&&U.on.m==='ring'){ e.preventDefault(); U.take(); } else if(e.code==='Backspace'){ e.preventDefault(); U.deny(); } });
   U.text=text; U.ring=ring; U.queue=()=>Q; return U; }

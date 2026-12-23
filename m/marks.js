@@ -1,7 +1,7 @@
 // red chalk: you draw with a finger on the wall in front of you and the picture stays there. later it also turns up elsewhere
 export function marks(app){
-  const {gl,UNIT,SB,HERE,M,onWall,onPost,ray,snd,RUN,$,canvas}=app, H=M.H, CH=M.CH, LAY=20, S=512, SIZE=1.9;
-  const tex=gl.createTexture(); gl.activeTexture(gl.TEXTURE0+UNIT.tMk); gl.bindTexture(gl.TEXTURE_2D_ARRAY,tex); gl.texStorage3D(gl.TEXTURE_2D_ARRAY,8,gl.R8,S,S,LAY); for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D_ARRAY,k,v);
+  const {gl,UNIT,SB,HERE,M,onWall,onPost,ray,snd,RUN,$,canvas}=app, H=M.H, CH=M.CH, LAY=20, S=512, SIZE=1.9; let SIGN=[]; // the last two pages hold what somebody drew on the first wall
+  const tex=gl.createTexture(); gl.activeTexture(gl.TEXTURE0+UNIT.tMk); gl.bindTexture(gl.TEXTURE_2D_ARRAY,tex); gl.texStorage3D(gl.TEXTURE_2D_ARRAY,8,gl.R8,S,S,LAY+2); for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D_ARRAY,k,v);
   const cv=document.createElement('canvas'); cv.width=cv.height=S; const g=cv.getContext('2d'); let shown=null, used=0;
   let pics=[], list=[]; const K={on:false,list:()=>list,pics:()=>pics}; // a picture: strokes in millimetres from its middle, crossed out or not. a mark: a picture and where it is
   const bind=()=>{ gl.activeTexture(gl.TEXTURE0+UNIT.tMk); gl.bindTexture(gl.TEXTURE_2D_ARRAY,tex); }, X=v=>(v/1000/SIZE+.5)*S, Y=v=>(.5-v/1000/SIZE)*S; let sd=7; const rnd=()=>{ sd=(sd*16807)%2147483647; return sd/2147483647; };
@@ -14,7 +14,7 @@ export function marks(app){
   // which way is right when one looks at this face
   const right=m=>m.k==='f'?1:m.k==='w'?(m.o?(m.s?1:-1):(m.s?-1:1)):[-1,1,1,-1][m.f];
   // corners for the graphics chip, cut to the cell so that every piece finds its own light
-  K.place=()=>{ const V=[]; for(const m of list){ if(m.i<HERE.i-16||m.i>HERE.i+15||m.j<HERE.j-16||m.j>HERE.j+15) continue; const p=pics.find(q=>q.id===m.p); if(!p||!p.st.length) continue; if(p.layer===undefined){ layer(p); draw(p); send(p,true); } const w=m.w||SIZE, r=right(m), L=p.layer, fl=m.flip?-1:1; let quad=(a,b,y0,y1,pt,li,n)=>{ const c=[[a,y0],[b,y0],[b,y1],[a,y0],[b,y1],[a,y1]]; for(const [u,y] of c) V.push(...pt(u,y),...li(u,y),(u-m.u)*r*fl/w+.5,.5-(y-m.y)/w,L,...n); };
+  K.place=()=>{ const V=[]; for(const m of [...SIGN,...list]){ if(m.i<HERE.i-16||m.i>HERE.i+15||m.j<HERE.j-16||m.j>HERE.j+15) continue; const p=m.L!==undefined?{layer:m.L,st:[1]}:pics.find(q=>q.id===m.p); if(!p||!p.st.length) continue; if(p.layer===undefined){ layer(p); draw(p); send(p,true); } const w=m.w||SIZE, r=right(m), L=p.layer, fl=m.flip?-1:1; let quad=(a,b,y0,y1,pt,li,n)=>{ const c=[[a,y0],[b,y0],[b,y1],[a,y0],[b,y1],[a,y1]]; for(const [u,y] of c) V.push(...pt(u,y),...li(u,y),(u-m.u)*r*fl/w+.5,.5-(y-m.y)/w,L,...n); };
       if(m.k==='f'){ const c=Math.cos(m.a),s=Math.sin(m.a),h=w/2; for(const [a,b] of [[-h,-h],[h,-h],[h,h],[-h,-h],[h,h],[-h,h]]) V.push(m.x+c*a+s*b,.005,m.z+s*a-c*b,0,0,0,0,a*fl/w+.5,.5-b/w,L,0,1,0); continue; }
       const y0=Math.max(.01,m.y-w/2),y1=Math.min(CH-.02,m.y+w/2);
       if(m.k==='p'){ const nx=[1,-1,0,0][m.f],nz=[0,0,1,-1][m.f],hw=nx?M.HALF[1]:M.HALF[0]; quad(Math.max(-hw,m.u-w/2),Math.min(hw,m.u+w/2),y0,y1,(u,y)=>nx?[m.i*H+nx*(M.HALF[0]+.0025),y,m.j*H+u]:[m.i*H+u,y,m.j*H+nz*(M.HALF[1]+.0025)],(u,y)=>onPost(m.i,m.j,m.f,(u/hw+1)/2,y),[nx,0,nz]); continue; }
@@ -32,6 +32,9 @@ export function marks(app){
   K.up=e=>{ if(e.pointerId!==pid) return; pid=null; snd.chalk(0); if(cur){ send(pic(cur),true); K.save(); } };
   K.open=v=>{ K.on=v; if(!v){ pid=null; snd.chalk(0); cur=null; list=list.filter(m=>pic(m)?.st.length); K.save(); } }; K.count=()=>list.filter(m=>!m.e).length; K.drawn=()=>!!cur;
   K.wipe=()=>{ const m=cur||null; if(!m) return; const p=pic(m); list=list.filter(q=>q!==m); pics=pics.filter(q=>q!==p); cur=null; shown=null; K.place(); K.save(); };
+  // a picture made elsewhere, twice as wide as one page, goes on a wall in two halves
+  K.sign=(img,at)=>{ const h=Math.round(img.height*S*2/img.width); for(const k of [0,1]){ g.fillStyle='#000'; g.fillRect(0,0,S,S); g.drawImage(img,k*img.width/2,0,img.width/2,img.height,0,(S-h)/2,S,h); send({layer:LAY+k},true); } shown=null; const r=right(at); SIGN=[0,1].map(k=>({...at,u:at.u+(k-.5)*at.w*r,L:LAY+k})); K.place(); };
+  K.unsign=()=>{ SIGN=[]; };
   // the maze copies: the same picture in a place where nobody has been
   K.copy=(m,at,o={})=>{ let p=pic(m); if(!p) return null; if(o.cross){ let c=pics.find(q=>q.of===p.id); if(!c){ c={id:1+pics.reduce((a,q)=>Math.max(a,q.id),0),st:p.st,cross:1,of:p.id}; pics.push(c); } p=c; } const n={...at,p:p.id,e:1,flip:o.flip?1:0,w:o.w}; list.push(n); K.place(); return n; };
   K.fresh=()=>{ // a new floor: the pictures are remembered, the places are not

@@ -51,7 +51,7 @@
 
 ## 전화, 녹음, 엘리베이터 목소리
 
-[Supertonic 3](https://github.com/supertone-inc/supertonic) 음성 합성으로 만들고 전화기와 녹음기 소리처럼 바꿨습니다(모델 사용 조건: OpenRAIL-M). 실제 사람의 목소리가 아닙니다. 이야기에 나오는 사람과 회사, 사건은 모두 지어낸 것입니다.
+[Supertonic 3](https://github.com/supertone-inc/supertonic) 음성 합성으로 만들고 전화기와 녹음기 소리처럼 바꿨습니다(모델 사용 조건: OpenRAIL-M). 실제 사람의 목소리가 아닙니다.
 
 ## 바깥 풍경 (CC0)
 
@@ -59,4 +59,4 @@
 
 ## 글꼴
 
-모두 SIL OFL 1.1입니다. 표지판과 안내문 그림에는 [Noto Sans KR](https://fonts.google.com/noto/specimen/Noto+Sans+KR), 이야기 종이에는 나눔손글씨 펜, 나눔명조, 나눔고딕코딩, 개구, 검은고딕, 동해독도를 썼습니다.
+모두 SIL OFL 1.1입니다. 표지판과 안내문 그림에는 [Noto Sans KR](https://fonts.google.com/noto/specimen/Noto+Sans+KR), 손으로 쓴 쪽지에는 나눔손글씨 펜, 벽에 그린 조작법에는 [독도](https://fonts.google.com/specimen/Dokdo)를 썼습니다.
