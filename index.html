@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#070807">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="preload" as="image" href="./m/ui/off.webp" fetchpriority="high"><link rel="preload" as="image" href="./m/ui/on.webp" fetchpriority="high"><link rel="preload" as="font" type="font/woff2" href="./m/ui/g700a.woff2" crossorigin>
-<link rel="stylesheet" href="./m/ui.css?v=1a6ac994">
+<link rel="stylesheet" href="./m/ui.css?v=ed1c2673">
 </head><body><div id="stage">
 <canvas id="view" tabindex="0" aria-label="걸어 다닐 수 있는 끝없는 지하주차장"></canvas>
 <div id="nub"><b></b></div>
@@ -31,7 +31,7 @@
 </section>
 <section id="phone" aria-label="휴대전화" hidden><p id="words" role="status"></p><button id="look" type="button" hidden>메시지 보기</button><button id="no" type="button" hidden>끊기</button><button id="yes" type="button" hidden>받기</button></section>
 <section id="read" role="dialog" aria-modal="true" aria-labelledby="title" hidden><img id="leaf" alt=""><div id="side"><h2 id="title"></h2><p id="about"></p><button id="lay" type="button">닫기</button></div></section>
-<section id="end" hidden><img id="dawn" alt=""><div id="lines" aria-live="polite"></div><div id="ends" hidden><button id="anew" type="button">새 미로로</button><button id="stay" type="button">다시 지하로, 더 어렵게</button></div></section>
+<section id="end" hidden><img id="dawn" alt=""><div id="lines" aria-live="polite"></div><div id="ends" hidden><button id="tell" type="button">기록 보내기</button><button id="anew" type="button">새 미로로</button><button id="stay" type="button">다시 지하로, 더 어렵게</button><p id="sent" role="status"></p></div></section>
 <div id="floor" aria-live="polite"></div>
 <div id="front"><canvas id="art" aria-hidden="true"></canvas><h1 class="unseen">B4</h1></div>
 <section id="menu" aria-label="메뉴">
@@ -41,10 +41,16 @@
 <button id="again" type="button" data-id="again" class="first" hidden>새로 시작</button>
 <button type="button" data-id="keys">조작</button>
 <button type="button" data-id="num">미로 번호<small id="which"></small></button>
-<button type="button" data-id="sound">소리<small id="loud"></small></button>
+<button type="button" data-id="set">설정<small id="level"></small></button>
 <button type="button" data-id="out" class="later">처음 화면으로</button></div>
 <div id="page">
 <section id="keys"><dl id="how"></dl></section>
+<section id="set"><dl>
+<dt>난이도</dt><dd class="pick" data-set="hard"><button type="button" data-v="0">쉬움</button><button type="button" data-v="1">보통</button><button type="button" data-v="2">어려움</button></dd><dd id="hardly"></dd>
+<dt>시점 감도</dt><dd><input id="sens" type="range" min="1" max="10" step="1" aria-label="시점 감도"></dd>
+<dt>화면 흔들림</dt><dd class="pick" data-set="shake"><button type="button" data-v="0">끔</button><button type="button" data-v="0.5">약하게</button><button type="button" data-v="1">보통</button></dd>
+<dt>소리</dt><dd class="pick" data-set="sound"><button type="button" data-v="1">켬</button><button type="button" data-v="0">끔</button></dd>
+</dl></section>
 <section id="mine"><b id="num"></b><p>친구가 이 번호를 넣으면 똑같은 미로에서 시작한다.</p><div class="two"><button id="send" type="button">번호 보내기</button><button id="other" type="button">다른 번호 넣기</button></div><p id="note2" role="status"></p><p id="score"></p></section>
 <section id="pad"><b id="typed" aria-live="polite"></b><div id="digits"></div><p id="lose">지금 미로의 기록은 지워진다.</p></section>
 <section id="from"><dl><dt>자동차 모델</dt><dd><a href="https://sketchfab.com/DanielZhabotinsky" target="_blank" rel="noopener">Daniel Zhabotinsky</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. 색과 재질을 고쳐 썼다</dd><dt>물건과 표면</dt><dd>Poly Haven, CC0</dd><dt>발소리와 문소리</dt><dd>Kenney, CC0</dd><dt>괴물 목소리</dt><dd>Freesound의 녹음, CC0</dd><dt>글꼴</dt><dd>Gothic A1, Overpass, SIL OFL</dd></dl></section>
@@ -53,7 +59,7 @@
 <p id="msg" role="alert"></p>
 </section>
 </div>
-<script type="importmap">{"imports":{"./m/app.js":"./m/app.js?v=1a6ac994","./m/bake.js":"./m/bake.js?v=1a6ac994","./m/bodies.js":"./m/bodies.js?v=1a6ac994","./m/menu.js":"./m/menu.js?v=1a6ac994","./m/effects.js":"./m/effects.js?v=1a6ac994","./m/end.js":"./m/end.js?v=1a6ac994","./m/gear.js":"./m/gear.js?v=1a6ac994","./m/guide.js":"./m/guide.js?v=1a6ac994","./m/hands.js":"./m/hands.js?v=1a6ac994","./m/hide.js":"./m/hide.js?v=1a6ac994","./m/hunt.js":"./m/hunt.js?v=1a6ac994","./m/lift.js":"./m/lift.js?v=1a6ac994","./m/marks.js":"./m/marks.js?v=1a6ac994","./m/more.js":"./m/more.js?v=1a6ac994","./m/nav.js":"./m/nav.js?v=1a6ac994","./m/phone.js":"./m/phone.js?v=1a6ac994","./m/play.js":"./m/play.js?v=1a6ac994","./m/shaders.js":"./m/shaders.js?v=1a6ac994","./m/sound.js":"./m/sound.js?v=1a6ac994","./m/suit.js":"./m/suit.js?v=1a6ac994","./m/title.js":"./m/title.js?v=1a6ac994","./m/world.js":"./m/world.js?v=1a6ac994"}}</script>
-<script type="module" src="./m/title.js?v=1a6ac994"></script>
-<script type="module" src="./m/app.js?v=1a6ac994"></script>
+<script type="importmap">{"imports":{"./m/app.js":"./m/app.js?v=ed1c2673","./m/bake.js":"./m/bake.js?v=ed1c2673","./m/bodies.js":"./m/bodies.js?v=ed1c2673","./m/menu.js":"./m/menu.js?v=ed1c2673","./m/effects.js":"./m/effects.js?v=ed1c2673","./m/end.js":"./m/end.js?v=ed1c2673","./m/gear.js":"./m/gear.js?v=ed1c2673","./m/guide.js":"./m/guide.js?v=ed1c2673","./m/hands.js":"./m/hands.js?v=ed1c2673","./m/hide.js":"./m/hide.js?v=ed1c2673","./m/hunt.js":"./m/hunt.js?v=ed1c2673","./m/lift.js":"./m/lift.js?v=ed1c2673","./m/marks.js":"./m/marks.js?v=ed1c2673","./m/more.js":"./m/more.js?v=ed1c2673","./m/nav.js":"./m/nav.js?v=ed1c2673","./m/phone.js":"./m/phone.js?v=ed1c2673","./m/play.js":"./m/play.js?v=ed1c2673","./m/shaders.js":"./m/shaders.js?v=ed1c2673","./m/sound.js":"./m/sound.js?v=ed1c2673","./m/suit.js":"./m/suit.js?v=ed1c2673","./m/title.js":"./m/title.js?v=ed1c2673","./m/world.js":"./m/world.js?v=ed1c2673"}}</script>
+<script type="module" src="./m/title.js?v=ed1c2673"></script>
+<script type="module" src="./m/app.js?v=ed1c2673"></script>
 </body></html>

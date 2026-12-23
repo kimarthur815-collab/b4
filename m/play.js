@@ -44,7 +44,7 @@ export function game(app,MK){
     if(me.run<.2&&!app.gear?.tired&&L.some(b=>(b.mode==='chase'||b.mode==='rush')&&Math.hypot(b.x-me.x,b.z-me.z)<15)){ G.think('run','뛰어!!','Shift',{max:3,gap:40,now:true,s:2}); return; }
     if(now){ const k=now.ride?'ride':now.id; if(IDEA[k]) G.think('do-'+k,IDEA[k],'E',{max:2,gap:25}); return; }
     if(!app.torch()&&(app.gear?.bat??1)>.05&&M.gloom(cell(me.x),cell(me.z))) G.think('dark','아무것도 안 보여… 손전등을 켜자','F',{max:3,gap:45}); }
-  G.begin=()=>{ if(RUN.lv>0) say(app.lift.line(RUN.lv),4); else { G.ask=G.t+34; setTimeout(()=>{ if(!G.hold) say('여긴… 지하 4층이잖아. 빨리 나가자',3.6); },2600); } };
+  G.begin=()=>{ RUN.d=Math.min(RUN.d??9,app.hard?.id??1); if(RUN.lv>0) say(app.lift.line(RUN.lv),4); else { G.ask=G.t+34; setTimeout(()=>{ if(!G.hold) say('여긴… 지하 4층이잖아. 빨리 나가자',3.6); },2600); } };
   // nowhere written down: V, or three fingers on the glass. both arms up, and as loud as you can
   let calm=0; G.yell=()=>{ if(G.t<calm||G.hold||G.read||G.dark||MK.on||app.HU?.scene||app.hide?.moving()||app.lift?.ride) return false; calm=G.t+3.2; const s=snd.yell?.()||2.2; if(app.hide?.on) app.hide.gasp=G.t; app.hands?.yell(s); app.HU?.taunt(); G.shiver=Math.max(G.shiver||0,.35); if(app.gear) app.gear.wind=Math.max(.05,app.gear.wind-.22); note('shouts'); return true; }; { const on=new Set(); addEventListener('pointerdown',e=>{ if(e.pointerType!=='touch') return; on.add(e.pointerId); if(on.size===3) G.yell(); },{capture:true}); for(const k of ['pointerup','pointercancel']) addEventListener(k,e=>on.delete(e.pointerId),{capture:true}); }
   // ---------- buttons
@@ -59,7 +59,7 @@ export function game(app,MK){
     const v=Math.hypot(me.vx,me.vz), n=Math.floor(me.ph/Math.PI); if(n!==foot){ foot=n; if(v>.35) snd.step(floorOf(me.x,me.z),Math.min(1,.45+v*.25)); } if(v>.8){ G.walked+=dt; G.stopAt=0; } else if(v<.15&&G.walked>3.5){ G.stopAt+=dt; if(G.stopAt>.34){ const w=G.walked; G.walked=0; G.stopAt=0; if(Math.random()<.10+.45*odd&&w>5){ const k=1+Math.floor(rand(0,2.6)),a=me.yaw+Math.PI+rand(-.5,.5),d=rand(6,9),x=me.x+Math.sin(a)*d,z=me.z-Math.cos(a)*d; for(let q=0;q<k;q++) setTimeout(()=>snd.step(floorOf(x,z),.75,x,z),q*rand(470,560)); note('steps behind',k); } } }
     if(G.veil>0){ G.veil-=dt; const k=G.veil; app.veil(k<=0?1:k>.30?.012:k>.23?.55:.012); }
     if(!G.hold&&!MK.on&&!app.lift?.ride){
-      if(G.t>G.stirAt){ G.stirAt=G.t+(stir()?rand(38,70)*(1-.45*odd):4); }
+      if(G.t>G.stirAt){ /* one floor below the street the walls do not come to rest */ const done=stir(); G.stirAt=G.t+(done?rand(38,70)*(1-.45*odd)*(RUN.lv%4===3?.42:1):4); if(done) app.guide?.again(); }
       if(G.t>G.echoAt){ G.echoAt=G.t+(LEFT.length<6&&echo()?rand(45,80)*(1-.35*odd):6); } for(const e of LEFT) if(!e.met){ const q=Math.hypot(e.x-me.x,e.z-me.z); if(q<8.5&&app.inView(e.x,1.5,e.z,.4)&&S.has(key(cell(e.x+(me.x-e.x)*.12),cell(e.z+(me.z-e.z)*.12)))){ e.met=true; snd.sting(e.x,e.z); note('mark met'); } }
       if(!G.man&&G.t>G.manAt&&!app.HU?.busy()){ if(!stand()) G.manAt=G.t+3; } }
     if(G.ask&&G.t>G.ask&&!G.hold&&!app.lift?.ride){ G.ask=0; say(G.with('엘리베이터를 불러 보자. 천장에 초록 등이 켜지면 따라가면 돼','E'),5); }

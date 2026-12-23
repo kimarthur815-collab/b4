@@ -32,7 +32,7 @@ export const FRONT=(()=>{
   let mx=0,my=0,hx=0,hy=0; if(matchMedia('(pointer:fine)').matches) addEventListener('mousemove',e=>{ mx=e.clientX/innerWidth-.5; my=e.clientY/innerHeight-.5; });
   function lamp(t,dt){ if(leaving||page||still) { /* told what to do */ } else if(t>next){ const r=Math.random(), R=(a,b)=>a+Math.random()*(b-a); at=t; if(r<.24){ const d=R(1.5,2.3); plan=[[0,0],[.06,.6],[.13,0],[d,.5],[d+.05,0],[d+.22,1]]; last=1; next=t+d+R(9,16); } else { plan=r<.6?[[0,.25],[.07,1]]:[[0,.1],[.06,.8],[.13,.05],[.20,1]]; last=0; next=t+R(4,10); } }
     for(const [s,v] of plan) if(t-at>=s) want=v; f+=(want-f)*(1-Math.exp(-dt*(want>f?70:want>.02?40:22))); if(f<.003) f=0; const g=f<.05?1:.26; eye+=(g-eye)*(1-Math.exp(-dt*(g>eye?1.5:30))); man=last&&f<.05&&(leaving||t-at>.5)?1:0; }
-  function step(ts){ raf=requestAnimationFrame(step); if(!t0) t0=ts; const t=(ts-t0)/1000, dt=Math.min(.1,t-was); was=t; if(document.hidden||!size()) return; lamp(t,dt); if(leaving){ const k=t-leaving; all=k<.95?1:Math.max(0,1-(k-.95)/.42); } else all=Math.min(1,all+dt*1.6);
+  function step(ts){ if(!gl) return; raf=requestAnimationFrame(step); if(!t0) t0=ts; const t=(ts-t0)/1000, dt=Math.min(.1,t-was); was=t; if(document.hidden||!size()) return; lamp(t,dt); if(leaving){ const k=t-leaving; all=k<.95?1:Math.max(0,1-(k-.95)/.42); } else all=Math.min(1,all+dt*1.6);
     // the display never skips a floor
     if((led-=dt)<0&&floor<goal){ floor++; led=.42; } U.flick=f; const q=1-Math.exp(-dt*2.2); hx+=(mx-hx)*q; hy+=(my-hy)*q; const m=still?0:1; gl.uniform2f(L.uMove,m*(.0062*Math.sin(t*.31)+.0030*Math.sin(t*.73+1)-.020*hx),m*(.0040*Math.sin(t*.43+2)+.0018*Math.sin(t*1.57)-.012*hy)); gl.uniform4f(L.uLamp,f,eye,man,all); gl.uniform1f(L.uFloor,floor); gl.uniform1f(L.uSeed,Math.floor(t*24)%97+1); gl.drawArrays(gl.TRIANGLES,0,3); U.hear?.(dt,f); }
   // how far everything is: 0 .. 1, the last floor only when it is really there
@@ -42,6 +42,6 @@ export const FRONT=(()=>{
   // away: the lamp goes, for a moment there is only the light of the elevator, then nothing
   U.leave=()=>new Promise(done=>{ if(!raf){ box.classList.add('black'); setTimeout(done,500); return; } page=false; leaving=was; at=was; last=1; plan=[[0,.2],[.05,1],[.13,0]]; floor=goal=4; setTimeout(done,1420); });
   U.gone=()=>{ U.on=false; cancelAnimationFrame(raf); raf=0; box.classList.add('off'); setTimeout(()=>{ box.hidden=true; gl?.getExtension('WEBGL_lose_context')?.loseContext(); gl=null; cv.width=cv.height=1; },1000); };
-  open().then(()=>{ raf=requestAnimationFrame(step); requestAnimationFrame(()=>{ box.classList.add('lit'); seen(true); }); }).catch(e=>{ console.warn(e); box.classList.add('plain','lit'); seen(false); });
+  open().then(()=>{ if(U.on===false){ seen(true); return; } raf=requestAnimationFrame(step); requestAnimationFrame(()=>{ box.classList.add('lit'); seen(true); }); }).catch(e=>{ console.warn(e); box.classList.add('plain','lit'); seen(false); });
   setTimeout(()=>seen(false),4000);
   return U; })();
