@@ -49,6 +49,14 @@
 
 긴 사람, 기는 것, 경비원, 젖은 여자는 [Tripo](https://www.tripo3d.ai)로 모델과 기본 움직임을 만든 다음 면 수를 줄이고 색을 다시 칠했습니다. 덮개는 천을 계산해서 만들었습니다.
 
+## 전화와 녹음 목소리
+
+[Supertonic 3](https://github.com/supertone-inc/supertonic) 음성 합성으로 만들고 전화기와 녹음기 소리처럼 바꿨습니다(모델 사용 조건: OpenRAIL-M). 실제 사람의 목소리가 아닙니다. 이야기에 나오는 사람과 회사, 사건은 모두 지어낸 것입니다.
+
+## 바깥 풍경 (CC0)
+
+결말의 새벽 사진은 Poly Haven의 [Learner Park](https://polyhaven.com/a/learner_park)(Greg Zaal)에서 한쪽을 잘라 썼습니다.
+
 ## 글꼴
 
-표지판과 안내문 그림에는 [Noto Sans KR](https://fonts.google.com/noto/specimen/Noto+Sans+KR)(SIL OFL 1.1)을 썼습니다.
+모두 SIL OFL 1.1입니다. 표지판과 안내문 그림에는 [Noto Sans KR](https://fonts.google.com/noto/specimen/Noto+Sans+KR), 이야기 종이에는 나눔손글씨 펜, 나눔명조, 나눔고딕코딩, 개구, 검은고딕, 동해독도를 썼습니다.
