@@ -1,6 +1,6 @@
 // red chalk: you draw with a finger on the wall in front of you and the picture stays there. later it also turns up elsewhere
 export function marks(app){
-  const {gl,UNIT,SB,HERE,M,onWall,onPost,ray,snd,RUN,$,canvas}=app, H=M.H, CH=M.CH, LAY=20, S=512, SIZE=1.9; let SIGN=[]; // the last two pages hold what somebody drew on the first wall
+  const {gl,UNIT,SB,HERE,M,onWall,onPost,ray,snd,RUN,$,canvas}=app, H=M.H, CH=M.CH, LAY=2, S=512, SIZE=1.9; let SIGN=[]; // two pages of hands, two more with what somebody drew on the first wall
   const tex=gl.createTexture(); gl.activeTexture(gl.TEXTURE0+UNIT.tMk); gl.bindTexture(gl.TEXTURE_2D_ARRAY,tex); gl.texStorage3D(gl.TEXTURE_2D_ARRAY,8,gl.R8,S,S,LAY+2); for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D_ARRAY,k,v);
   const cv=document.createElement('canvas'); cv.width=cv.height=S; const g=cv.getContext('2d'); let shown=null, used=0;
   let pics=[], list=[]; const K={on:false,list:()=>list,pics:()=>pics}; // a picture: strokes in millimetres from its middle, crossed out or not. a mark: a picture and where it is
@@ -35,6 +35,8 @@ export function marks(app){
   // a picture made elsewhere, twice as wide as one page, goes on a wall in two halves
   K.sign=(img,at)=>{ const h=Math.round(img.height*S*2/img.width); for(const k of [0,1]){ g.fillStyle='#000'; g.fillRect(0,0,S,S); g.drawImage(img,k*img.width/2,0,img.width/2,img.height,0,(S-h)/2,S,h); send({layer:LAY+k},true); } shown=null; const r=right(at); SIGN=[0,1].map(k=>({...at,u:at.u+(k-.5)*at.w*r,L:LAY+k})); K.place(); };
   K.unsign=()=>{ SIGN=[]; };
+  // the marks of hands: see lift.js
+  K.hands=img=>{ for(const k of [0,1]){ g.fillStyle='#000'; g.fillRect(0,0,S,S); g.drawImage(img,k*S,0,S,S,0,0,S,S); send({layer:k},true); } shown=null; };
   // the maze copies: the same picture in a place where nobody has been
   K.copy=(m,at,o={})=>{ let p=pic(m); if(!p) return null; if(o.cross){ let c=pics.find(q=>q.of===p.id); if(!c){ c={id:1+pics.reduce((a,q)=>Math.max(a,q.id),0),st:p.st,cross:1,of:p.id}; pics.push(c); } p=c; } const n={...at,p:p.id,e:1,flip:o.flip?1:0,w:o.w}; list.push(n); K.place(); return n; };
   K.fresh=()=>{ // a new floor: the pictures are remembered, the places are not

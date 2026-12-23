@@ -211,6 +211,9 @@ ${steel?` // brushed from side to side: what stands before it is drawn out upwar
  float n=texture(tCol,vec3(vQ*vec2(1.7,1.9)+uHow.w,4.)).g, n2=texture(tCol,vec3(vQ*vec2(.55,.21)+uHow.w*1.7,3.)).g, n3=texture(tCol,vec3(vQ*5.3+uHow.w,4.)).g, e=min(.594-abs(vQ.x),min(vQ.y-1.026,2.034-vQ.y)), gone=smoothstep(.014,-.006,e-max(n-.56,0.)*.16-(n2-.5)*.03)*.94; float low=smoothstep(.20,.0,vQ.y-1.026); gone=max(gone,smoothstep(.70,.82,n*.8+n3*.2+low*.09)*.80);
  float wipe=smoothstep(.45,.80,n2+.10*sin((vQ.y+vQ.x*.35)*11.+n*6.))*.050*(.6+.8*n3), dust=clamp(wipe+.045*smoothstep(.12,.0,e)+.05*low*n3,0.,1.); vec3 g=film(vec3(.52,.51,.48)*E); c=mix(c,g,dust); c=mix(c,film(mix(vec3(.010,.009,.0075),vec3(.034,.030,.025),n3)*E),gone);
  float f=1.-smoothstep(5.5,10.5,uHow.z); c=mix(film(vec3(.10,.105,.10)*E),c,f); o=vec4(done(c),gone>.5||f<.5?away(vP):z);`} }`;
+// hands have been here, and they were not clean
+export const SMEAR_VS = HEAD+LIT+`layout(location=0) in vec3 aP; layout(location=1) in vec3 aU; layout(location=2) in vec3 aN; out vec3 vP, vU; flat out vec3 vN; out vec4 vE; void main(){ vP=aP; vU=aU; vN=aN; vE=lit(aP,aN); gl_Position=uVP*vec4(aP,1.); }`;
+export const SMEAR_FS = HEAD+PIC+`uniform sampler2DArray tMk; in vec3 vP, vU; flat in vec3 vN; in vec4 vE; out vec4 o; void main(){ float m=texture(tMk,vU).r; if(m<.012) discard; vec3 E=whole(vE)+torch(vP,vN), a=mix(vec3(.062,.0125,.0085),vec3(.0150,.0052,.0042),smoothstep(.20,.80,m)); o=vec4(photo(a*E,vP),smoothstep(.015,.55,m)*.94); }`;
 // inside a locker: a steel door a hand's breadth before the eyes, with slots stamped into it. worked out for every point of the picture, so that the near edges are soft, as they are for an eye that looks past them, and the lamps outside throw their light through the slots
 export const LOCK_VS = `#version 300 es
 out vec2 vQ; void main(){ vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.); vQ=p; gl_Position=vec4(p,0.,1.); }`;
