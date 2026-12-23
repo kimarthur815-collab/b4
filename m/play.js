@@ -44,13 +44,13 @@ export function game(app,MK){
     if(me.run<.2&&!app.gear?.tired&&L.some(b=>(b.mode==='chase'||b.mode==='rush')&&Math.hypot(b.x-me.x,b.z-me.z)<15)){ G.think('run','뛰어!!','Shift',{max:3,gap:40,now:true,s:2}); return; }
     if(now){ const k=now.ride?'ride':now.id; if(IDEA[k]) G.think('do-'+k,IDEA[k],'E',{max:2,gap:25}); return; }
     if(!app.torch()&&(app.gear?.bat??1)>.05&&M.gloom(cell(me.x),cell(me.z))) G.think('dark','아무것도 안 보여… 손전등을 켜자','F',{max:3,gap:45}); }
-  G.begin=()=>{ RUN.d=Math.min(RUN.d??9,app.hard?.id??1); if(RUN.lv>0) say(app.lift.line(RUN.lv),4); else { G.ask=G.t+34; setTimeout(()=>{ if(!G.hold) say('여긴… 지하 4층이잖아. 빨리 나가자',3.6); },2600); } };
+  G.begin=()=>{ /* how hard it is may have been chosen after everything was set up */ app.lift?.shy(); app.HU?.clear(); RUN.d=Math.min(RUN.d??9,app.hard?.id??1); if(RUN.lv>0) say(app.lift.line(RUN.lv),4); else { G.ask=G.t+34; setTimeout(()=>{ if(!G.hold) say('여긴… 지하 4층이잖아. 빨리 나가자',3.6); },2600); } };
   // nowhere written down: V, or three fingers on the glass. both arms up, and as loud as you can
   let calm=0; G.yell=()=>{ if(G.t<calm||G.hold||G.read||G.dark||MK.on||app.HU?.scene||app.hide?.moving()||app.lift?.ride) return false; calm=G.t+3.2; const s=snd.yell?.()||2.2; if(app.hide?.on) app.hide.gasp=G.t; app.hands?.yell(s); app.HU?.taunt(); G.shiver=Math.max(G.shiver||0,.35); if(app.gear) app.gear.wind=Math.max(.05,app.gear.wind-.22); note('shouts'); return true; }; { const on=new Set(); addEventListener('pointerdown',e=>{ if(e.pointerType!=='touch') return; on.add(e.pointerId); if(on.size===3) G.yell(); },{capture:true}); for(const k of ['pointerup','pointercancel']) addEventListener(k,e=>on.delete(e.pointerId),{capture:true}); }
   // ---------- buttons
   const tap=(id,f)=>$(id)?.addEventListener('click',e=>{ snd.wake(); f(e); }); tap('key',()=>{ if(!MK.on) G.key(); }); tap('act',()=>{ now?.run(); });
   for(const k of ['pointerdown','pointerup','touchend']) addEventListener(k,()=>snd.wake(),{capture:true}); /* on a phone only the lifted finger counts as permission to make a sound */ addEventListener('keydown',e=>{ snd.wake(); if(e.repeat) return; if(e.code==='KeyE'){ if(app.phone?.press(now)) return; if(now) now.run(); else if(!MK.on) G.key(); } if(e.code==='KeyV') G.yell(); if(e.code==='KeyM'){ snd.toggle(); app.book?.sound(); say(snd.on?'(소리 켬)':'(소리 끔)',1.2); } }); document.addEventListener('visibilitychange',()=>snd.sleep(document.hidden));
-  $('lamp')?.addEventListener('click',()=>snd.click());
+  $('lamp')?.addEventListener('click',()=>snd.click()); addEventListener('keydown',e=>{ if(e.code==='KeyF'&&!e.repeat&&!G.hold&&!app.hide?.on) snd.click(); });
   // ---------- every frame
   let saved=0; G.step=dt=>{ if(G.read){ snd.listen(me,dt,{lamps:HERE.lamps,flick:app.flick(),veil:1,odd:0}); return; } G.t+=dt; if(!G.hold){ RUN.t=(RUN.t||0)+dt; if((saved-=dt)<0){ saved=9; app.save(); } } const i=cell(me.x),j=cell(me.z),odd=M.strange(i,j);
     if(!was||was[0]!==i||was[1]!==j){ if(was){ const [a,b]=was; if(Math.abs(a-i)+Math.abs(b-j)===1){ TRAIL.push(a!==i?[0,Math.max(a,i),j]:[1,i,Math.max(b,j)]); if(TRAIL.length>40) TRAIL.shift(); } } was=[i,j]; looked=0; }

@@ -13,6 +13,10 @@ export function phone(app,G){
   const PLAN=[[['call','office',55,80],['text','count',170,220]],[['call','mom',45,65],['text','mom2',105,125],['photo','behind',150,185],['call','blank',240,290]],[['call','guard',45,65],['text','find',110,140],['call','self',175,215]],[['text','back',40,60],['photo','behind2',110,150],['call','blank',200,240]]];
   U.enter=first=>{ stop(true); hideMsg(); Q=[]; const L=PLAN[RUN.lv]||[['photo','deep'+RUN.lv,60,120],['text','count'+RUN.lv,150,220]]; for(const [k,id,a,b] of L) if(!U.did.has(id)) Q.push({k,id,at:G.t+rand(a,b)*(first?1:.6)}); };
   U.busy=()=>!!U.on;
+  // the game waits: the voice too
+  U.wait=v=>{ U.on?.w?.wait?.(v); };
+  // both hands are needed: put away at once
+  U.hush=()=>{ stop(true); if(msg){ msg.open=false; hideMsg(); } };
   // ---------- it is held in the hand: hands.js draws it. here only what it says and what can be pressed
   const HD=app.hands, busy=()=>app.HU.list.some(b=>b.awake||['chase','rush','alert','wake'].includes(b.mode)); let view=null;
   const card=(m,from,o={})=>{ view={m,from,beat:0,...o}; HD.show(view); $('phone').hidden=false; $('no').hidden=!(m==='ring'||m==='talk'); $('yes').hidden=m!=='ring'; $('look').hidden=m==='ring'||m==='talk'; $('look').textContent=m==='photo'?'사진 넣기':o.pic?'사진 보기':'휴대폰 넣기'; $('words').textContent=m==='ring'?from+'에서 전화가 왔어요':m==='talk'?from+'와 통화 중':from+'. '+(o.words||''); }, away=()=>{ view=null; HD.away(); $('phone').hidden=true; };
@@ -34,7 +38,7 @@ export function phone(app,G){
   function behind(){ let B=null; for(let k=-9;k<=9;k++){ const a=me.yaw+Math.PI+k*.11,h=M.cast([me.x,1.4,me.z],[Math.sin(a),0,-Math.cos(a)],5.2,8),d=Math.min(h?h.t-.35:4.9,4.6),v=d-Math.abs(k)*.09; if(!B||v>B.v) B={a,d,v}; } if(B.d<1.5) return null; const x=me.x+Math.sin(B.a)*B.d,z=me.z-Math.cos(B.a)*B.d, man={k:'man',x:me.x,y:0,z:me.z,yaw:Math.PI-me.yaw,s:1,far:60}, own=app.BO.list.filter(f=>f.on); for(const f of own) f.on=false; const c=app.shoot({x,z,y:1.36,yaw:B.a+Math.PI+rand(-.05,.05),pitch:-.07,roll:rand(-.05,.05),fov:B.d>3?56:70,torch:0,expo:Math.max(9,app.expo()*1.05),extra:[man],fx:{style:1}},486,1080); for(const f of own) f.on=true; return c; }
   U.behind=behind;
   // ---------- every frame
-  U.step=dt=>{ if(U.on) calling(dt); if(msg){ msg.t+=dt; if(msg.t>(msg.open?14:msg.img?12:8)) hideMsg(); } if((wait-=dt)>0) return; wait=.4; if(U.on||G.veil>0||app.HU.scene||HD.shout>0||app.hide?.moving()) return; const k=Q.findIndex(q=>G.t>=q.at); if(k<0) return; const q=Q.splice(k,1)[0]; if(q.k==='call'){ if(U.did.has(q.id)) return; ring(q); return; } done(q.id);
+  U.step=dt=>{ if(U.on) calling(dt); if(msg){ msg.t+=dt; if(msg.t>(msg.open?14:msg.img?12:8)) hideMsg(); } if((wait-=dt)>0) return; wait=.4; if(U.on||G.veil>0||app.HU.scene||HD.shout>0||app.hide?.moving()||app.lift?.ride||app.stuck>0) return; const k=Q.findIndex(q=>G.t>=q.at); if(k<0) return; const q=Q.splice(k,1)[0]; if(q.k==='call'){ if(U.did.has(q.id)) return; ring(q); return; } done(q.id);
     if(q.k==='photo'){ const i=behind(); if(i) text(...TEXT.behind(),i); else { U.did.delete(q.id); Q.push({...q,at:G.t+4}); } } else { const id=q.id.replace(/\d+$/,''), t=(TEXT[q.id]||TEXT[id])(); text(t[0],t[1],null,id==='find'?'alarm':''); } };
   $('yes')?.addEventListener('click',()=>{ snd.wake(); U.take(); }); $('no')?.addEventListener('click',()=>{ snd.wake(); U.deny(); }); $('look')?.addEventListener('click',()=>{ snd.wake(); U.look(); });
   // the one key. ringing: press it to answer, hold it to refuse. what stands before you goes first as soon as somebody is after you, or while you only talk or read
