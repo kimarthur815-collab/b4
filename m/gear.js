@@ -1,11 +1,17 @@
-// what you carry: a torch that runs down. fresh batteries hang on the walls, in the holders for emergency torches
+// what you carry: a torch that runs down, and your own wind. fresh batteries hang on the walls, in the holders for emergency torches
 export function gear(app,G){
-  const {M,me,HERE,$,snd,RUN}=app, LIFE=165, U={bat:1,warn:0}; let shown=-1, save=0; try{ const v=JSON.parse(localStorage.getItem('b4-bat')); if(v&&v.seed===RUN.seed) U.bat=Math.max(.1,Math.min(1,v.b)); }catch(e){}
+  const {M,me,HERE,$,snd,RUN}=app, LIFE=165, RUN_S=8, U={bat:1,warn:0,wind:1,tired:false}; let shown=-1, save=0, puff=0, hushed=true, wv=-1, told=0; try{ told=+localStorage.getItem('b4-wind')||0; }catch(e){} try{ const v=JSON.parse(localStorage.getItem('b4-bat')); if(v&&v.seed===RUN.seed) U.bat=Math.max(.1,Math.min(1,v.b)); }catch(e){}
   const keep=()=>{ try{ localStorage.setItem('b4-bat',JSON.stringify({seed:RUN.seed,b:+U.bat.toFixed(3)})); }catch(e){} };
   U.full=()=>{ U.bat=1; keep(); };
-  U.step=dt=>{ if(app.torch()){ U.bat-=dt/LIFE; if(U.bat<.16&&!U.warn){ U.warn=1; G.say('손전등이 약해지고 있어요. 벽에 걸린 비상조명등에서 건전지를 꺼내세요',5); } if(U.bat<=0){ U.bat=0; app.lampOff(); snd.click(); G.say('건전지가 다 됐어요',3); keep(); } } else if(U.bat<.05) U.bat=Math.min(.05,U.bat+dt*.0016); if(U.bat>.3) U.warn=0;
+  U.step=dt=>{ U.puff(dt); if(app.torch()){ U.bat-=dt/LIFE; if(U.bat<.16&&!U.warn){ U.warn=1; G.say('손전등이 약해지고 있어요. 벽에 걸린 비상조명등에서 건전지를 꺼내세요',5); } if(U.bat<=0){ U.bat=0; app.lampOff(); snd.click(); G.say('건전지가 다 됐어요',3); keep(); } } else if(U.bat<.05) U.bat=Math.min(.05,U.bat+dt*.0016); if(U.bat>.3) U.warn=0;
     // the light goes yellow and shaky before it dies
     const b=U.bat, t=G.t, shake=b<.16?(Math.sin(t*31)+Math.sin(t*47+1)+Math.sin(t*7.3)>1.15+b*8?.35:1):1; app.dim=(b>.22?1:.34+.66*b/.22)*shake; if((save-=dt)<0){ save=6; keep(); } const v=Math.round(b*50)/50; if(v!==shown){ shown=v; const e=$('lamp'); e.style.setProperty('--bat',v); e.classList.toggle('weak',v<.18); } };
+  // running costs breath: eight seconds at full speed. who runs until nothing is left has to walk for a while, and is heard
+  U.puff=dt=>{ const hid=!!app.hide?.on, go=Math.hypot(me.vx,me.vz), on=me.run>.12&&go>1.9; if(on) U.wind-=dt/RUN_S*Math.min(1,.35+.65*me.run); else U.wind+=dt/(go<.3?5:8.5)*(U.tired?.85:1); U.wind=Math.max(0,Math.min(1,U.wind));
+    if(U.wind<=0&&!U.tired){ U.tired=true; snd.breathe?.('gasp'); app.HU?.noise(me.x,me.z,8); try{ navigator.vibrate?.(60); }catch(e){} if(told<3){ told++; try{ localStorage.setItem('b4-wind',told); }catch(e){} G.say('숨이 차서 뛸 수 없어요. 잠깐 걸으면 다시 차요',3.2); } } if(U.tired&&U.wind>.42) U.tired=false;
+    if(!hid){ const w=U.wind; if(w<.62){ snd.lungs?.(Math.min(1.5,(.62-w)*2.1+(U.tired?.35:0)),w); hushed=false; if(U.tired&&(puff-=dt)<0){ puff=1.1; app.HU?.noise(me.x,me.z,5); } } else if(!hushed){ hushed=true; snd.lungs?.(0,1); } }
+    const e=$('wind'); if(e){ const v=Math.round(U.wind*100)/100; if(v!==wv){ wv=v; e.style.setProperty('--w',v); } const c=(on||U.wind<.995?'on ':'')+(U.tired?'out':U.wind<.3?'low':''); if(e.className!==c) e.className=c; } };
+  U.rest=()=>{ U.wind=1; U.tired=false; };
   // may it be switched on?
   U.can=()=>{ if(U.bat>.012) return true; G.say('건전지가 없어요. 벽에 걸린 비상조명등을 찾아보세요',3.5); return false; };
   U.find=()=>{ const fx=Math.sin(me.yaw),fz=-Math.cos(me.yaw); let best=null; for(const t of HERE.items) if(t.k==='ebox'){ const dx=t.x-me.x,dz=t.z-me.z,d=Math.hypot(dx,dz); if(d<1.45&&(dx*fx+dz*fz)/d>.45&&(!best||d<best.d)) best={t,d}; } return best; };
