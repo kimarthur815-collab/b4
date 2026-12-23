@@ -19,12 +19,12 @@ export function guide(app,G){
     return S.slice(0,9).map(([s,k])=>{ let q=s,p=at(q); for(let n=0;n<5&&wall(...p);n++) p=at(q-=.3); return {x:p[0],z:p[1],y:2.27,k,s:q,yaw:dir(Math.max(0,q-1.9),q)}; }); }
   // light on everything around one of them
   const shine=(p,k)=>{ if(!p){ car.lamp(0,0,0,0); return; } car.lamp(p.x,p.y,p.z,k); };
-  U.run=(L,o={})=>{ const Q=way(L); if(!Q) return null; const {L:P,all}=hang(Q); if(!P.length) return null; const life=(o.life||1)*LIFE*(app.hard?.guide||1)*(M.rule().lit<.35?.55:1); U.on={P,S:signs(Q),t:0,life,n:-1,at:-1}; U.log.push([+G.t.toFixed(1),'lamps',P.length,+all.toFixed(1)]); if(U.log.length>20) U.log.shift(); return U.on; };
+  U.run=(L,o={})=>{ const Q=way(L); if(!Q) return null; const {L:P,all}=hang(Q); if(!P.length) return null; const life=(o.life||1)*LIFE*(app.hard?.guide||1)*(M.rule().lit<.35?.55:1); /* who plays easy or normal is led all the way: the lamps stay on until one is there */ const stay=(app.hard?.id??1)<2; U.on={P,S:signs(Q),t:0,life:stay?1e6:life,stay,L,n:-1,at:-1}; U.log.push([+G.t.toFixed(1),'lamps',P.length,+all.toFixed(1)]); if(U.log.length>20) U.log.shift(); return U.on; };
   U.off=()=>{ if(U.on){ U.on=null; shine(null); } };
   // where the first of them hang, seen from oneself
   U.first=()=>{ const P=U.on?.P; return P&&P[Math.min(P.length-1,2)]; };
   const wave=t=>t<0?0:t<.06?t/.06:Math.exp(-(t-.06)*4.2);
-  U.step=dt=>{ const o=U.on; if(!o) return; o.t+=dt; const N=o.P.length, t=o.t, last=N*STEP, off=last+o.life, n=Math.min(N-1,Math.floor(t/STEP)); if(t>off+N*.045+.4) return U.off();
+  U.step=dt=>{ const o=U.on; if(!o) return; o.t+=dt; const N=o.P.length, t=o.t, last=N*STEP; if(o.stay&&(app.lift.at!==o.L||o.L.gone||app.lift.ride)){ o.stay=false; o.life=Math.max(.2,t-last); } const off=last+o.life, n=Math.min(N-1,Math.floor(t/STEP)); if(t>off+N*.045+.4) return U.off();
     while(o.n<n){ o.n++; const p=o.P[o.n], d=Math.hypot(p.x-me.x,p.z-me.z); if(d<24&&(o.n<9||o.n%2)) snd.relay?.(p.x,p.z,.55); }
     // the light runs along with the first wave, and again with every other that follows
     const every=Math.max(1.7,last+.7), u=t<last+.5?t:(t-last-.5)%every, k=Math.floor(u/STEP), q=k<N?o.P[k]:null, near=q&&Math.hypot(q.x-me.x,q.z-me.z)<30&&t<off; if(k!==o.at){ o.at=k; if(near) shine(q,0); } car.glow(near?(t<last+.5?2.6:1.7)*Math.min(1,app.lampless?1:.75+.25*Math.exp(-(u-k*STEP)*6)):0); };
