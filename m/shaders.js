@@ -50,7 +50,13 @@ ${COME}
 // a mirror image must not look through a wall
 vec2 stay(vec3 p, vec2 q){ ivec2 c=ivec2(floor(p.xz/H)); vec2 a=vec2(c)*H; bool hi=q.x>a.x+H; if(hi||q.x<a.x){ vec4 e=edgeAt(0,c+ivec2(hi?1:0,0)); float u=p.z-a.y; if(u<e.x||u>e.y||p.y>e.z) q.x=hi?a.x+H-.14:a.x+.14; } hi=q.y>a.y+H; if(hi||q.y<a.y){ vec4 e=edgeAt(1,c+ivec2(0,hi?1:0)); float u=p.x-a.x; if(u<e.x||u>e.y||p.y>e.z) q.y=hi?a.y+H-.14:a.y+.14; } return q; }
 // how: 0 only floor and ceiling, 1 the room as in a mirror, 2 the room as in brushed steel
-vec3 env(vec3 p, vec3 r, float gloss, float open_, int how){ float up=smoothstep(-.10,.10,r.y), t=min((r.y>0.?2.9-p.y:p.y)/max(abs(r.y),.12),4.); vec2 q=stay(p,p.xz+r.xz*t); vec3 c; if(how>0&&distance(p,uCam.xyz)<13.){ vec4 k; if(how<2) k=come(p+r*.01,r); else { float j=fract(sin(floor(p.y*430.)*12.9898)*43758.5453); k=vec4(0.); for(int i=0;i<3;i++){ float t=(float(i)+.5+(j-.5)*.62)/3.; k+=come(p+r*.01,normalize(r+vec3(0.,(t-.5)*(.16+.36*abs(t-.5)),0.)))/3.; } } c=whole(k); } else c=mix(whole(lightFlat(q,0.))*.19,whole(lightFlat(q,1.))*.36,up);
+vec3 env(vec3 p, vec3 r, float gloss, float open_, int how){ float up=smoothstep(-.10,.10,r.y), t=min((r.y>0.?2.9-p.y:p.y)/max(abs(r.y),.12),4.); vec2 q=stay(p,p.xz+r.xz*t); vec3 c; if(how>0&&distance(p,uCam.xyz)<13.){ vec4 k; if(how<2) k=come(p+r*.01,r); else { float j=fract(sin(floor(p.y*430.)*12.9898)*43758.5453); k=vec4(0.); 
+#ifdef TA_
+ float t=fract(j+uTone.z*7.+dot(floor(gl_FragCoord.xy),vec2(.7548777,.5698403))); k=come(p+r*.01,normalize(r+vec3(0.,(t-.5)*(.16+.36*abs(t-.5)),0.)));
+#else
+ for(int i=0;i<3;i++){ float t=(float(i)+.5+(j-.5)*.62)/3.; k+=come(p+r*.01,normalize(r+vec3(0.,(t-.5)*(.16+.36*abs(t-.5)),0.)))/3.; }
+#endif
+ } c=whole(k); } else c=mix(whole(lightFlat(q,0.))*.19,whole(lightFlat(q,1.))*.36,up);
   float n=mix(20.,3000.,pow(gloss,4.)); for(int k=0;k<4;k++){ if(uGp[k].w<.5) continue; vec3 a=uGa[k].xyz, L0=uGp[k].xyz-a-p, Ld=2.*a; float rl=dot(r,Ld), t2=clamp((dot(r,L0)*rl-dot(L0,Ld))/max(dot(Ld,Ld)-rl*rl,1e-4),0.,1.); vec3 v=L0+Ld*t2; float d2=dot(v,v), ca=max(dot(v,r)*inversesqrt(d2),0.); c+=uGc[k].rgb*(uGa[k].w>.5?uTone.y:1.)*open_*min(uGc[k].w/d2*(n+2.)*.159*pow(ca,n),14.); } return c; }
 `;
 const SOIL = `float soil(vec3 g){ g*=g*2.; return 1./max(max(g.r,max(g.g,g.b)),.06); }
@@ -91,7 +97,13 @@ ${carpet?`  vec3 cc=texture(tCol,vec3(p/2.025,8.)).rgb; vec4 cn=texture(tNor,vec
   float sea=0.; if(uSea.x>0.&&!OFF(16)){ float ht=texture(tGc,p/31.).g*.72+texture(tGc,p.yx/9.7+.3).g*.28+(lb-1.)*.012; sea=smoothstep(.700,.688,ht)*uSea.x; c*=1.-.42*smoothstep(.724,.690,ht)*uSea.x; } vec3 alb=c; c*=E; float wet=max(smoothstep(.86,.97,m.a),sea), gl=m.a*mix(1.,.62,w)*(1.-.25*ln); vec2 n=mix((na.xy-.5)*vec2(1.,-1.),((nb.xy-.5)*vec2(1.,-1.)),w); gl=clamp(gl-(1.-wet)*(mix(na.z,nb.z,w)-.54)*.55,0.05,1.); n*=(1.-wet)*mix(1.,.35,smoothstep(2.,12.,D));
   if(uTor.w>.01) c+=alb*torch(vP,normalize(vec3(n.x*1.2,1.,n.y*1.2)));
   if(!OFF(16)){ float F=.04+.96*pow(1.-max(V.y,0.),5.); F*=mix(gl*gl*.9+.10*gl,1.,wet); vec2 rt=normalize(vec2(V.z,-V.x)), fw=-normalize(V.xz); vec2 s=gl_FragCoord.xy*uPix.xy; float wave=OFF(4)?0.:(texture(tNor,vec3(p*.21,3.)).x-.5)*.05*(1.-wet*.7); vec2 off=(vec2(dot(n,rt),dot(n,fw))*.10+vec2(wave,wave*1.6))*min(1.,3./D)*vec2(1.,uPix.x/uPix.y*1.);
-  vec2 z=clamp(s+off,uPix.xy,1.-uPix.xy); float t=max(textureLod(tRefl,z,3.).a-D,.05), rough=mix(.19,.030,gl); rough=mix(rough,.004,wet); float px=rough*t/(t+D)*uPix.z*.5, lod=log2(1.+px*.55); float st=px*1.5*uPix.y*2.; vec3 r=textureLod(tRefl,z,lod).rgb*.34; r+=(textureLod(tRefl,z+vec2(0.,st),lod).rgb+textureLod(tRefl,z-vec2(0.,st),lod).rgb)*.22; r+=(textureLod(tRefl,z+vec2(0.,st*2.2),lod+.5).rgb+textureLod(tRefl,z-vec2(0.,st*2.2),lod+.5).rgb)*.11;
+  vec2 z=clamp(s+off,uPix.xy,1.-uPix.xy); float t=max(textureLod(tRefl,z,3.).a-D,.05), rough=mix(.19,.030,gl); rough=mix(rough,.004,wet); float px=rough*t/(t+D)*uPix.z*.5, lod=log2(1.+px*.55); float st=px*1.5*uPix.y*2.; 
+#ifdef TA_
+ float ja=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))+uTone.z*5.); vec3 r=(textureLod(tRefl,z+vec2(0.,st*2.1*ja*ja),lod+.25).rgb+textureLod(tRefl,z-vec2(0.,st*2.1*(1.-ja)*(1.-ja)),lod+.25).rgb)*.5;
+#else
+ vec3 r=textureLod(tRefl,z,lod).rgb*.34; r+=(textureLod(tRefl,z+vec2(0.,st),lod).rgb+textureLod(tRefl,z-vec2(0.,st),lod).rgb)*.22; r+=(textureLod(tRefl,z+vec2(0.,st*2.2),lod+.5).rgb+textureLod(tRefl,z-vec2(0.,st*2.2),lod+.5).rgb)*.11;
+#endif
+
   c=c*(1.-F)*(1.-.35*wet)+r*F; } o=vec4(photo(c,vP),away(vP)); }`}`;
 const PLACE = `layout(location=0) in vec3 aP; layout(location=1) in vec2 aU; layout(location=2) in vec4 aN; layout(location=3) in vec4 aC; layout(location=4) in uvec4 aK; layout(location=5) in vec4 iA; layout(location=6) in vec4 iB; layout(location=7) in vec4 iC;
 vec3 turn(vec3 v){ float c=cos(iA.w), s=sin(iA.w); return vec3(c*v.x+s*v.z,v.y,c*v.z-s*v.x); }
@@ -243,7 +255,8 @@ void main(){ vec2 p=(vQ*.5+.5)*uIn.xy+uJ.xy, c=clamp(floor(p),vec2(1.),uIn.xy-2.
 // shown: a little sharper, darker towards the corners, with the grain of a night photo
 export const SHOW_FS = `#version 300 es
 precision highp float; uniform highp sampler2D tScene; uniform vec4 uOut, uHow; in vec2 vQ; out vec4 o; float hash(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031+uHow.w); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
-void main(){ vec2 u=vQ*.5+.5; vec3 c=textureLod(tScene,u,0.).rgb; if(uHow.x>0.){ vec3 b=(textureLodOffset(tScene,u,0.,ivec2(1,0)).rgb+textureLodOffset(tScene,u,0.,ivec2(-1,0)).rgb+textureLodOffset(tScene,u,0.,ivec2(0,1)).rgb+textureLodOffset(tScene,u,0.,ivec2(0,-1)).rgb)*.25; c+=clamp((c-b)*uHow.x*1.6,-.09,.09); }
+void main(){ vec2 u=vQ*.5+.5; vec3 c=textureLod(tScene,u,0.).rgb; if(uHow.x>0.){ vec2 e=uOut.zw; vec3 b=(textureLod(tScene,u+e*.75,0.).rgb+textureLod(tScene,u-e*.75,0.).rgb)*.5; c+=clamp((c-b)*uHow.x*1.6,-.09,.09); }
  vec2 v=vQ*.5; c*=1.-dot(v,v)*.42*uHow.y; float L=dot(c,vec3(.3,.6,.1)), g=hash(gl_FragCoord.xy)+hash(gl_FragCoord.xy+71.)-1.; o=vec4(c+g*mix(.050,.018,smoothstep(0.,.5,L))*uHow.z,1.); }`;
 // a picture drawn with fewer points still looks up its photos as finely as it will be shown
-export const finer=src=>{ const T=['tCol','tNor','tOb','tObN','tMon','tMoN','tFab','tPl']; let out='',i=0; for(;;){ const a=src.indexOf('texture(',i); if(a<0) return out+src.slice(i); let k=a+8,deep=0,commas=0; for(;;k++){ const c=src[k]; if(c==='(') deep++; else if(c===')'){ if(!deep) break; deep--; } else if(c===','&&!deep) commas++; } const name=src.slice(a+8,src.indexOf(',',a)); const body=src.slice(a+8,k); out+=src.slice(i,a)+'texture('+(commas===1&&T.includes(name)?finer(body)+',uSea.y)':finer(body)+')'); i=k+1; } };
+const finest=src=>{ const T=['tCol','tNor','tOb','tObN','tMon','tMoN','tFab','tPl']; let out='',i=0; for(;;){ const a=src.indexOf('texture(',i); if(a<0) return out+src.slice(i); let k=a+8,deep=0,commas=0; for(;;k++){ const c=src[k]; if(c==='(') deep++; else if(c===')'){ if(!deep) break; deep--; } else if(c===','&&!deep) commas++; } const name=src.slice(a+8,src.indexOf(',',a)); const body=src.slice(a+8,k); out+=src.slice(i,a)+'texture('+(commas===1&&T.includes(name)?finest(body)+',uSea.y)':finest(body)+')'); i=k+1; } };
+export const finer=src=>finest(src).replace('\n','\n#define TA_\n');
