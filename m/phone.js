@@ -7,7 +7,7 @@ export function phone(app,G){
   // the bill for a car that has stood here since that night
   const days=()=>Math.floor((Date.now()-Date.UTC(1998,10,16,19,41))/864e5), won=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');
   const TEXT={fee:()=>['주차 관리',`38다 4172 차량이 ${won(days())}일째 주차 중입니다. 요금 ${won(days()*30000)}원을 내고 나가 주세요.`],
-    find:()=>['안전 안내 문자',`지하 ${4+RUN.lv}층에서 실종된 분을 찾습니다. 휴대폰을 들고 혼자 걷고 있습니다. 보신 분은 대답하지 마세요.`],
+    find:()=>['안전 안내 문자',`${app.floor()}에서 실종된 분을 찾습니다. 휴대폰을 들고 혼자 걷고 있습니다. 보신 분은 대답하지 마세요.`],
     mom2:()=>['엄마','방에 있던 애가 방금 밖으로 나갔어. 너 데리러 간대'],
     behind:()=>['발신번호 표시 제한','여기 계셨네요'],
     back:()=>['내 번호','뒤에서 부르면 돌아보지 마. 나는 돌아봤어'],
