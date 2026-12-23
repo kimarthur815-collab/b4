@@ -61,5 +61,5 @@ export function game(app,MK){
       if(!G.man&&G.t>G.manAt&&!app.HU?.busy()){ if(!stand()) G.manAt=G.t+3; } }
     if(G.ask&&G.t>G.ask&&!G.hold&&!app.lift?.ride) if(app.lift?.within?.()||performance.now()<sayEnd||app.hide?.on||app.HU?.list.some(b=>!b.tame&&app.HU.after(b))) G.ask=G.t+4; /* not in the middle of something else */ else { G.ask=0; say(G.with('엘리베이터를 불러 보자. 천장에 초록 등이 켜지면 따라가면 돼','E'),5); }
     if((offT-=dt)<0){ offT=.12; offers(); } mind(dt); if(!G.hold){ app.gear?.step(dt); app.hide?.step(dt); }
-    man(dt); app.HU?.step(dt); app.lift?.step(dt); app.guide?.step(dt); if(!G.hold) app.phone?.step(dt); snd.listen(me,dt,{lamps:HERE.lamps,flick:app.flick(),veil:G.veil>0?0:1,odd}); };
+    man(dt); app.HU?.step(dt); app.lift?.step(dt); app.guide?.step(dt); if(!G.hold) app.phone?.step(dt); const hush=app.hush=!G.hold&&!!app.HU?.hush(); /* the light sinks a little when the tubes fall silent */ app.sag=(app.sag??1)+((hush?.86:1)-(app.sag??1))*(1-Math.exp(-dt*(hush?20:.8))); snd.listen(me,dt,{lamps:HERE.lamps,flick:app.flick(),veil:G.veil>0?0:1,odd,hush,swell:app.HU?.swell||0}); };
   Object.assign(G,{echo,stand,blink,say,SEEN,LEFT,sight:()=>S,wetAt}); return G; }
