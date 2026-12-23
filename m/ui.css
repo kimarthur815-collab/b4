@@ -161,6 +161,7 @@ button:focus{outline:0}
 .held #say{left:44%;max-width:min(480px,46cqw)}
 .held #wind{left:42%}
 .hid :is(#key,#lamp,#halt,#wind),.reading :is(.round,#halt,#act,#wind,#say,#nub,#phone){visibility:hidden}
+.seized :is(.round,#halt,#act,#wind,#say,#nub,#phone){visibility:hidden}
 .quiet :is(.round:not(#air),#halt){opacity:.42}
 body.grey :is(.round,#halt,#wind,#say,#act){filter:grayscale(1)}
 

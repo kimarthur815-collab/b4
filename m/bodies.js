@@ -38,7 +38,7 @@ export function bodies(app,prog,ready,makeTex){
     jaw(g){ const i=this.B('Jaw'); if(i===undefined) return this; this.q.set(about([0,0,1],-g),i*4); return this; }
     // bones -> numbers for the chip
     send(){ this.fk(); const U=this.U,{R,X}=this,I=this.F.ibm,k=this.s,g=Math.PI/2-this.yaw,c=Math.cos(g)*k,s=Math.sin(g)*k; for(let i=0;i<this.n;i++){ const j=i*4,x=R[j],y=R[j+1],z=R[j+2],w=R[j+3],m0=1-2*(y*y+z*z),m1=2*(x*y-z*w),m2=2*(x*z+y*w),m4=2*(x*y+z*w),m5=1-2*(x*x+z*z),m6=2*(y*z-x*w),m8=2*(x*z-y*w),m9=2*(y*z+x*w),m10=1-2*(x*x+y*y),t=i*12; for(let q=0;q<4;q++){ const a=I[t+q],b=I[t+4+q],d=I[t+8+q],e=q===3?1:0; const vx=m0*a+m1*b+m2*d+e*X[i*3],vy=m4*a+m5*b+m6*d+e*X[i*3+1],vz=m8*a+m9*b+m10*d+e*X[i*3+2]; U[t+q]=c*vx+s*vz+e*this.x; U[t+4+q]=k*vy+e*this.y; U[t+8+q]=c*vz-s*vx+e*this.z; } }
-      U[768]=this.id*2; U[769]=this.wet; U[772]=this.F.lo[0]; U[773]=this.F.lo[1]; U[774]=this.F.lo[2]; U[776]=this.F.sp[0]; U[777]=this.F.sp[1]; U[778]=this.F.sp[2]; up(this); const m=this.at('Spine1'); [this.cx,this.cy,this.cz]=this.out(m); this.r=1.15*this.s; const h=this.out(this.at('Head')); this.top=h[1]+.13*this.s; this.low=0; this.wide=(this.top<1.*this.s*.62?.34:.17)*this.s; return this; }
+      U[768]=this.id*2; U[769]=this.wet; U[770]=this.front?1:0; U[772]=this.F.lo[0]; U[773]=this.F.lo[1]; U[774]=this.F.lo[2]; U[776]=this.F.sp[0]; U[777]=this.F.sp[1]; U[778]=this.F.sp[2]; up(this); const m=this.at('Spine1'); [this.cx,this.cy,this.cz]=this.out(m); this.r=1.15*this.s; const h=this.out(this.at('Head')); this.top=h[1]+.13*this.s; this.low=0; this.wide=(this.top<1.*this.s*.62?.34:.17)*this.s; return this; }
   }
   // ---------- the one under the sheet: no bones, only pages of a sheet that was once let fall over somebody
   class Sheet{
