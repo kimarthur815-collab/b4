@@ -38,10 +38,13 @@ float away(vec3 p){ float d=distance(p,uCam.xyz); return OFF(128)?d/(d+3.):1.; }
 #endif
 
 vec3 dusk(vec3 c, float d){ return mix(vec3(.0052,.0056,.0050)*exp(-d*.02),c,exp(-d*uTone.w))*(1.-smoothstep(45.,60.,d)*.985); }
+// when he has shown himself all colour is gone: what is near stands out hard, what is far drowns in black
+vec3 ash(vec3 c, float d){ if(uSea.z<.004) return c; float y=dot(c,vec3(.33,.57,.10))*(.70*exp(-max(d-1.8,0.)*.115)+.03); y=clamp(1.2*(y-.012),0.,1.); y=mix(y,y*y*(3.-2.*y),.55); return mix(c,vec3(1.,.993,.968)*y,uSea.z); }
 vec3 photo(vec3 c, vec3 p){ // thin dusty air, then a night photo: soft shoulder, lifted grain
   float d=distance(p.xz,uCam.xz); c=dusk(c,d); c*=uTone.x;
   if(OFF(64)) c=pow(clamp(c*1.2,0.,1.),vec3(1./2.2)); else { c=(c*(2.51*c+.055))/(c*(2.43*c+.59)+.14); c=pow(clamp(c,0.,1.),vec3(1./2.2)); c=mix(c,c*c*(3.-2.*c),.18); }
  
+  c=ash(c,d);
   if(OFF(128)) return OFF(256)?c+(hash(gl_FragCoord.xy)-.5)/255.:c;
   vec2 v=gl_FragCoord.xy*uPix.xy-.5; c*=1.-dot(v,v)*.42*uFx.z; float L=dot(c,vec3(.3,.6,.1)), g=hash(gl_FragCoord.xy)+hash(gl_FragCoord.xy+71.)-1.; return c+g*mix(.050,.018,smoothstep(0.,.5,L))*uFx.y; }
 `;
@@ -149,7 +152,7 @@ void main(){ vec4 t=texture(tMon,vec3(vU,vL.x)); vec3 a=t.rgb*t.rgb; float ao=t.
  ${m?`vec3 c=a*(E+hazard(vP,N)+torch(vP,N)); o=vec4(dusk(c,distance(vP.xz,uCam.xz)),distance(vP,uCam.xyz));`:`if(dot(N,V)<0.) N=-N; vec4 b=texture(tMoN,vec3(vU,vL.x)); if(!OFF(4)){ vec2 q=b.xy*2.-1.; vec3 px=dFdx(vP),py=dFdy(vP); vec2 ux=dFdx(vU),uy=dFdy(vU); vec3 qx=cross(py,N),qy=cross(N,px), T=qx*ux.x+qy*uy.x, B=qx*ux.y+qy*uy.y; float iv=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-20)); vec3 n2=normalize((T*q.x+B*q.y)*iv+N*sqrt(max(1.-dot(q,q),.02))); E*=clamp(1.+(n2.y-N.y)*.85,.30,1.8); N=n2; }
  vec3 ex=dFdx(N),ey=dFdy(N); float ro=clamp(b.b*(1.-vL.y),.05,1.); ro=min(sqrt(sqrt(ro*ro*ro*ro+min(.5*(dot(ex,ex)+dot(ey,ey)),.20))),1.); /* fine folds far away must not sparkle */ float g=1.-ro, skin=b.a, nv=max(dot(N,V),.04); E+=hazard(vP,N)*ao; vec3 c=a*E;
  if(uTor.w>.01){ vec3 l=normalize(uTor.xyz-vP), I=torch(vP,l), h=normalize(l+V); float nl=dot(N,l), nh=max(dot(N,h),0.); vec3 w=vec3(.34,.15,.10)*skin; c+=a*I*max((nl+w)/(1.+w),0.)*mix(.45,1.,ao); float al=max(ro*ro,.012), a2=al*al, d=nh*nh*(a2-1.)+1., F=.04+.96*pow(1.-max(dot(h,V),0.),5.), k=al*.5, G=.25/((nv*(1.-k)+k)*(max(nl,0.)*(1.-k)+k)); c+=I*max(nl,0.)*min(a2/(d*d)*F*G,OFF(32)?0.:14.)*ao; }
- if(!OFF(32)&&g>.12){ float F=(.04+.96*pow(1.-nv,5.))*g*g*ao; if(F>.002){ vec3 R=reflect(-V,N); c=c*(1.-F)+env(vP,R,g,clamp(dot(E,vec3(.33))/.035,0.,1.),0)*F; } } o=vec4(photo(c,vP),OFF(256)?0.:away(vP));`} }`;
+ if(!OFF(32)&&g>.12){ float F=(.04+.96*pow(1.-nv,5.))*g*g*ao; if(F>.002){ vec3 R=reflect(-V,N); c=c*(1.-F)+env(vP,R,g,clamp(dot(E,vec3(.33))/.035,0.,1.),0)*F; } } if(vL.x>7.5&&uSea.z>.004){ float y=dot(a,vec3(.33,.57,.10)); c=c*(1.+uSea.z*.7)+a*uSea.z*ao*(.35+.65*nv)*.018*smoothstep(.02,.45,y); } o=vec4(photo(c,vP),OFF(256)?0.:away(vP));`} }`;
 export const BODYD_VS = HEAD+BENT(0)+`void main(){ vec3 p,n; bend(p,n); gl_Position=uVP*vec4(p,1.); }`;
 export const BODYW_VS = HEAD+BENT(1)+`void main(){ vec3 p,n; bend(p,n); gl_Position=uVP*vec4(p,1.); went(bent()); }`;
 // a sheet over somebody: every moment of it is a page of places; two pages are mixed, and two movements when one runs into the other
@@ -184,9 +187,9 @@ export const PATCH_FS = HEAD+`uniform sampler2DArray tGr; in vec3 vU; in vec3 vP
 // a bright tube veils the lens around it, as large on the picture from near as from far
 export const GLARE_VS = HEAD+`layout(location=0) in vec2 aQ; layout(location=1) in vec4 aA; layout(location=2) in vec4 aB; layout(location=3) in vec4 aC; out vec2 vQ; flat out vec4 vS; flat out vec4 vC; flat out float vK;
 void main(){ vK=aC.a>1.5?0.:1.; vec4 a=uVP*vec4(aA.xyz,1.), b=uVP*vec4(aB.xyz,1.); float n=.12; if(a.w<n&&b.w<n){ gl_Position=vec4(2.,2.,2.,1.); return; } if(a.w<n) a=mix(a,b,(n-a.w)/(b.w-a.w)); if(b.w<n) b=mix(b,a,(n-b.w)/(a.w-b.w)); vec2 px=.5/uPix.xy; vec2 s=a.xy/a.w*px, e=b.xy/b.w*px; float R=aB.w*px.y; vec2 u=e-s; float l=length(u); u=l>.5?u/l:vec2(1.,0.); vec2 v=vec2(-u.y,u.x), p=(s+e)*.5+u*aQ.x*(l*.5+R)+v*aQ.y*R; vQ=p; vS=vec4(s,e); vC=vec4(aC.rgb*(mod(aC.a,2.)>.5?uTone.y:1.)*aA.w,R); gl_Position=vec4(p/px,0.,1.); }`;
-export const GLARE_FS = HEAD+`in vec2 vQ; flat in vec4 vS; flat in vec4 vC; flat in float vK; out vec4 o; void main(){ vec2 a=vQ-vS.xy, b=vS.zw-vS.xy; float t=clamp(dot(a,b)/max(dot(b,b),1.),0.,1.), r=length(a-b*t)/vC.w; if(r>1.) discard; float k=1.-r; float g=vK*(.55*exp(-r*r*420.)+.26*exp(-r*17.)*k)+.085*k*k*k; o=vec4(vC.rgb*g,0.); }`;
+export const GLARE_FS = HEAD+`in vec2 vQ; flat in vec4 vS; flat in vec4 vC; flat in float vK; out vec4 o; void main(){ vec2 a=vQ-vS.xy, b=vS.zw-vS.xy; float t=clamp(dot(a,b)/max(dot(b,b),1.),0.,1.), r=length(a-b*t)/vC.w; if(r>1.) discard; float k=1.-r; float g=vK*(.55*exp(-r*r*420.)+.26*exp(-r*17.)*k)+.085*k*k*k; o=vec4(mix(vC.rgb,vec3(dot(vC.rgb,vec3(.33,.57,.10))*.34),uSea.z)*g,0.); }`;
 export const GLOW_VS = HEAD+`layout(location=0) in vec2 aQ; layout(location=1) in vec4 aP; layout(location=2) in vec4 aC; out vec2 vQ; out vec3 vC; void main(){ vQ=aQ; vec4 c=uVP*vec4(aP.xyz+normalize(uCam.xyz-aP.xyz)*min(.7,.5*distance(uCam.xyz,aP.xyz)),1.); float d=c.w; vC=aC.rgb*(aC.a>1.5?uCar.w:aC.a>.5?uTone.y:1.)*smoothstep(.2,1.2,d)*exp(-d*uTone.w*1.5)*(1.-smoothstep(42.,58.,d))*uFx.w; c.xy+=aQ*vec2(uPix.x/uPix.y,1.)*aP.w*vec2(1.6,1.)*uPix.w; gl_Position=d>.1?c:vec4(2.,2.,2.,1.); }`;
-export const GLOW_FS = HEAD+`in vec2 vQ; in vec3 vC; out vec4 o; void main(){ float r=length(vQ); float g=pow(max(1.-r,0.),3.)*.34; o=vec4(vC*g,0.); }`;
+export const GLOW_FS = HEAD+`in vec2 vQ; in vec3 vC; out vec4 o; void main(){ float r=length(vQ); float g=pow(max(1.-r,0.),3.)*.34; o=vec4(mix(vC,vec3(dot(vC,vec3(.33,.57,.10))*.30),uSea.z)*g,0.); }`;
 // what the torch can reach: depth only
 export const DARK_VS = (inst)=>HEAD+(inst?PLACE+`void main(){ gl_Position=uVP*vec4(turn(aP*iC.z)+iA.xyz,1.); if(aK.z==6u||aC.a>.002) gl_Position=vec4(2.,2.,2.,1.); }`:`invariant gl_Position; layout(location=0) in vec3 aP; void main(){ gl_Position=uVP*vec4(aP,1.); }`);
 export const DARK_FS = HEAD+`out vec4 o; void main(){ o=vec4(1.); }`;
@@ -294,9 +297,9 @@ void main(){ vec3 a=texture(tHa,vU).rgb; a*=a; vec4 b=texture(tHn,vU); vec3 N=no
 export const OVER_VS = `#version 300 es
 uniform vec4 uAt; void main(){ vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1); gl_Position=vec4(mix(uAt.xy,uAt.zw,p),0.,1.); }`;
 export const OVER_FS = `#version 300 es
-precision highp float; uniform sampler2D tHs; uniform vec4 uOv; uniform vec4 uSz; out vec4 o; // where the sheet begins across, grain, dark corners | size of the picture, seed
+precision highp float; uniform sampler2D tHs; uniform vec4 uOv; uniform vec4 uSz; out vec4 o; // where the sheet begins across, grain, dark corners | size of the picture, seed, how grey
 float hash(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031+uSz.z); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
-void main(){ vec4 t=texelFetch(tHs,ivec2(gl_FragCoord.xy-vec2(uOv.x,0.)),0); if(t.a<.004) discard; vec2 v=gl_FragCoord.xy/uSz.xy-.5; vec3 c=t.rgb/t.a*(1.-dot(v,v)*.42*uOv.z); float L=dot(c,vec3(.3,.6,.1)), g=hash(gl_FragCoord.xy)+hash(gl_FragCoord.xy+71.)-1.; c+=g*mix(.050,.018,smoothstep(0.,.5,L))*uOv.y; o=vec4(c*t.a,t.a); }`;
+void main(){ vec4 t=texelFetch(tHs,ivec2(gl_FragCoord.xy-vec2(uOv.x,0.)),0); if(t.a<.004) discard; vec2 v=gl_FragCoord.xy/uSz.xy-.5; vec3 c=t.rgb/t.a; if(uSz.w>.004){ float y=dot(c,vec3(.33,.57,.10))*.72; y=mix(y,y*y*(3.-2.*y),.55); c=mix(c,vec3(1.,.993,.968)*y,uSz.w); } c*=1.-dot(v,v)*.42*uOv.z; float L=dot(c,vec3(.3,.6,.1)), g=hash(gl_FragCoord.xy)+hash(gl_FragCoord.xy+71.)-1.; c+=g*mix(.050,.018,smoothstep(0.,.5,L))*uOv.y; o=vec4(c*t.a,t.a); }`;
 // breath in the cold: small clouds, thin at the edges, bright where the torch goes through them
 export const BREATH_VS = HEAD+`layout(location=0) in vec4 iA; layout(location=1) in vec4 iB; uniform mat3 uAx; out vec2 vQ; out vec3 vP; flat out vec4 vB; flat out vec3 vE; void main(){ vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.; vQ=q; vB=iB; vP=iA.xyz+(uAx[0]*q.x+uAx[1]*q.y)*iA.w; vec4 l=lightFlat(uCam.xz,0.)*.50+lightFlat(uCam.xz,1.)*.42; vE=l.rgb+l.a*uTone.y+vec3(.0011,.0012,.0011); gl_Position=uVP*vec4(vP,1.); }`;
 export const BREATH_FS = HEAD+PIC+`in vec2 vQ; in vec3 vP; flat in vec4 vB; flat in vec3 vE; out vec4 o; // how thick, its number, how old, turn
