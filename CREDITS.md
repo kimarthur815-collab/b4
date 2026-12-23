@@ -54,6 +54,8 @@
 
 도발하거나 천을 잡을 때 나오는 손은 [MakeHuman](https://static.makehumancommunity.org/)의 몸과 피부(CC0)를 굽히고 소매를 만들어 붙인 것입니다.
 
+엘리베이터 거울에 비치는 내 몸도 MakeHuman의 몸, 피부, 눈, 청바지, 신발(CC0)입니다. 후드티는 천을 계산해서 만들어 입혔습니다.
+
 ## 전화와 엘리베이터 목소리
 
 [Qwen3-TTS VoiceDesign](https://github.com/QwenLM/Qwen3-TTS) 음성 합성으로 만들고 전화기와 승강기 스피커 소리처럼 바꿨습니다(모델 사용 조건: Apache-2.0). 실제 사람의 목소리가 아닙니다.
