@@ -71,7 +71,10 @@ export function underSheet(app,G,T){
     if(b.mode==='sit'){ b.tall=1.05; if(!b.awake&&!b.tame) ahead(b,dt); if(b.tame?b.t>2.2:b.awake?b.t>.8:b.seen>.6&&((!seen&&d<(b.called?22:14))||d<2.1)&&(b.itch=(b.itch||0)+dt)>(d<2.1?1.3:.9)) wake(); }
     else if(b.mode==='rise'){ b.tall=1.0+.6*ss(0,1.7,b.t); b.yaw+=clamp(bearing(b,me.x,me.z),-dt*.9,dt*.9); if(b.t>1.9){ on(b,b.tame?'stand':'walk',.3); b.tw=0; b.step=0; b.age=Math.min(b.age,20); } }
     else { b.tall=1.62; const F=player(), w=net.dist(F,b.x,b.z), far=app.lift?.within?.()?2.9:2.0;
-      if(b.mode==='walk'){ go(b,F,w>7?2.6:w>3.4?1.8:1.25,dt,2.8); b.tw+=dt*clamp(b.v/1.15,.25,2); if((b.step+=b.v*dt)>.85){ b.step=0; snd.drag?.(b.x,b.z,.8); } if(w<far&&(d<far+.8||HID())){ on(b,'stand',.35); b.wait=0; } }
+      // he only comes along, he does not bar the way: who pushes against him gets past
+      if(d<.68&&Math.hypot(me.vx,me.vz)>.5&&!HID()) b.press=(b.press||0)+dt; else b.press=Math.max(0,(b.press||0)-dt*2); if(b.press>.4&&!(b.give>G.t)){ b.press=0; b.give=G.t+1.5; const l=Math.hypot(me.vx,me.vz), px=-me.vz/l, pz=me.vx/l; b.aside=null; for(const s of (px*(b.x-me.x)+pz*(b.z-me.z)>0?[1,-1]:[-1,1])) if(!b.aside&&net.free(F,b.x+px*s*.45,b.z+pz*s*.45)) b.aside=[b.x+px*s*.45,b.z+pz*s*.45]; snd.cloth?.(b.x,b.z,.6); note('cover','lets you pass'); }
+      if(b.give>G.t&&b.aside){ const q=1-Math.exp(-dt*5); b.x+=(b.aside[0]-b.x)*q; b.z+=(b.aside[1]-b.z)*q; }
+      if(b.mode==='walk'){ if(!(b.give>G.t)) go(b,F,w>7?2.6:w>3.4?1.8:1.25,dt,2.8); b.tw+=dt*clamp(b.v/1.15,.25,2); if((b.step+=b.v*dt)>.85){ b.step=0; snd.drag?.(b.x,b.z,.8); } if(w<far&&(d<far+.8||HID())){ on(b,'stand',.35); b.wait=0; } }
       else { b.v=0; b.yaw+=clamp(bearing(b,me.x,me.z),-dt*2.2,dt*2.2); const q=b.tw%1.25; b.tw+=(q>.625?1.25-q:-q)*(1-Math.exp(-dt*3)); if(!b.tame&&w>far+.75&&(b.wait+=dt)>.35) on(b,'walk',.3); else if(w<=far+.75) b.wait=0;
         if((b.heh=(b.heh??rand(5,9))-dt)<0){ b.heh=rand(9,20); if(d<5) snd.chuckle?.(b.x,b.z,seen?.55:.85); } if(seen&&d<2.7&&BO.suited&&gaze(b.x,1.2,b.z)<.45) G.think('cloth','이 천… 벗겨 볼까?','E',{max:3,gap:45}); }
       if(!b.tame&&(w>34||b.age>150)&&!seen) return T.gone(b,'lost you'); }

@@ -112,8 +112,8 @@ export function hunt(app,G){
   long(b,dt){ if(b.hs) return stoop(b,dt); if(b.tame){ const f=b.f,t=b.t+=dt,d=D(b); b.tall=2.35; b.yaw+=clamp(bearing(b,me.x,me.z),-dt*.7,dt*.7); put(b); f.pose('bend',1.35+1.25*Math.sin(t*.31-1.2)); f.fk(); jerk(b,dt,1.3,.16); f.look(eye(),1,2.2,.6*Math.sin(t*.43)+b.j[2]); const k=ss(.35,1,Math.sin(t*.23-.6))*ss(6,3.5,d); if(k>.01) for(const s of ['Left','Right']){ const q=s==='Left'?-1:1,T=f.in([cam.x+Math.cos(b.yaw)*q*.36+(b.x-cam.x)*.42,cam.y-.12+.05*Math.sin(t*1.1+q),cam.z+Math.sin(b.yaw)*q*.36+(b.z-cam.z)*.42]); f.reach(s+'Arm',s+'ForeArm',s+'Hand',T,add(f.at(s+'Arm'),[-.1,-.4,q*.4]),k*.8); } f.jaw(.42*ss(.3,1,Math.sin(t*.37))); f.send(); if((b.lap=(b.lap||rand(1,3))-dt)<0){ b.lap=rand(2,5); snd.crack?.(b.x,b.z,.6); } if(d>28) gone(b,'left alone'); return; }
     const F=player(), d=D(b), out=G.veil>0&&G.veil<.31, seen=!out&&shows(b);
     if(!b.mode){ b.mode='hunt'; b.wait=0; b.patience=rand(4,8); pose(b); }
-    if(seen){ if(!b.was){ b.was=true; if(d<18) tell(b); if(b.moved>1.2&&d<14){ snd.sting?.(b.x,b.z); G.log.push([+G.t.toFixed(1),'long seen',+d.toFixed(1)]); } b.moved=0; } b.seen+=dt; b.watch=(b.watch||0)+dt; b.unseen=0; if(b.watch>b.patience&&d<17){ b.watch=0; b.patience=rand(3.5,7.5); G.blink(); b.hop=Math.min(rand(1.8,3.4),Math.max(0,d-1.9)); } return; }
-    b.was=false; b.unseen=(b.unseen||0)+dt; b.watch=Math.max(0,(b.watch||0)-dt*.35);
+    if(seen){ if(!b.was){ b.was=true; if(d<18) tell(b); if(b.moved>1.2&&d<14){ snd.sting?.(b.x,b.z); G.log.push([+G.t.toFixed(1),'long seen',+d.toFixed(1)]); } b.moved=0; } b.seen+=dt; b.watch=(b.watch||0)+dt; b.unseen=0; if(d<4.5&&(b.stare=(b.stare||0)+dt)>11&&!(G.veil>0)){ /* held in the eye for so long, it gives way: nobody stays shut in a corner behind it */ const p=net.pick(F,12,28,(x,z)=>Math.random()+Math.cos(Math.atan2(x-me.x,-(z-me.z))-me.yaw)*-.4); if(p){ b.stare=0; b.watch=1.2; b.hop=0; b.hs={m:'leave',t:0,T:0,n:0,far:[p[0],p[1]]}; note('long','gives way',+d.toFixed(1)); G.think('gives','…눈을 안 떼니까 물러나네',null,{max:3,gap:30,now:true,s:2.8}); return; } } if(b.watch>b.patience&&d<17){ b.watch=0; b.patience=rand(3.5,7.5); G.blink(); b.hop=Math.min(rand(1.8,3.4),Math.max(0,d-1.9)); } return; }
+    b.was=false; b.unseen=(b.unseen||0)+dt; b.watch=Math.max(0,(b.watch||0)-dt*.35); b.stare=Math.max(0,(b.stare||0)-dt*.5);
     if(out){ if(b.hop){ b.peek=null; slide(b,F,b.hop); b.moved=(b.moved||0)+b.hop; b.hop=0; pose(b); snd.crack?.(b.x,b.z,1); } return; }
     if(b.unseen<.18) return; // give the eye a moment
     if(b.wait>0){ b.wait-=dt; if(b.wait<=0) b.peek=null; }
@@ -216,7 +216,7 @@ export function hunt(app,G){
     const q=net.near(F,b.x,b.z); if(q&&(k.n>1||!net.free(F,b.x,b.z))){ b.x=q[0]; b.z=q[1]; } if(k.n>2&&!shows(b)){ const p=net.pick(F,9,20,(x,z)=>hidden(x,z)?Math.hypot(x-b.x,z-b.z):null); if(p){ b.x=p[0]; b.z=p[1]; k.n=0; } else gone(b,'could not get on'); } }
   function apart(){ const L=U.list; for(let i=0;i<L.length;i++) for(let j=i+1;j<L.length;j++){ const a=L[i],b=L[j],dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz)||.01; if(d<.9){ const o=a.who==='cover'&&a.mode==='sit'?b:a, s=o===b?1:-1, x=o.x+dx/d*s*(.9-d),z=o.z+dz/d*s*(.9-d); if(net.free(P,x,z)){ o.x=x; o.z=z; } } } }
   // how far away you have to stay: they are not made of air
-  U.solid=()=>HID()||U.scene?[]:U.list.filter(b=>!b.gate).map(b=>[b.x,b.z,b.who==='crawler'?.62:.56]);
+  U.solid=()=>HID()||U.scene?[]:U.list.filter(b=>!b.gate).map(b=>[b.x,b.z,b.who==='crawler'?.62:b.give>G.t?.14:.56]);
   // their steps in the water
   function splash(dt){ if(!M.rule().wet) return; for(const b of U.list){ if(!(b.v>.4)||b.who==='long') continue; if((b.drip=(b.drip||0)+b.v*dt)>(b.v>3?1.25:.75)){ b.drip=0; if(G.wetAt(b.x,b.z)) snd.step(2,b.v>3?1.25:.95,b.x,b.z); } } }
   // where the power is out: who stands still in the dark with his torch off cannot be made out. those that were after him give up after a moment, unless they are right before him
