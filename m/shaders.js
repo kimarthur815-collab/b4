@@ -266,3 +266,35 @@ void main(){ vec2 u=vQ*.5+.5; vec3 c=textureLod(tScene,u,0.).rgb; if(uHow.x>0.){
 // a picture drawn with fewer points still looks up its photos as finely as it will be shown
 const finest=src=>{ const T=['tCol','tNor','tOb','tObN','tMon','tMoN','tFab','tPl']; let out='',i=0; for(;;){ const a=src.indexOf('texture(',i); if(a<0) return out+src.slice(i); let k=a+8,deep=0,commas=0; for(;;k++){ const c=src[k]; if(c==='(') deep++; else if(c===')'){ if(!deep) break; deep--; } else if(c===','&&!deep) commas++; } const name=src.slice(a+8,src.indexOf(',',a)); const body=src.slice(a+8,k); out+=src.slice(i,a)+'texture('+(commas===1&&T.includes(name)?finest(body)+',uSea.y)':finest(body)+')'); i=k+1; } };
 export const finer=src=>finest(src).replace('\n','\n#define TA_\n');
+// the hand that holds the telephone. drawn on a sheet of its own, sharp and in front of everything
+export const HAND_VS = HEAD+LIT+`layout(location=0) in vec3 aP; layout(location=1) in vec2 aU; layout(location=2) in vec4 aN; uniform mat4 uHm; uniform mat3 uAx; uniform vec4 uFo; out vec3 vM, vK, vP, vN; out vec2 vU; out vec4 vE;
+void main(){ vec4 v=uHm*vec4(aP,1.); vM=aP; vK=aN.xyz; vU=aU; vP=uCam.xyz+uAx*v.xyz; vN=uAx*(mat3(uHm)*aN.xyz); vec3 n=normalize(vN); vec3 q=uCam.xyz-uAx[2]*.12; vE=mix(lit(q,n),lit(q,vec3(0.,1.,0.))*.40+lit(q,vec3(0.,-1.,0.))*.35,.62); gl_Position=vec4(v.x*uFo.x,v.y*uFo.y,-v.z*1.0408-.0408,-v.z); }`;
+export const HAND_FS = HEAD+PIC+LOOK+`
+uniform sampler2D tHa, tHn, tHs; uniform vec4 uGlow, uRect; uniform vec2 uPl; in vec3 vM, vK, vP, vN; in vec2 vU; in vec4 vE; out vec4 o; // light of the telephone's own picture, how much it is on | where that picture is on the model: corners, and its depth
+vec3 film(vec3 c){ c=(c*(2.51*c+.055))/(c*(2.43*c+.59)+.14); c=pow(clamp(c,0.,1.),vec3(1./2.2)); return mix(c,c*c*(3.-2.*c),.18); }
+void main(){ vec3 a=texture(tHa,vU).rgb; a*=a; vec4 b=texture(tHn,vU); vec3 N=normalize(vN), V=normalize(uCam.xyz-vP), Ng=N; if(dot(N,V)<0.) N=-N; float skin=smoothstep(.02,.12,a.r-a.b), nm=0.;
+ { vec2 q=(b.xy*2.-1.)*vec2(1.,-1.); vec3 px=dFdx(vP),py=dFdy(vP); vec2 ux=dFdx(vU),uy=dFdy(vU); vec3 qx=cross(py,N),qy=cross(N,px), T=qx*ux.x+qy*uy.x, B=qx*ux.y+qy*uy.y; float iv=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-20)); vec3 n2=(T*q.x+B*q.y)*iv*1.25; N=normalize(n2+N*sqrt(max(1.-dot(q,q),.02))); nm=dot(n2,V); }
+ vec3 E=whole(vE)*clamp(1.+(N.y-Ng.y)*.8,.3,1.8); // own torch: what comes back from the place it shines at
+ vec3 fw=uTdir.xyz; E+=vec3(1.,.96,.88)*uTor.w*.0016*(.55+.45*dot(N,fw))*(.7+.3*N.y);
+ // the lit glass throws its light on the thumb and the finger tips
+ float z0=uPl.x+uPl.y*vM.y; vec3 r=vec3(clamp(vM.xy,uRect.xy+.004,uRect.zw-.004)-vM.xy,z0-vM.z); float d2=dot(r,r), h=vM.z-z0; vec3 L=r*inversesqrt(d2+1e-9), nk=normalize(vK); float g=max(dot(nk,L)*.8+.2,0.)*smoothstep(-.004,.010,h)/(1.+d2*2200.); vec3 G=uGlow.rgb*g*1.7+uGlow.rgb*.045*(.5+.5*nk.z)*smoothstep(-.012,.0,h);
+ float ro=clamp(b.b,.25,1.), nv=max(dot(N,V),.03), F=(.035+.96*pow(1.-nv,5.))*(1.-ro); vec3 warm=mix(vec3(1.),vec3(1.06,.97,.93),skin);
+ vec3 c=a*warm*(E+hazard(vP,N)); vec3 ex=dFdx(N), ey=dFdy(N); float sp=min(1.-ro,.62)*(1.-smoothstep(.02,.30,dot(ex,ex)+dot(ey,ey))); c+=min(F*env(vP,reflect(-V,N),sp,1.,0)*mix(.8,.24,skin),a*E*1.1+.02/uTone.x); c=film(c*uTone.x+a*warm*G);
+ // the glass
+ vec2 sq=(vM.xy-uRect.xy)/(uRect.zw-uRect.xy); sq.y=1.-sq.y; vec2 sz=vec2(textureSize(tHs,0)), sx=dFdx(sq)*sz, sy=dFdy(sq)*sz; float lod=max(0.,.5*log2(max(dot(sx,sx),dot(sy,sy)))-.4);
+ vec2 m=(uRect.xy+uRect.zw)*.5, s=(uRect.zw-uRect.xy)*.5-.0078, e2=abs(vM.xy-m)-s; float e=length(max(e2,0.))+min(max(e2.x,e2.y),0.)-.0078, w=max(fwidth(e),1e-6), k=smoothstep(w,-w,e)*step(abs(h),.003)*step(.6,nk.z);
+ if(k>.001){ vec3 t=textureLod(tHs,sq,lod).rgb; vec3 n=normalize(vN); float f=.04+.96*pow(1.-max(dot(n,V),0.),5.); vec3 R=env(vP,reflect(-V,n),.985,1.,1)*f; c=mix(c,t*uGlow.a*.96+film(R*uTone.x)*(1.-.88*uGlow.a),k); }
+ o=vec4(c,1.); }`;
+// that sheet laid over the finished picture, with the same grain and the same dark corners
+export const OVER_VS = `#version 300 es
+uniform vec4 uAt; void main(){ vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1); gl_Position=vec4(mix(uAt.xy,uAt.zw,p),0.,1.); }`;
+export const OVER_FS = `#version 300 es
+precision highp float; uniform sampler2D tHs; uniform vec4 uOv; uniform vec4 uSz; out vec4 o; // where the sheet begins, grain, dark corners | size of the picture, seed
+float hash(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031+uSz.z); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+void main(){ vec4 t=texelFetch(tHs,ivec2(gl_FragCoord.xy-vec2(uOv.x,0.)),0); if(t.a<.004) discard; vec2 v=gl_FragCoord.xy/uSz.xy-.5; vec3 c=t.rgb/t.a*(1.-dot(v,v)*.42*uOv.z); float L=dot(c,vec3(.3,.6,.1)), g=hash(gl_FragCoord.xy)+hash(gl_FragCoord.xy+71.)-1.; c+=g*mix(.050,.018,smoothstep(0.,.5,L))*uOv.y; o=vec4(c*t.a,t.a); }`;
+// breath in the cold: small clouds, thin at the edges, bright where the torch goes through them
+export const BREATH_VS = HEAD+`layout(location=0) in vec4 iA; layout(location=1) in vec4 iB; uniform mat3 uAx; out vec2 vQ; out vec3 vP; flat out vec4 vB; flat out vec3 vE; void main(){ vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.; vQ=q; vB=iB; vP=iA.xyz+(uAx[0]*q.x+uAx[1]*q.y)*iA.w; vec4 l=lightFlat(uCam.xz,0.)*.50+lightFlat(uCam.xz,1.)*.42; vE=l.rgb+l.a*uTone.y+vec3(.0011,.0012,.0011); gl_Position=uVP*vec4(vP,1.); }`;
+export const BREATH_FS = HEAD+PIC+`in vec2 vQ; in vec3 vP; flat in vec4 vB; flat in vec3 vE; out vec4 o; // how thick, its number, how old, turn
+float ns(vec2 p){ vec2 i=floor(p), f=p-i; f=f*f*(3.-2.*f); vec4 h=fract(sin(vec4(dot(i,vec2(127.1,311.7)),dot(i+vec2(1.,0.),vec2(127.1,311.7)),dot(i+vec2(0.,1.),vec2(127.1,311.7)),dot(i+1.,vec2(127.1,311.7))))*43758.5453); return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y); }
+void main(){ float r=dot(vQ,vQ); if(r>1.) discard; float c=cos(vB.w), s=sin(vB.w); vec2 q=mat2(c,s,-s,c)*vQ*1.5+vB.y; q+=.55*vec2(ns(q*1.3+vB.z),ns(q*1.3+7.-vB.z)); float n=ns(q*1.5+vec2(0.,vB.z*.7))*.56+ns(q*3.7-vB.z*.5)*.29+ns(q*8.3)*.15; float k=(1.-r); k*=k; float w=smoothstep(.38,.74,n+.10*k); float al=min(vB.x*k*w*w*3.1,.7); if(al<.003) discard;
+ vec3 l=uTor.xyz-vP; float d2=dot(l,l), co=dot(-l,uTdir.xyz)*inversesqrt(d2); vec3 T=vec3(1.,.985,.93)*uTor.w*(smoothstep(.62,.99,co)*.30+smoothstep(.95,.99,co)*.45)/(d2*.42+2.2); vec3 E=vE*1.5+T*.16+vec3(.0010); if(uBm.w>.01) E+=beam(vP,normalize(uBm.xyz-vP))*.5; o=vec4(photo(vec3(.92,.95,1.)*E,vP),al); }`;

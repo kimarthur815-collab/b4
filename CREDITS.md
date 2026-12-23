@@ -36,6 +36,9 @@
 | [221650](https://freesound.org/s/221650/) | Footstep Drag Indoors .wav | abbahoot |
 | [261336](https://freesound.org/s/261336/) | Slowmo Voice Growl.wav | Stereo Surgeon |
 | [326930](https://freesound.org/s/326930/) | Knuckles Clicking.wav | BuddyGuyTrask |
+| [243376](https://freesound.org/s/243376/) | human male scream 2 | JohnsonBrandEditing |
+| [243380](https://freesound.org/s/243380/) | human male scream 4 | JohnsonBrandEditing |
+| [257691](https://freesound.org/s/257691/) | SCREAM.wav | vmgraw |
 | [364481](https://freesound.org/s/364481/) | Mujer_Llorando_s.wav | Samusasi |
 | [389708](https://freesound.org/s/389708/) | Large Angry Cats.wav | suspensiondigital |
 | [389805](https://freesound.org/s/389805/) | Tearing Cotton Cloth.wav | krnash |
@@ -47,7 +50,7 @@
 
 ## 괴물 모델
 
-긴 사람, 기는 것, 경비원, 젖은 여자는 [Tripo](https://www.tripo3d.ai)로 모델과 기본 움직임을 만든 다음 면 수를 줄이고 색을 다시 칠했습니다. 덮개는 천을 계산해서 만들었습니다.
+긴 사람, 기는 것, 경비원, 젖은 여자는 [Tripo](https://www.tripo3d.ai)로 모델과 기본 움직임을 만든 다음 면 수를 줄이고 색을 다시 칠했습니다. 덮개는 천을 계산해서 만들었습니다. 플레이어의 손과 휴대폰도 Tripo로 만들고 손질했습니다.
 
 ## 전화와 엘리베이터 목소리
 
