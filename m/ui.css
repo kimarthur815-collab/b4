@@ -73,7 +73,7 @@ button:focus{outline:0}
 #page a{color:inherit;text-decoration:underline;text-decoration-color:#ece9df59;text-underline-offset:3px}
 #from dl{font-size:clamp(12px,3.5cqh,16px);gap:clamp(4px,1.9cqh,12px) 1.5em}
 #set dl{align-items:center;gap:clamp(2px,1.2cqh,10px) 1.9em}
-#hardly{grid-column:2;margin:-.7em 0 .5em!important;font-size:.86em;line-height:1.5;color:#ece9df8c!important}
+#hardly{grid-column:2;margin:-.7em 0 .5em!important;font-size:.86em;line-height:1.5;min-height:3em;color:#ece9df8c!important}
 .pick button{height:clamp(34px,11cqh,50px);padding:0;margin-right:1.35em;font-size:inherit;font-weight:700;color:#ece9df73;white-space:nowrap}
 .pick button[aria-pressed=true]{color:var(--lit)}
 @media (hover:hover){.pick button:not([aria-pressed=true]):hover{color:var(--ink)}}

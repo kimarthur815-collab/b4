@@ -5,7 +5,7 @@ export function menu(app,FRONT){
   const mins=()=>Math.max(1,Math.round((RUN.t||0)/60)), clock=s=>{ s=Math.round(s); return s<60?`${s}초`:`${Math.floor(s/60)}분${s%60?` ${s%60}초`:''}`; }, floor=(n=RUN.lv)=>`지하 ${4-n%4}층`;
   const keep=()=>{ try{ localStorage.setItem('b4-best',JSON.stringify(best)); }catch(e){} };
   // somebody sent his time along with the number: that is what has to be beaten
-  let rival=null; try{ rival=JSON.parse(localStorage.getItem('b4-rival')); const [n,s]=location.hash.slice(1).split('.'); if(+s>0&&+n===RUN.seed) localStorage.setItem('b4-rival',JSON.stringify(rival={seed:+n,sec:+s})); }catch(e){} if(rival?.seed!==RUN.seed) rival=null; U.rival=()=>rival?.seed===RUN.seed?rival.sec:0; U.clock=clock;
+  let rival=null; try{ rival=JSON.parse(localStorage.getItem('b4-rival')); const [n,s]=location.hash.slice(1).split('.'); if(+s>0&&+n===RUN.seed) localStorage.setItem('b4-rival',JSON.stringify(rival={seed:+n,sec:+s})); }catch(e){} if(rival?.seed!==RUN.seed) rival=null; U.rival=()=>rival?.seed===RUN.seed&&RUN.lv<4?rival.sec:0; U.clock=clock;
   U.record=out=>{ if(RUN.lv>best.lv){ best.lv=RUN.lv; keep(); } if(!out) return false; best.outs++; const s=Math.max(1,Math.round(RUN.t||0)), first=!(best.sec||best.min)||s<(best.sec||best.min*60); if(first){ best.sec=s; best.min=mins(); } keep(); return first; };
   // ---------- what can be done, and with what
   const pic=id=>`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${$(id).querySelector('svg').innerHTML.replace(/<path class="beam".*?\/?>(<\/path>)?/,'')}</svg>`;
