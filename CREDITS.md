@@ -62,6 +62,6 @@
 
 ## 글꼴
 
-모두 SIL OFL 1.1입니다. 표지판과 안내문 그림에는 [Noto Sans KR](https://fonts.google.com/noto/specimen/Noto+Sans+KR), 손으로 쓴 쪽지에는 나눔손글씨 펜, 벽에 그린 조작법에는 [독도](https://fonts.google.com/specimen/Dokdo)를 썼습니다.
+모두 SIL OFL 1.1입니다. 메뉴와 버튼, 자막에는 [Gothic A1](https://fonts.google.com/specimen/Gothic+A1), 첫 화면 벽의 B4에는 [Overpass](https://fonts.google.com/specimen/Overpass)를 썼습니다. 표지판과 안내문 그림에는 [Noto Sans KR](https://fonts.google.com/noto/specimen/Noto+Sans+KR), 손으로 쓴 쪽지에는 나눔손글씨 펜, 벽에 그린 조작법에는 [독도](https://fonts.google.com/specimen/Dokdo)를 썼습니다.
 
 천 속의 남자 소리 (Freesound, CC0, FSD50K에서): 351422, 354104, 249811, 395423, 159645, 330247, 175410, 378297, 389170, 172624, 382906, 252227, 172407, 231659. 모델: Tripo로 만들고 고침.
