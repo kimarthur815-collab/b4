@@ -19,10 +19,7 @@ export function guide(app,G){
     return S.slice(0,9).map(([s,k])=>{ let q=s,p=at(q); for(let n=0;n<5&&wall(...p);n++) p=at(q-=.3); return {x:p[0],z:p[1],y:2.27,k,s:q,yaw:dir(Math.max(0,q-1.9),q)}; }); }
   // light on everything around one of them
   const shine=(p,k)=>{ if(!p){ car.lamp(0,0,0,0); return; } car.lamp(p.x,p.y,p.z,k); };
-  const open=(a,b)=>M.sees([a.x,1.6,a.z],[b.x,1.6,b.z],6); // nothing stands between two lamps
-  U.run=(L,o={})=>{ const Q=way(L); if(!Q) return null; const {L:P,all}=hang(Q); if(!P.length) return null; const life=(o.life||1)*LIFE*(app.hard?.guide||1)*(M.rule().lit<.35?.55:1); U.on={P,S:signs(Q),clear:P.map((b,k)=>!k||open(P[k-1],b)),t:0,life,n:-1,at:-1}; U.log.push([+G.t.toFixed(1),'lamps',P.length,+all.toFixed(1)]); if(U.log.length>20) U.log.shift(); return U.on; };
-  // a wall has moved: if it stands in the way now, they show another way
-  U.again=()=>{ const o=U.on, L=app.lift.at; if(!o||!L||o.t>o.P.length*STEP+o.life-2) return; for(let k=1;k<o.P.length;k++){ const a=o.P[k-1],b=o.P[k]; if(o.clear[k]&&!open(a,b)){ const left=o.P.length*STEP+o.life-o.t, n=U.run(L); if(n){ n.life=Math.max(5,Math.min(n.life,left)); G.say('유도등이 바뀌었어. 벽이 움직였나 봐',2.8); } return; } } };
+  U.run=(L,o={})=>{ const Q=way(L); if(!Q) return null; const {L:P,all}=hang(Q); if(!P.length) return null; const life=(o.life||1)*LIFE*(app.hard?.guide||1)*(M.rule().lit<.35?.55:1); U.on={P,S:signs(Q),t:0,life,n:-1,at:-1}; U.log.push([+G.t.toFixed(1),'lamps',P.length,+all.toFixed(1)]); if(U.log.length>20) U.log.shift(); return U.on; };
   U.off=()=>{ if(U.on){ U.on=null; shine(null); } };
   // where the first of them hang, seen from oneself
   U.first=()=>{ const P=U.on?.P; return P&&P[Math.min(P.length-1,2)]; };
