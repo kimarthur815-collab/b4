@@ -3,7 +3,7 @@ import {GRID,COME,PILLAR} from './bake.js';
 const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D; precision highp sampler2DArray;
 layout(std140) uniform Frame { mat4 uVP; vec4 uCam; vec4 uTone; vec4 uPix; vec4 uSea; vec4 uFx; vec4 uTor; vec4 uTdir; mat4 uSm; vec4 uSh; vec4 uGp[4]; vec4 uGa[4]; vec4 uGc[4]; }; // camera+time | exposure, flicker, grain seed, air | 1/w 1/h | water on the floor | switches, grain, dark corners, halo | torch | its direction | torch shadow | nearest lamps: place, axis, colour
-layout(std140) uniform Car { vec4 uCar; vec4 uCd[64]; }; // place x z, height, how bright the hazard lights are now | free distance in 256 directions
+layout(std140) uniform Car { vec4 uCar; vec4 uCd[64]; vec4 uGl[16]; }; // place x z, height, how bright the hazard lights are now | free distance in 256 directions | the green lamps nearby: place and power, where the walls around it are
 layout(std140) uniform Beam { vec4 uBm; vec4 uBd; vec4 uBr[16]; }; // somebody else's torch: place and power | direction | free distance across the cone
 #define OFF(b) ((int(uFx.x)&b)!=0)
 ${GRID}
@@ -29,7 +29,10 @@ float one4(vec4 v, int i){ return dot(v,vec4(equal(ivec4(i),ivec4(0,1,2,3)))); }
 float room(int k){ k&=255; return one4(uCd[k>>2],k&3); }
 // the torch of the one on patrol; walls and pillars stop it. below: the light of the guide lamp that is brightest just now
 vec3 beam(vec3 p, vec3 n){ vec3 l=uBm.xyz-p; float d2=dot(l,l), d=sqrt(d2); if(d>26.) return vec3(0.); vec3 m=l/d; float c=dot(-m,uBd.xyz), k=smoothstep(.85,.97,c)*.42+smoothstep(.95,.995,c)*.85+smoothstep(.66,.90,c)*.035; if(k<.002) return vec3(0.); float q=length(l.xz); vec2 f=normalize(uBd.xz), v=-l.xz/max(q,1e-3); float t=clamp(atan(f.x*v.y-f.y*v.x,dot(f,v))/1.4*64.+31.5,0.,62.99); int i=int(t), e=i+1; float s=mix(smoothstep(-.45,.05,one4(uBr[i>>2],i&3)-q),smoothstep(-.45,.05,one4(uBr[e>>2],e&3)-q),fract(t)); return vec3(1.,.93,.80)*(uBm.w*k*s*(max(dot(n,m),0.)*.95+.05)/(d2+.5)); }
-vec3 hazard(vec3 p, vec3 n){ vec3 o=vec3(0.); if(uBm.w>.01) o=beam(p,n); if(uCar.w<.002) return o; vec3 l=vec3(uCar.x,uCar.z,uCar.y)-p; float d2=dot(l.xz,l.xz), d=sqrt(d2); if(d>27.) return o; float k=(atan(-l.x,l.z)/6.2831853+.5)*256.-.5, f=fract(k); int i=int(floor(k)); float s=mix(smoothstep(-.45,.05,room(i)-d),smoothstep(-.45,.05,room(i+1)-d),f); float r2=d2+l.y*l.y, c=max(dot(n,l)*inversesqrt(r2),0.); return o+vec3(.10,1.,.38)*uCar.w*(s*(c*.86+.14)/(r2+1.6)+.05/(d2+9.))*(1.-smoothstep(16.,27.,d)); }
+// lamps that show the way: each lights its own piece of the room, as far as the walls. its housing keeps the light from the ceiling right above it
+vec3 green(vec3 p, vec3 n){ float s=0.; for(int k=0;k<8;k++){ vec4 a=uGl[k*2], b=uGl[k*2+1]; if(a.w<=0.) break; vec3 l=a.xyz-p; float r=dot(l,l); if(r>40.||p.x<b.x||p.z<b.y||p.x>b.z||p.z>b.w) continue; float i=inversesqrt(r); s+=a.w*(max(dot(n,l)*i,0.)*.92+.05)/(r+.75)*smoothstep(40.,9.,r)*(1.-.93*smoothstep(.62,.86,-l.y*i)); } return vec3(.075,1.,.30)*s; }
+vec3 hazard(vec3 p, vec3 n, float self){ vec3 o=green(p,n); if(uBm.w>.01) o+=beam(p,n); if(uCar.w<.002) return o; vec3 l=vec3(uCar.x,uCar.z,uCar.y)-p; float d2=dot(l.xz,l.xz), d=sqrt(d2); if(d>27.) return o; float k=(atan(-l.x,l.z)/6.2831853+.5)*256.-.5, f=fract(k); int i=int(floor(k)); float s=mix(smoothstep(-.45,.05,room(i)-d),smoothstep(-.45,.05,room(i+1)-d),f); float r2=d2+l.y*l.y, c=max(dot(n,l)*inversesqrt(r2),0.); return o+vec3(.10,1.,.38)*uCar.w*self*(s*(c*.86+.14)/(r2+1.6)+.05/(d2+9.))*(1.-smoothstep(16.,27.,d)); }
+vec3 hazard(vec3 p, vec3 n){ return hazard(p,n,1.); }
 float hash(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031+uTone.z); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 
 #ifdef TA_
@@ -131,7 +134,7 @@ ${LIT}void main(){ vec3 p=turn(aP*iC.z)+iA.xyz; vP=p; vN=turn(aN.xyz); vC=aC.rgb
  vE=lit(p,normalize(vN))*vA; gl_Position=uVP*vec4(p,1.); }`;
 export const THING_FS = (m)=>HEAD+PIC+(m?'':LOOK)+`
 uniform sampler2DArray tOb, tObN; uniform sampler2D tPl; in vec3 vP, vN, vC; in vec2 vU; in vec4 vE; flat in vec4 vK; in float vA; out vec4 o; // shine, gloss, kind (0 plain 1 paint 2 glass 3 metal 4 lamp 5 dusty paint 6 print), picture
-void main(){ vec3 a=abs(vC); float al=1.; if(vK.w>280.){ vec4 t=texture(tPl,vU); a*=t.rgb*t.rgb; ${m?'if(t.a<.5) discard;':'al=clamp((t.a-.45)/max(fwidth(t.a),.06)+.5,0.,1.); if(OFF(128)){ if(al<.5) discard; al=1.; }'} } if(vK.w<200.){ vec4 t=texture(tOb,vec3(vU,vK.w)); if(vC.r<0.){ float l=dot(t.rgb,vec3(.34,.40,.26)); t.rgb=mix(vec3(pow(l,.72)*.80),t.rgb,.22); } if(OFF(2)&&vK.w!=1.) t.rgb=textureLod(tOb,vec3(vU,vK.w),7.).rgb; a*=t.rgb*t.rgb; if(vK.z>5.5){ ${m?'discard;':'al=clamp((t.a-.45)/max(fwidth(t.a),.06)+.5,0.,1.); if(OFF(128)){ if(al<.5) discard; al=1.; }'} } } vec3 E=whole(vE), c; if(OFF(1)) E=plain(normalize(vN)); E+=hazard(vP,normalize(vN))*mix(.4,1.,vA)*smoothstep(2.35,2.9,distance(vP.xz,uCar.xy));
+void main(){ vec3 a=abs(vC); float al=1.; if(vK.w>280.){ vec4 t=texture(tPl,vU); a*=t.rgb*t.rgb; ${m?'if(t.a<.5) discard;':'al=clamp((t.a-.45)/max(fwidth(t.a),.06)+.5,0.,1.); if(OFF(128)){ if(al<.5) discard; al=1.; }'} } if(vK.w<200.){ vec4 t=texture(tOb,vec3(vU,vK.w)); if(vC.r<0.){ float l=dot(t.rgb,vec3(.34,.40,.26)); t.rgb=mix(vec3(pow(l,.72)*.80),t.rgb,.22); } if(OFF(2)&&vK.w!=1.) t.rgb=textureLod(tOb,vec3(vU,vK.w),7.).rgb; a*=t.rgb*t.rgb; if(vK.z>5.5){ ${m?'discard;':'al=clamp((t.a-.45)/max(fwidth(t.a),.06)+.5,0.,1.); if(OFF(128)){ if(al<.5) discard; al=1.; }'} } } vec3 E=whole(vE), c; if(OFF(1)) E=plain(normalize(vN)); E+=hazard(vP,normalize(vN),smoothstep(2.35,2.9,distance(vP.xz,uCar.xy)))*mix(.4,1.,vA);
  if(vK.z>3.9&&vK.z<4.9){ c=a*(vK.z>4.2?uTone.y:1.)*16.; ${m?'o=vec4(dusk(c,distance(vP.xz,uCam.xz)),distance(vP,uCam.xyz)); return;':'o=vec4(photo(c,vP),away(vP)); return;'} }
  ${m?`c=a*(E+torch(vP,normalize(vN))); if(vK.z>1.5&&vK.z<2.5) c*=.3; o=vec4(dusk(c,distance(vP.xz,uCam.xz)),distance(vP,uCam.xyz));`:`vec3 N=normalize(vN), V=normalize(uCam.xyz-vP); if(dot(N,V)<0.) N=-N;
  if(vK.w<200.&&!OFF(4)){ vec3 b=texture(tObN,vec3(vU,vK.w)).xyz; b.xy=b.xy*2.-1.; if(dot(b.xy,b.xy)>.0004){ vec3 px=dFdx(vP),py=dFdy(vP); vec2 ux=dFdx(vU),uy=dFdy(vU); vec3 qx=cross(py,N),qy=cross(N,px); vec3 T=qx*ux.x+qy*uy.x,B=qx*ux.y+qy*uy.y; float iv=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-20)); vec3 n2=normalize((T*b.x-B*b.y)*iv+N); E*=clamp(1.+(n2.y-N.y)*.9,.3,1.8); N=n2; } }
@@ -178,7 +181,7 @@ void main(){ vec3 N=normalize(vN), V=normalize(uCam.xyz-vP); if(dot(N,V)<0.) N=-
  // threads
  float fine=(1.-smoothstep(.00022,.00062,max(fw.x,fw.y)))*(1.-smoothstep(.7,1.2,distance(vP,uCam.xyz))); if(fine>.01){ vec2 w=sin(vM*6.2831853/.00155); float th=w.x*w.y; a*=1.+fine*.17*th; q+=fine*.16*cos(vM*6.2831853/.00155)*vec2(w.y,w.x); }
  vec4 E4=vE; vec3 E=whole(E4); if(!OFF(4)){ vec3 px=dFdx(vP),py=dFdy(vP); vec2 ux=dFdx(vM),uy=dFdy(vM); vec3 qx=cross(py,N),qy=cross(N,px); vec3 T=qx*ux.x+qy*uy.x,B=qx*ux.y+qy*uy.y; float iv=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-20)); vec3 n2=normalize((T*q.x+B*q.y)*iv+N*sqrt(max(1.-dot(q,q),.05))); E*=clamp(1.+(n2.y-N.y)*1.05,.25,1.9); N=n2; } if(OFF(1)) E=plain(N);
- E+=hazard(vP,N)*mix(.4,1.,vA)*smoothstep(2.35,2.9,distance(vP.xz,uCar.xy)); vec3 c=a*(E+torch(vP,N)); float nv=max(dot(N,V),0.); c+=a*E*pow(1.-nv,3.)*.55; o=vec4(photo(c,vP),OFF(256)?0.:away(vP)); }`;
+ E+=hazard(vP,N,smoothstep(2.35,2.9,distance(vP.xz,uCar.xy)))*mix(.4,1.,vA); vec3 c=a*(E+torch(vP,N)); float nv=max(dot(N,V),0.); c+=a*E*pow(1.-nv,3.)*.55; o=vec4(photo(c,vP),OFF(256)?0.:away(vP)); }`;
 export const SHEETD_VS = HEAD+PAGES(0)+`void main(){ int w=int(uLo.x); gl_Position=uVP*vec4(put(page(ivec2(gl_VertexID%w,gl_VertexID/w)).xyz),1.); }`;
 export const SHEETW_VS = HEAD+PAGES(1)+`void main(){ int w=int(uLo.x); ivec2 c=ivec2(gl_VertexID%w,gl_VertexID/w); gl_Position=uVP*vec4(put(page(c).xyz),1.); went(bent(c)); }`;
 // the dark under a body, a soft round spot for every part that is close to the floor
@@ -214,6 +217,15 @@ ${steel?` // brushed from side to side: what stands before it is drawn out upwar
 // hands have been here, and they were not clean
 export const SMEAR_VS = HEAD+LIT+`layout(location=0) in vec3 aP; layout(location=1) in vec3 aU; layout(location=2) in vec3 aN; out vec3 vP, vU; flat out vec3 vN; out vec4 vE; void main(){ vP=aP; vU=aU; vN=aN; vE=lit(aP,aN); gl_Position=uVP*vec4(aP,1.); }`;
 export const SMEAR_FS = HEAD+PIC+`uniform sampler2DArray tMk; in vec3 vP, vU; flat in vec3 vN; in vec4 vE; out vec4 o; void main(){ float m=texture(tMk,vU).r; if(m<.012) discard; vec3 E=whole(vE)+torch(vP,vN), a=mix(vec3(.062,.0125,.0085),vec3(.0150,.0052,.0042),smoothstep(.20,.80,m)); o=vec4(photo(a*E,vP),smoothstep(.015,.55,m)*.94); }`;
+// a board of small lamps. near by every one of them can be seen, also those that are dark; from further away they run together
+export const LED_VS = HEAD+`layout(location=0) in vec3 aP; layout(location=1) in vec2 aU; layout(location=2) in vec4 aS; out vec3 vP; out vec2 vU; flat out vec4 vS; void main(){ vP=aP; vU=aU; vS=aS; gl_Position=uVP*vec4(aP,1.); }`;
+export const LED_FS = (m)=>HEAD+PIC+`uniform sampler2D tPl; in vec3 vP; in vec2 vU; flat in vec4 vS; out vec4 o; // where its picture lies on the sheet, which way the arrow points, how bright
+void main(){ vec2 c=floor(vU), f=vU-c-.5, w=fwidth(vU); float q=max(max(w.x,w.y),1e-4), r=length(f), on=step(.5,texelFetch(tPl,ivec2(vS.xy+clamp(c,vec2(0.),vec2(71.,19.))),0).g); vec2 u=(vS.xy+vU)/1024.;
+ float all_=textureLod(tPl,u,max(log2(q*1.15),0.)).g*.46, k=smoothstep(.42,.95,q), d=smoothstep(.37+q*.6,.37-q*.6,r), m=mix(on*d*(.75+.65*exp(-r*r*22.)),all_,k), un=mix(d,.46,k)*.0055;
+ // a wave of light runs along the arrow; the word stays as it is
+ vec2 a=vU-vec2(vS.z>.5&&vS.z<1.5?53.:1.,1.); float s=vS.z<.5?17.-a.x:vS.z<1.5?a.x:17.-a.y; bool ar=a.x>-1.&&a.x<18.5; float t=fract(uCam.w*1.15-s/18.); if(ar) m*=.50+.95*exp(-t*3.2); else m*=.80;
+ float D=distance(vP.xz,uCam.xz); vec3 e=(vec3(.016,1.02,.120)*m*vS.w*1.55+vec3(.75,1.,.80)*un*(whole(lightFlat(vP.xz,0.)).g*1.4+.02))*exp(-D*uTone.w)*(1.-smoothstep(45.,60.,D));
+ ${m?'':'e*=uTone.x; e=(e*(2.51*e+.055))/(e*(2.43*e+.59)+.14); e=pow(clamp(e,0.,1.),vec3(1./2.2)); e=mix(e,vec3(dot(e,vec3(.33,.57,.10))*.8),uSea.z); '}o=vec4(e,0.); }`;
 // inside a locker: a steel door a hand's breadth before the eyes, with slots stamped into it. worked out for every point of the picture, so that the near edges are soft, as they are for an eye that looks past them, and the lamps outside throw their light through the slots
 export const LOCK_VS = `#version 300 es
 out vec2 vQ; void main(){ vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.); vQ=p; gl_Position=vec4(p,0.,1.); }`;
