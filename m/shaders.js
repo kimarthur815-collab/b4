@@ -22,7 +22,7 @@ uniform sampler2DArray tCol, tNor, tGr; uniform highp sampler2DShadow tSh; const
 float blocked(vec3 p, vec3 n){ if(uSh.x<.5) return 1.; vec4 q=uSm*vec4(p+n*.015,1.); if(q.w<.15) return 1.; vec3 s=q.xyz/q.w*.5+.5; s.z-=.00012+.0009/q.w; float r=uSh.y; vec2 e=abs(s.xy-.5); if(max(e.x,e.y)>.497) return 1.; float c=0.; c+=texture(tSh,vec3(s.xy+vec2(-.9,-.4)*r,s.z)); c+=texture(tSh,vec3(s.xy+vec2(.4,-.9)*r,s.z)); c+=texture(tSh,vec3(s.xy+vec2(.9,.4)*r,s.z)); c+=texture(tSh,vec3(s.xy+vec2(-.4,.9)*r,s.z)); return c*.25; }
 vec3 whole(vec4 l){ return l.rgb+l.a*uTone.y*COOL+vec3(.0011,.0012,.0011); }
 vec3 plain(vec3 n){ return vec3(.50,.51,.49)*(.62+.38*dot(n,vec3(.31,.86,.40)))/uTone.x; }
-vec3 torch(vec3 p, vec3 n){ if(uTor.w<.01) return vec3(0.); vec3 l=uTor.xyz-p; float d2=dot(l,l), d=sqrt(d2); l/=d; float c=dot(-l,uTdir.xyz); float k=smoothstep(.80,.965,c)*.42+smoothstep(.93,.995,c)*.58+smoothstep(.62,.9,c)*.05; float lit=max(dot(n,l),0.); if(k*lit<.0005) return vec3(0.); return vec3(1.,.985,.93)*(uTor.w*k*lit/(d2+.35))*blocked(p,l); }
+vec3 torch(vec3 p, vec3 n){ if(uTor.w<.01) return vec3(0.); vec3 l=uTor.xyz-p; float d2=dot(l,l), d=sqrt(d2); l/=d; float c=dot(-l,uTdir.xyz); float k=smoothstep(.83,.95,c)*.40+smoothstep(.95,.992,c)*.70+smoothstep(.62,.9,c)*.045; float lit=max(dot(n,l),0.); if(k*lit<.0005) return vec3(0.); return vec3(1.,.985,.93)*(uTor.w*k*(lit*.88+.12*step(.001,lit))/(d2*.42+2.2))*blocked(p,l); }
 // one of four numbers, chosen while drawing. written v[i], windows (direct3d) cannot build the program and draws nothing at all
 float one4(vec4 v, int i){ return dot(v,vec4(equal(ivec4(i),ivec4(0,1,2,3)))); }
 float room(int k){ k&=255; return one4(uCd[k>>2],k&3); }

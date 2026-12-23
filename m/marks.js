@@ -39,6 +39,6 @@ export function marks(app){
   K.copy=(m,at,o={})=>{ let p=pic(m); if(!p) return null; if(o.cross){ let c=pics.find(q=>q.of===p.id); if(!c){ c={id:1+pics.reduce((a,q)=>Math.max(a,q.id),0),st:p.st,cross:1,of:p.id}; pics.push(c); } p=c; } const n={...at,p:p.id,e:1,flip:o.flip?1:0,w:o.w}; list.push(n); K.place(); return n; };
   K.fresh=()=>{ // a new floor: the pictures are remembered, the places are not
     const mine=list.filter(m=>!m.e).map(m=>m.p); list=[]; pics=pics.filter(p=>mine.includes(p.id)||p.keep).slice(-8); for(const p of pics) p.keep=1; HERE.marks=0; K.save(); };
-  K.any=()=>pics.filter(p=>!p.cross&&p.st.length); K.save=()=>{ try{ localStorage.setItem('b4-marks',JSON.stringify({key:RUN.seed+'-'+RUN.lv,pics:pics.slice(-24).map(({layer,...p})=>p),list:list.slice(-40)})); }catch(e){} };
-  try{ const o=JSON.parse(localStorage.getItem('b4-marks')); if(o){ pics=o.pics||[]; if(o.key===RUN.seed+'-'+RUN.lv) list=(o.list||[]).filter(m=>pics.some(p=>p.id===m.p)); else for(const p of pics) p.keep=1; } }catch(e){}
+  K.any=()=>pics.filter(p=>!p.cross&&p.st.length); K.save=()=>{};
+  try{ localStorage.removeItem('b4-marks'); }catch(e){} // nobody draws any more
   return K; }

@@ -35,8 +35,10 @@ function sideOf(o,i,j){ if(FORCE.size){ const f=FORCE.get(o+','+i+','+j); if(f) 
   const p=own(i,j,5+o); if(must) return p<.30?[.5,H-.5,2.25]:p<.45?half():OPEN; return p<.46?(q<.18?[.35+q3*1.6,1.75+q3*1.6,2.25]:WALL):p<.66?half():OPEN; }
 export const isOpen=e=>e[2]>8&&e[0]<=0&&e[1]>=H; const solid=(e,u,y)=>u<e[0]||u>e[1]||y>e[2];
 // ---------- lamps
+// whole parts of every floor have lost their light: there the torch is all one has. never right where one comes in
+export const gloom=(i,j)=>Math.hypot(i-1.5,j-1)>5.2&&smooth(i/4.4+71,j/4.4+13,97)+.10*(rnd(i>>1,j>>1,98)-.5)>.50;
 const COOL=[1,1.04,.95], OLD=[.88,.78,.62], WARM=[1,.80,.50], FIRST={0:1,1:1,2:1,3:1,4:2,5:1,6:1,7:1};
-export function lamp(i,j){ const n=num(i,j); let v=lamps.get(n); if(v!==undefined) return v; if(lamps.size>40000) lamps.clear(); v=lampOf(i,j); lamps.set(n,v); return v; }
+export function lamp(i,j){ const n=num(i,j); let v=lamps.get(n); if(v!==undefined) return v; if(lamps.size>40000) lamps.clear(); v=lampOf(i,j); if(v&&v.lit&&!CAB.has(i+','+j)&&!SPOT.has(i+','+j)&&gloom(i,j)) v={...v,lit:0}; lamps.set(n,v); return v; }
 function lampOf(i,j){ if(CAB.size&&CAB.has(i+','+j)) return CAB.get(i+','+j); if(SPOT.size&&SPOT.has(i+','+j)) return SPOT.get(i+','+j); const z=zone(i,j), r=own(i,j,40), s=own(i,j,41), t=own(i,j,42), k=RL.lit*(1-.42*Math.max(0,strange(i,j)-RL.odd)), warm=smooth(i/7.3+9,j/7.3-5,91)>.60; if(z===2){ if(r>.80) return null; const ax=rnd(i>>2,j>>2,43)<.5?0:1, y=.60*Math.max(k,.35), st=s<y?1:s<y+.06?2:0; return {x:(i+.5)*H+(ax?.3375:0),z:(j+.5)*H+(ax?0:.3375),y:2.69,ax,type:1,lit:st,c:[2.64,2.6,2.38]}; }
   if(z===0){ const m=((j%4)+4)%4; if(m!==1&&m!==3) return null; if(!isOpen(side(1,i,j))) return null; const f=j===1&&i>=0&&i<8; if(f&&!(i in FIRST)) return null; if(!f&&r>(m===1?.92:.70)) return null; const p=(m===1?.62:.42)*k, st=f?(k<.5&&i?(i===4?2:0):FIRST[i]):s<p?1:s<p+(m===1?.06:.03)?2:0; return {x:(i+.5)*H,z:j*H,y:2.566,ax:0,type:0,lit:st,c:warm?(t<.2?WARM.map(v=>v*.6):WARM):t<.14?OLD:t<.26?COOL.map(v=>v*.5):COOL,rail:1}; }
   if(r>.62) return null; const p=.44*k; return {x:(i+.5)*H,z:(j+.5)*H,y:2.566,ax:own(i,j,43)<.5?0:1,type:0,lit:s<p?1:s<p+.10?2:0,c:warm?WARM:t<.22?OLD:COOL}; }

@@ -1,6 +1,6 @@
 // what you carry: a torch that runs down, and your own wind. fresh batteries hang on the walls, in the holders for emergency torches
 export function gear(app,G){
-  const {M,me,HERE,$,snd,RUN}=app, LIFE=165, RUN_S=8, U={bat:1,warn:0,wind:1,tired:false}; let shown=-1, save=0, puff=0, hushed=true, wv=-1, told=0; try{ told=+localStorage.getItem('b4-wind')||0; }catch(e){} try{ const v=JSON.parse(localStorage.getItem('b4-bat')); if(v&&v.seed===RUN.seed) U.bat=Math.max(.1,Math.min(1,v.b)); }catch(e){}
+  const {M,me,HERE,$,snd,RUN}=app, LIFE=300, RUN_S=8, U={bat:1,warn:0,wind:1,tired:false}; let shown=-1, save=0, puff=0, hushed=true, wv=-1, told=0; try{ told=+localStorage.getItem('b4-wind')||0; }catch(e){} try{ const v=JSON.parse(localStorage.getItem('b4-bat')); if(v&&v.seed===RUN.seed) U.bat=Math.max(.1,Math.min(1,v.b)); }catch(e){}
   const keep=()=>{ try{ localStorage.setItem('b4-bat',JSON.stringify({seed:RUN.seed,b:+U.bat.toFixed(3)})); }catch(e){} };
   U.full=()=>{ U.bat=1; keep(); };
   U.step=dt=>{ U.puff(dt); if(app.torch()){ U.bat-=dt/LIFE; if(U.bat<.16&&!U.warn){ U.warn=1; G.say('손전등이 약해지고 있어요. 벽에 걸린 비상조명등에서 건전지를 꺼내세요',5); } if(U.bat<=0){ U.bat=0; app.lampOff(); snd.click(); G.say('건전지가 다 됐어요',3); keep(); } } else if(U.bat<.05) U.bat=Math.min(.05,U.bat+dt*.0016); if(U.bat>.3) U.warn=0;

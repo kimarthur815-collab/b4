@@ -2,7 +2,7 @@
 export function ending(app,G){
   const {snd,RUN,$}=app, U={view:null,dawn:null,timers:[]};
   // nothing moves meanwhile
-  const hold=v=>{ if(v){ app.release?.(); G.hold=G.read=true; } else G.hold=G.read=false; document.body.classList.toggle('reading',v); };
+  const hold=v=>{ if(v){ app.release?.(); app.freeMouse?.(); G.hold=G.read=true; } else G.hold=G.read=false; document.body.classList.toggle('reading',v); };
   U.photo=(src,title,text,end)=>{ if(U.view||G.hold) return false; hold(true); U.view={end}; $('read').hidden=false; const im=$('leaf'); im.src=src; im.alt=text; $('title').textContent=title; $('about').textContent=text; $('lay').focus({preventScroll:true}); return true; };
   U.close=()=>{ const v=U.view; if(!v) return; U.view=null; $('read').hidden=true; hold(false); snd.paper?.('note'); v.end?.(); };
   $('lay')?.addEventListener('click',U.close); $('read')?.addEventListener('click',e=>{ if(e.target===$('read')) U.close(); }); addEventListener('keydown',e=>{ if(U.view&&!e.repeat&&['KeyE','Escape','Space','Enter'].includes(e.code)){ e.preventDefault(); e.stopImmediatePropagation(); U.close(); } },{capture:true});
