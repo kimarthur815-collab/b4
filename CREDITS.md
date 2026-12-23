@@ -49,9 +49,9 @@
 
 긴 사람, 기는 것, 경비원, 젖은 여자는 [Tripo](https://www.tripo3d.ai)로 모델과 기본 움직임을 만든 다음 면 수를 줄이고 색을 다시 칠했습니다. 덮개는 천을 계산해서 만들었습니다.
 
-## 전화, 녹음, 엘리베이터 목소리
+## 전화와 엘리베이터 목소리
 
-[Supertonic 3](https://github.com/supertone-inc/supertonic) 음성 합성으로 만들고 전화기와 녹음기 소리처럼 바꿨습니다(모델 사용 조건: OpenRAIL-M). 실제 사람의 목소리가 아닙니다.
+[Qwen3-TTS VoiceDesign](https://github.com/QwenLM/Qwen3-TTS) 음성 합성으로 만들고 전화기와 승강기 스피커 소리처럼 바꿨습니다(모델 사용 조건: Apache-2.0). 실제 사람의 목소리가 아닙니다.
 
 ## 바깥 풍경 (CC0)
 
