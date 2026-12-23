@@ -6,7 +6,7 @@ export function game(app,MK){
   const say=(t,s=2.8)=>{ const e=$('say'); if(!e) return; if(t) e.textContent=t; e.className=t?'on':''; clearTimeout(sayT); if(t) sayT=setTimeout(()=>{ e.className=''; },s*1000); }; app.say=say;
   // ---------- where something is, said in words
   const side=(x,z)=>{ const dx=x-me.x,dz=z-me.z,a=Math.atan2(dx*Math.cos(me.yaw)+dz*Math.sin(me.yaw),dx*Math.sin(me.yaw)-dz*Math.cos(me.yaw))*180/Math.PI, b=Math.abs(a), r=a>0?'오른쪽':'왼쪽'; return b<24?'앞':b<66?r+' 앞':b<114?r:b<156?r+' 뒤':'뒤'; }, howFar=d=>d<9?'아주 가까이':d<20?'가까이':d<34?'조금 멀리':'멀리'; G.where=(x,z)=>`${side(x,z)}, ${howFar(Math.hypot(x-me.x,z-me.z))}`;
-  G.key=()=>{ if(G.t<G.next||G.hold||app.hide?.on) return; G.next=G.t+1.25; snd.click(); setTimeout(()=>{ if(!G.hold) app.lift?.call(); },320); };
+  G.key=()=>{ if(G.t<G.next||G.hold||app.hide?.on) return; G.next=G.t+1.25; G.ask=0; snd.click(); setTimeout(()=>{ if(!G.hold) app.lift?.call(); },320); };
   // ---------- light dies for a moment
   function blink(){ G.veil=.46; snd.blink(); buzz(30); }
   // ---------- the way back is not the way you came
@@ -26,14 +26,14 @@ export function game(app,MK){
   const floorOf=(x,z)=>M.isCabin(cell(x),cell(z))?0:M.zone(cell(x),cell(z))===2?1:wetAt(x,z)?2:0;
   // ---------- a new floor. the places that must not change are asked for from those who built there
   G.keepers=[]; G.rekeep=()=>{ G.keep=new Set(); for(const f of G.keepers) for(const k of f()) G.keep.add(k); };
-  G.enter=(first,riding)=>{ app.HU?.clear(); app.hide?.reset(); app.gear?.rest(); if(!riding) Object.assign(me,{x:app.START.x,z:app.START.z,yaw:app.START.yaw,pitch:app.START.pitch,ty:app.START.yaw,tp:app.START.pitch,vx:0,vz:0}); SEEN.clear(); TRAIL.length=0; LEFT.length=0; was=null; G.man=null; HERE.extra=[]; const k=RUN.lv?.7:1; G.stirAt=G.t+rand(24,34)*k; G.echoAt=G.t+rand(26,40)*k; G.manAt=G.t+rand(28,55); S=M.viewSet(me.x,me.z); app.tale?.enter(first); app.lift?.enter(first,riding); app.phone?.enter(first); app.book?.record(); };
+  G.enter=(first,riding)=>{ app.HU?.clear(); app.hide?.reset(); app.gear?.rest(); if(!riding) Object.assign(me,{x:app.START.x,z:app.START.z,yaw:app.START.yaw,pitch:app.START.pitch,ty:app.START.yaw,tp:app.START.pitch,vx:0,vz:0}); SEEN.clear(); TRAIL.length=0; LEFT.length=0; was=null; G.man=null; HERE.extra=[]; const k=RUN.lv?.7:1; G.stirAt=G.t+rand(24,34)*k; G.echoAt=G.t+rand(26,40)*k; G.manAt=G.t+rand(28,55); S=M.viewSet(me.x,me.z); app.lift?.enter(first,riding); app.phone?.enter(first); app.book?.record(); };
   const wait=s=>new Promise(r=>setTimeout(r,s*1000));
   // caught: everything goes black, and you wake where you came in. the maze is the same, the elevator that waits is not where it was
   G.fall=async(who,done)=>{ const f=$('floor'); f.className='cut on'; f.innerHTML=''; act(null); snd.heart?.(); G.dark=true; app.veil(1); G.veil=0; try{ await wait(.3); done(); RUN.n=(RUN.n||0)+1; app.save(); G.enter(false); note('wakes',who); await wait(.05); const t0=performance.now(), go=app.light(); await wait(2.4); const h=document.createElement('b'),p=document.createElement('p'); h.textContent='정신을 차려 보니 승강기 앞이에요'; p.textContent=app.HU?.how?.(who)||''; f.append(h,p); f.className='cut on wake'; await wait(.05); f.className='on wake text'; await go; await wait(Math.max(.2,7-(performance.now()-t0)/1000)); }catch(e){ console.error(e); } G.dark=false; await wait(.25); f.className='wake'; G.hold=false; G.next=G.t+.6; setTimeout(()=>{ if(!G.hold){ f.innerHTML=''; f.className=''; } },1500); };
   let now=null, offT=0; const OUT={text:'나오기',thin:1,run:()=>app.hide.leave()}, act=o=>{ o=o||null; G.open=!!(o&&o.ride); if((o&&o.text)!==(now&&now.text)){ const b=$('act'); if(b){ b.hidden=!o; if(o){ b.textContent=o.text; b.classList.toggle('thin',!!o.thin); } } } now=o; };
   // what can be done here, the most important first
   G.more=[]; function offers(){ if(G.hold||MK.on||app.hide?.moving()) return act(null); if(app.hide?.on) return act(OUT); for(const f of G.more){ const o=f(); if(o) return act(o); } if(app.gear&&app.gear.bat<.97){ const e=app.gear.find(); if(e) return act({text:'건전지 꺼내기',run:()=>{ app.gear.take(e); offT=0; }}); } const s=app.hide?.find(); act(s?{text:s.kind==='car'?'차 밑에 숨기':'사물함에 숨기',thin:1,run:()=>app.hide.enter(s)}:null); }
-  G.begin=()=>{ if(RUN.lv>0) say(`${app.floor()}. ${app.lift.line(RUN.lv)}`,4); };
+  G.begin=()=>{ if(RUN.lv>0) say(`${app.floor()}. ${app.lift.line(RUN.lv)}`,4); else { G.ask=G.t+38; } };
   // ---------- buttons
   const tap=(id,f)=>$(id)?.addEventListener('click',e=>{ snd.wake(); f(e); }); tap('key',()=>{ if(!MK.on) G.key(); }); tap('act',()=>{ now?.run(); });
   const chalk=v=>{ MK.open(v); G.draw=v; document.body.classList.toggle('drawing',v); $('chalk')?.setAttribute('aria-pressed',v); $('tools').hidden=!v; if(v){ me.vx=me.vz=0; for(const k in keys) keys[k]=false; $('hint').className='off'; say('벽이나 기둥에 손가락으로 그려 보세요',4); } else say(''); }; tap('chalk',()=>chalk(!MK.on)); tap('done',()=>chalk(false)); tap('wipe',()=>MK.wipe()); G.chalk=chalk;
@@ -50,6 +50,7 @@ export function game(app,MK){
       if(G.t>G.stirAt){ G.stirAt=G.t+(stir()?rand(38,70)*(1-.45*odd):4); }
       if(G.t>G.echoAt){ G.echoAt=G.t+(LEFT.length<6&&echo()?rand(45,80)*(1-.35*odd):6); } for(const e of LEFT) if(!e.met){ const q=Math.hypot(e.x-me.x,e.z-me.z); if(q<8.5&&app.inView(e.x,1.5,e.z,.4)&&S.has(key(cell(e.x+(me.x-e.x)*.12),cell(e.z+(me.z-e.z)*.12)))){ e.met=true; snd.sting(e.x,e.z); note('mark met'); } }
       if(!G.man&&G.t>G.manAt&&!app.HU?.busy()){ if(!stand()) G.manAt=G.t+3; } }
+    if(G.ask&&G.t>G.ask&&!G.hold&&!app.lift?.ride){ G.ask=0; say(app.touch?'엘리베이터 버튼을 누르면 어딘가에서 띵 소리가 나요. 그쪽으로 가세요':'E를 누르면 어딘가에서 띵 소리가 나요. 그쪽으로 가세요',5.5); }
     if((offT-=dt)<0){ offT=.12; offers(); } if(!G.hold){ app.gear?.step(dt); app.hide?.step(dt); }
-    man(dt); app.HU?.step(dt); app.lift?.step(dt); if(!G.hold){ if(!app.lift?.ride) app.tale?.step(dt); app.phone?.step(dt); } snd.listen(me,dt,{lamps:HERE.lamps,flick:app.flick(),veil:G.veil>0?0:1,odd}); };
+    man(dt); app.HU?.step(dt); app.lift?.step(dt); if(!G.hold) app.phone?.step(dt); snd.listen(me,dt,{lamps:HERE.lamps,flick:app.flick(),veil:G.veil>0?0:1,odd}); };
   Object.assign(G,{stir,echo,stand,blink,say,SEEN,TRAIL,LEFT,sight:()=>S,wetAt}); return G; }
