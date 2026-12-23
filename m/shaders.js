@@ -59,6 +59,8 @@ ${PILLAR}
 ${COME}
 // a mirror image must not look through a wall
 vec2 stay(vec3 p, vec2 q){ ivec2 c=ivec2(floor(p.xz/H)); vec2 a=vec2(c)*H; bool hi=q.x>a.x+H; if(hi||q.x<a.x){ vec4 e=edgeAt(0,c+ivec2(hi?1:0,0)); float u=p.z-a.y; if(u<e.x||u>e.y||p.y>e.z) q.x=hi?a.x+H-.14:a.x+.14; } hi=q.y>a.y+H; if(hi||q.y<a.y){ vec4 e=edgeAt(1,c+ivec2(0,hi?1:0)); float u=p.x-a.x; if(u<e.x||u>e.y||p.y>e.z) q.y=hi?a.y+H-.14:a.y+.14; } return q; }
+// skin right under a lamp shines, but it is no mirror: gSkin 1
+float gSkin=0.;
 // how: 0 only floor and ceiling, 1 the room as in a mirror, 2 the room as in brushed steel
 vec3 env(vec3 p, vec3 r, float gloss, float open_, int how){ float up=smoothstep(-.10,.10,r.y), t=min((r.y>0.?2.9-p.y:p.y)/max(abs(r.y),.12),4.); vec2 q=stay(p,p.xz+r.xz*t); vec3 c; if(how>0&&distance(p,uCam.xyz)<13.){ vec4 k; if(how<2) k=come(p+r*.01,r); else { float j=fract(sin(floor(p.y*430.)*12.9898)*43758.5453); k=vec4(0.); 
 #ifdef TA_
@@ -67,7 +69,7 @@ vec3 env(vec3 p, vec3 r, float gloss, float open_, int how){ float up=smoothstep
  for(int i=0;i<3;i++){ float t=(float(i)+.5+(j-.5)*.62)/3.; k+=come(p+r*.01,normalize(r+vec3(0.,(t-.5)*(.16+.36*abs(t-.5)),0.)))/3.; }
 #endif
  } c=whole(k); } else c=mix(whole(lightFlat(q,0.))*.19,whole(lightFlat(q,1.))*.36,up);
-  float n=mix(20.,3000.,pow(gloss,4.)); for(int k=0;k<4;k++){ if(uGp[k].w<.5) continue; vec3 a=uGa[k].xyz, L0=uGp[k].xyz-a-p, Ld=2.*a; float rl=dot(r,Ld), t2=clamp((dot(r,L0)*rl-dot(L0,Ld))/max(dot(Ld,Ld)-rl*rl,1e-4),0.,1.); vec3 v=L0+Ld*t2; float d2=dot(v,v), ca=max(dot(v,r)*inversesqrt(d2),0.); c+=uGc[k].rgb*(uGa[k].w>.5?uTone.y:1.)*open_*min(uGc[k].w/d2*(n+2.)*.159*pow(ca,n),14.); } return c; }
+  float n=mix(20.,3000.,pow(gloss,4.)); for(int k=0;k<4;k++){ if(uGp[k].w<.5) continue; vec3 a=uGa[k].xyz, L0=uGp[k].xyz-a-p, Ld=2.*a; float rl=dot(r,Ld), t2=clamp((dot(r,L0)*rl-dot(L0,Ld))/max(dot(Ld,Ld)-rl*rl,1e-4),0.,1.); vec3 v=L0+Ld*t2; float d2=dot(v,v), ca=max(dot(v,r)*inversesqrt(d2),0.); float s=uGc[k].w/d2*(n+2.)*.159, top=min(14.,1.8+1.6*d2); if(gSkin>.5&&s>top) s=top*pow(ca,n*1.2/max(log(s/top),1.2)); else s=min(s*pow(ca,n),14.); c+=uGc[k].rgb*(uGa[k].w>.5?uTone.y:1.)*open_*s; } return c; }
 `;
 const SOIL = `float soil(vec3 g){ g*=g*2.; return 1./max(max(g.r,max(g.g,g.b)),.06); }
 `;
@@ -153,7 +155,7 @@ void main(){ gOpen=vL.z; vec4 t=texture(tMon,vec3(vU,vL.x)); vec3 a=t.rgb*t.rgb;
  ${m?`vec3 c=a*(E+hazard(vP,N)+torch(vP,N)); o=vec4(dusk(c,distance(vP.xz,uCam.xz)),distance(vP,uCam.xyz));`:`if(dot(N,V)<0.) N=-N; vec4 b=texture(tMoN,vec3(vU,vL.x)); if(!OFF(4)){ vec2 q=b.xy*2.-1.; vec3 px=dFdx(vP),py=dFdy(vP); vec2 ux=dFdx(vU),uy=dFdy(vU); vec3 qx=cross(py,N),qy=cross(N,px), T=qx*ux.x+qy*uy.x, B=qx*ux.y+qy*uy.y; float iv=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-20)); vec3 n2=normalize((T*q.x+B*q.y)*iv+N*sqrt(max(1.-dot(q,q),.02))); E*=clamp(1.+(n2.y-N.y)*.85,.30,1.8); N=n2; }
  vec3 ex=dFdx(N),ey=dFdy(N); float ro=clamp(b.b*(1.-vL.y),.05,1.); ro=min(sqrt(sqrt(ro*ro*ro*ro+min(.5*(dot(ex,ex)+dot(ey,ey)),.20))),1.); /* fine folds far away must not sparkle */ float g=1.-ro, skin=b.a, nv=max(dot(N,V),.04); E+=hazard(vP,N)*ao; vec3 c=a*E;
  if(uTor.w>.01){ vec3 l=normalize(uTor.xyz-vP), I=torch(vP,l), h=normalize(l+V); float nl=dot(N,l), nh=max(dot(N,h),0.); vec3 w=vec3(.34,.15,.10)*skin; c+=a*I*max((nl+w)/(1.+w),0.)*mix(.45,1.,ao); float al=max(ro*ro,.012), a2=al*al, d=nh*nh*(a2-1.)+1., F=.04+.96*pow(1.-max(dot(h,V),0.),5.), k=al*.5, G=.25/((nv*(1.-k)+k)*(max(nl,0.)*(1.-k)+k)); c+=I*max(nl,0.)*min(a2/(d*d)*F*G,OFF(32)?0.:14.)*ao; }
- if(!OFF(32)&&g>.12){ float F=(.04+.96*pow(1.-nv,5.))*g*g*ao; if(F>.002){ vec3 R=reflect(-V,N); c=c*(1.-F)+env(vP,R,g,clamp(dot(E,vec3(.33))/.035,0.,1.),0)*F; } } if(vL.x>7.5&&uSea.z>.004){ float y=dot(a,vec3(.33,.57,.10)); c=c*(1.+uSea.z*.7)+a*uSea.z*ao*(.35+.65*nv)*.018*smoothstep(.02,.45,y); } o=vec4(photo(c,vP),OFF(256)?0.:away(vP));`} }`;
+ if(!OFF(32)&&g>.12){ float F=(.04+.96*pow(1.-nv,5.))*g*g*ao; if(F>.002){ vec3 R=reflect(-V,N); gSkin=1.; c=c*(1.-F)+env(vP,R,g,clamp(dot(E,vec3(.33))/.035,0.,1.),0)*F; } } if(vL.x>7.5&&uSea.z>.004){ float y=dot(a,vec3(.33,.57,.10)); c=c*(1.+uSea.z*.7)+a*uSea.z*ao*(.35+.65*nv)*.018*smoothstep(.02,.45,y); } o=vec4(photo(c,vP),OFF(256)?0.:away(vP));`} }`;
 export const BODYD_VS = HEAD+BENT(0)+`void main(){ vec3 p,n; bend(p,n); gl_Position=uVP*vec4(p,1.); }`;
 export const BODYW_VS = HEAD+BENT(1)+`void main(){ vec3 p,n; bend(p,n); gl_Position=uVP*vec4(p,1.); went(bent()); }`;
 // a sheet over somebody: every moment of it is a page of places; two pages are mixed, and two movements when one runs into the other
