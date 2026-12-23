@@ -30,7 +30,13 @@ float room(int k){ k&=255; return one4(uCd[k>>2],k&3); }
 vec3 beam(vec3 p, vec3 n){ vec3 l=uBm.xyz-p; float d2=dot(l,l), d=sqrt(d2); if(d>26.) return vec3(0.); vec3 m=l/d; float c=dot(-m,uBd.xyz), k=smoothstep(.85,.97,c)*.42+smoothstep(.95,.995,c)*.85+smoothstep(.66,.90,c)*.035; if(k<.002) return vec3(0.); float q=length(l.xz); vec2 f=normalize(uBd.xz), v=-l.xz/max(q,1e-3); float t=clamp(atan(f.x*v.y-f.y*v.x,dot(f,v))/1.4*64.+31.5,0.,62.99); int i=int(t), e=i+1; float s=mix(smoothstep(-.45,.05,one4(uBr[i>>2],i&3)-q),smoothstep(-.45,.05,one4(uBr[e>>2],e&3)-q),fract(t)); return vec3(1.,.93,.80)*(uBm.w*k*s*(max(dot(n,m),0.)*.95+.05)/(d2+.5)); }
 vec3 hazard(vec3 p, vec3 n){ vec3 o=vec3(0.); if(uBm.w>.01) o=beam(p,n); if(uCar.w<.002) return o; vec3 l=vec3(uCar.x,uCar.z,uCar.y)-p; float d2=dot(l.xz,l.xz), d=sqrt(d2); if(d>27.) return o; float k=(atan(-l.x,l.z)/6.2831853+.5)*256.-.5, f=fract(k); int i=int(floor(k)); float s=mix(smoothstep(-.45,.05,room(i)-d),smoothstep(-.45,.05,room(i+1)-d),f); float r2=d2+l.y*l.y, c=max(dot(n,l)*inversesqrt(r2),0.); return o+vec3(1.,.42,.045)*uCar.w*(s*(c*.86+.14)/(r2+1.6)+.05/(d2+9.))*(1.-smoothstep(16.,27.,d)); }
 float hash(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031+uTone.z); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+
+#ifdef TA_
+float away(vec3 p){ float D=1./gl_FragCoord.w; return clamp(D/(D+1.)+(fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))+uTone.z*5.)-.5)/255.,.01,.996); } // a little unrest: many pictures together know it better than one
+#else
 float away(vec3 p){ float d=distance(p,uCam.xyz); return OFF(128)?d/(d+3.):1.; }
+#endif
+
 vec3 dusk(vec3 c, float d){ return mix(vec3(.0052,.0056,.0050)*exp(-d*.02),c,exp(-d*uTone.w))*(1.-smoothstep(45.,60.,d)*.985); }
 vec3 photo(vec3 c, vec3 p){ // thin dusty air, then a night photo: soft shoulder, lifted grain
   float d=distance(p.xz,uCam.xz); c=dusk(c,d); c*=uTone.x;
@@ -237,8 +243,8 @@ void main(){ float as=uSz.x*uSz.w, rc=as*as+1.; vec2 a2=vQ*vec2(as,1.); float r2
 // ---------- several pictures become one. every new one was drawn a little beside the last: its points are put where they belong on a finer sheet
 export const MIX_VS = `#version 300 es
 out vec2 vQ; void main(){ vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.); vQ=p; gl_Position=vec4(p,0.,1.); }`;
-export const MIX_FS = `#version 300 es
-precision highp float; precision highp int; uniform highp sampler2D tScene, tDep, tPast, tVel; uniform vec4 uIn, uOut, uJ; uniform vec2 uZ; uniform mat4 uWas; in vec2 vQ; out vec4 o; // points drawn, 1/sheet | points shown, 1/that | how far beside, share of the new picture at least, only the new one | depth | the camera of the last picture
+export const MIX_FS = (fig)=>`#version 300 es
+precision highp float; precision highp int; uniform highp sampler2D tScene, tPast, tVel; uniform vec4 uIn, uOut, uJ; uniform mat4 uWas; in vec2 vQ; out vec4 o; // points drawn, 1/sheet | points shown, 1/that | how far beside, share of the new picture at least, only the new one | the camera of the last picture
 // the old sheet, read sharply with five looks
 vec4 past(vec2 u){ vec2 p=u*uOut.xy, c=floor(p-.5)+.5, f=p-c, w0=f*(-.5+f*(1.-.5*f)), w1=1.+f*f*(-2.5+1.5*f), w2=f*(.5+f*(2.-1.5*f)), w3=f*f*(-.5+.5*f), w=w1+w2; vec2 t0=(c-1.)*uOut.zw, t3=(c+2.)*uOut.zw, t=(c+w2/w)*uOut.zw; float a=w.x*w0.y, b=w0.x*w.y, d=w.x*w.y, e=w3.x*w.y, g=w.x*w3.y; vec4 m=textureLod(tPast,t,0.); return vec4((textureLod(tPast,vec2(t.x,t0.y),0.).rgb*a+textureLod(tPast,vec2(t0.x,t.y),0.).rgb*b+m.rgb*d+textureLod(tPast,vec2(t3.x,t.y),0.).rgb*e+textureLod(tPast,vec2(t.x,t3.y),0.).rgb*g)/(a+b+d+e+g),m.a); }
 void main(){ vec2 p=(vQ*.5+.5)*uIn.xy+uJ.xy, c=clamp(floor(p),vec2(1.),uIn.xy-2.)+.5, d=c-p, q=c*uIn.zw; vec4 m=textureLod(tScene,q,0.); if(uJ.w>.5){ o=vec4(m.rgb,m.a<.002?0.:1.); return; }
@@ -246,12 +252,12 @@ void main(){ vec2 p=(vQ*.5+.5)*uIn.xy+uJ.xy, c=clamp(floor(p),vec2(1.),uIn.xy-2.
  vec3 lo=min(m.rgb,min(min(r.rgb,l.rgb),min(u.rgb,b.rgb))), hi=max(m.rgb,max(max(r.rgb,l.rgb),max(u.rgb,b.rgb))), e=(hi-lo)*.12+.004; lo-=e; hi+=e;
  // the nearest thing among the five says where this place was in the last picture. figures are marked with nothing at all: they say themselves where they were
  vec4 a=vec4(r.a,l.a,u.a,b.a); vec2 s=vec2(0.); float n=m.a; if(a.x<n){ n=a.x; s=vec2(1.,0.); } if(a.y<n){ n=a.y; s=vec2(-1.,0.); } if(a.z<n){ n=a.z; s=vec2(0.,1.); } if(a.w<n){ n=a.w; s=vec2(0.,-1.); }
- float D=uZ.x/(uZ.y-textureLod(tDep,q+s*uIn.zw,0.).r); vec4 w=uWas*vec4(vQ*D,D,1.); vec2 v=w.xy/w.w*.5+.5; bool who=n<.002, lost=false; if(who){ vec2 z=textureLod(tVel,q+s*uIn.zw,0.).xy; lost=z.x>4.; v=vQ*.5+.5+(lost?vec2(0.):z); } vec2 g=d*uOut.xy/uIn.xy, f=abs(v-.5), k2=abs(d); bool out_=max(f.x,f.y)>.5;
+ float D=n/max(1.-n,.003); vec4 w=uWas*vec4(vQ*D,D,1.); vec2 v=w.xy/w.w*.5+.5; ${fig?'bool who=n<.002, lost=false; if(who){ vec2 z=textureLod(tVel,q+s*uIn.zw,0.).xy; lost=z.x>4.; v=vQ*.5+.5+(lost?vec2(0.):z); } ':''}vec2 g=d*uOut.xy/uIn.xy, f=abs(v-.5), k2=abs(d); bool out_=max(f.x,f.y)>.5;
  float k=max(.025+.105*exp2(-1.5*dot(g,g)),uJ.z);
  vec3 soft=m.rgb*(1.-k2.x-k2.y)+(d.x<0.?r.rgb:l.rgb)*k2.x+(d.y<0.?u.rgb:b.rgb)*k2.y, now=mix(m.rgb,soft,clamp(k*2.2-.3,0.,1.)); vec4 O=out_?vec4(now,1.):past(v); vec3 h=O.rgb, hc=clamp(h,lo,hi);
- // where somebody has just been, or an arm has just come from, there is nothing old to lean on: the new points are read softly, without steps at the edges
+${fig?` // where somebody has just been, or an arm has just come from, there is nothing old to lean on: the new points are read softly, without steps at the edges
  float mv=out_?1.:who?max(smoothstep(.025,.10,distance(h,hc)),uJ.z):O.a<.6?1.:0.; if(mv>.02){ vec2 F=-d, A=.5*(.5-F)*(.5-F), B=.5*(.5+F)*(.5+F), M=(.75-F*F)*.5, G1=A+M, G2=B+M, t1=(c-A/G1)*uIn.zw, t2=(c+B/G2)*uIn.zw; vec3 sp=(textureLod(tScene,t1,0.).rgb*G1.x+textureLod(tScene,vec2(t2.x,t1.y),0.).rgb*G2.x)*G1.y+(textureLod(tScene,vec2(t1.x,t2.y),0.).rgb*G1.x+textureLod(tScene,t2,0.).rgb*G2.x)*G2.y; now=mix(now,sp,mv); } if(who) k=max(k,lost?mix(.20,.62,mv):mix(.075,.34,mv)); else if(mv>.5) k=max(k,.75);
- if(out_) k=1.; o=vec4(mix(hc,now,k),who?0.:1.); }`;
+`:''} if(out_) k=1.; o=vec4(mix(hc,now,k),${fig?'who?0.:1.':'1.'}); }`;
 // shown: a little sharper, darker towards the corners, with the grain of a night photo
 export const SHOW_FS = `#version 300 es
 precision highp float; uniform highp sampler2D tScene; uniform vec4 uOut, uHow; in vec2 vQ; out vec4 o; float hash(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031+uHow.w); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
