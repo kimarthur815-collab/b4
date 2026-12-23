@@ -32,15 +32,15 @@ export function lift(app,G,MK){
   const place=(lo,hi,o)=>{ for(const k of [0,2,4]){ const c=seat(lo,Math.min(hi+k,13),o); if(c){ c.k=c.to=1; open(c); U.at=c; met=false; lost=0; note('waits',c.i,c.j,'steps',c.steps); return c; } } note('no place'); return null; }; U.place=place; U.seat=seat;
   U.dist=()=>U.at?Math.hypot(U.at.x-me.x,U.at.z-me.z):99; const seen=()=>{ const L=U.at; if(!L) return false; return [[0,.35,1.3],[-.3,.35,1.8],[.3,.35,1.8],[0,.35,.5]].some(([a,b,y])=>{ const [x,z]=out_(L,a,b); return M.sees([me.x,1.55,me.z],[x,y,z],20); }); }; U.seen=seen;
   // ---------- the button in your hand calls it: it answers where it is
-  U.call=()=>{ const L=U.at; if(!L){ G.say('아무 소리도 안 나요. 조금 더 걸어가 보세요',2.4); if(!U.ride) place(6,11); return; } if(U.moves>0&&U.dist()<16&&!seen()){ const c=U.at; if(!shown(c)&&again()) U.moves--; } const A=U.at; snd.ding(A.x,A.z); app.HU?.noise(A.x,A.z,30); buzz(18); A.wink=G.t; G.say(`띵. ${G.where(A.x,A.z)}`,2.8); note('answers',+U.dist().toFixed(1)); };
+  U.call=()=>{ const L=U.at; if(!L){ G.say('아무 소리도 안 나네… 조금 더 걸어 보자',2.6); if(!U.ride) place(6,11); return; } if(U.moves>0&&U.dist()<16&&!seen()){ const c=U.at; if(!shown(c)&&again()) U.moves--; } const A=U.at; snd.ding(A.x,A.z); app.HU?.noise(A.x,A.z,30); buzz(18); A.wink=G.t; G.say(`띵 소리다! ${G.where(A.x,A.z)}`,3); note('answers',+U.dist().toFixed(1)); };
   const shown=L=>{ const S=G.sight(); return S.has(key(L.i,L.j)); };
   // it goes away to another place while nobody looks
   function again(){ const L=U.at; U.at=null; const c=place(7,11); if(!c){ U.at=L; return false; } quit(L); return true; }
   // or shuts in your face
   function away(){ const L=U.at; U.moves--; L.to=0; L.gone=true; snd.liftDoor(L.x,L.z,0); note('shuts in your face',+U.dist().toFixed(1)); }
   // ---------- up
-  const LINE=['','한 층 올라왔어요. 바닥이 젖어 있어요','불이 거의 꺼졌어요. 손전등을 켜세요','한 층만 더 올라가면 지상이에요','다시 지하 4층이에요. 아까보다 더 이상해요'];
-  U.line=n=>n<LINE.length?LINE[n]:n%4===0?LINE[4]:'또 한 층 올라왔어요';
+  const LINE=()=>['','지하 3층이야. 바닥이 다 젖어 있네',G.with('지하 2층… 불이 거의 다 나갔어. 손전등을 켜자','F'),'지하 1층! 한 층만 더 올라가면 밖이야','또 지하 4층이라고? …아까랑 뭔가 달라'];
+  U.line=n=>{ const L=LINE(); return n<L.length?L[n]:n%4===0?L[4]:'또 한 층 올라왔어. 이번엔 진짜 나갈 수 있을까'; };
   const voice=(k,t)=>{ snd.announce?.(k); if(t) G.say(`“${t}”`,2.6); };
   U.go=()=>{ const L=U.at; if(U.ride||!L||!L.gap||G.hold) return; if(last()){ L.final=true; app.end?.ready(); } U.ride={m:'shut',t:0,L}; L.to=0; snd.click(); snd.liftDoor(L.x,L.z,0); voice('close','문이 닫힙니다.'); note('doors close'); };
   U.offer=()=>{ const L=U.at; if(!L||U.ride||!L.gap||L.to<1||!inside(L)) return null; return {text:'올라가기',ride:1,run:()=>U.go()}; };
@@ -70,7 +70,7 @@ export function lift(app,G,MK){
   const NUM=n=>[(n%4)*68/1024,Math.floor(n/4)*44/1024];
   function parts(){ stale=false; const T=[]; for(const L of [U.at,U.from]){ if(!L||!L.gap||Math.hypot(L.x-me.x,L.z-me.z)>46) continue; const e=ss(0,1,L.k), add=(k,a,b,y,yw=0,o={})=>{ const [x,z]=out_(L,a,b),t=app.thing({k,x,y,z,yaw:L.yaw+yw,s:1,far:62,...o}); if(t) T.push(t); }; add('leafL',-.442*e,-.055,0); add('leafR',.442*e,-.055,0); const blink=!L.up||Math.sin(G.t*7)>-.35; add('num',-.075,.1385,2.365,0,{uv:NUM(L.num)}); add('num',.085,.1385,2.365,0,{uv:NUM(L.on&&blink?5:6)}); add('num',.075,-.1385,2.225,Math.PI,{uv:NUM(L.num)}); add('num',-.075,-.1385,2.225,Math.PI,{uv:NUM(L.up&&blink?5:6)}); add('num',-.615,-.152,1.385,Math.PI,{uv:NUM(L.num),s:1.05}); } HERE.lift=T; }
   U.bar=()=>{ U.bars.length=0; for(const L of [U.at,U.from]) if(L&&L.gap&&L.k<.72) U.bars.push(box(L,-.45,-.085,.45,-.025)); };
-  let blinkT=0; U.step=dt=>{ for(const L of [U.at,U.from]) if(L&&L.k!==L.to){ const [a,b]=in_(L,me.x,me.z); if(L.to<L.k&&Math.abs(a)<.62&&b>-.34&&b<.40&&!L.gone){ L.to=1; if(U.ride&&U.ride.m==='shut') U.ride=null; } L.k+=Math.sign(L.to-L.k)*dt/(L.gone?1.15:1.55); if(Math.abs(L.k-L.to)<dt/1.2){ L.k=L.to; if(L.k===0) snd.liftShut(L.x,L.z); if(L.k===0&&L.gone){ quit(L); G.blink(); setTimeout(()=>{ if(!G.hold&&!U.at&&place(8,12)){ const A=U.at; snd.ding(A.x,A.z); app.HU?.noise(A.x,A.z,30); G.say(`다른 곳에서 띵 소리가 나요. ${G.where(A.x,A.z)}`,3.2); } },1900); } } stale=true; }
+  let blinkT=0; U.step=dt=>{ for(const L of [U.at,U.from]) if(L&&L.k!==L.to){ const [a,b]=in_(L,me.x,me.z); if(L.to<L.k&&Math.abs(a)<.62&&b>-.34&&b<.40&&!L.gone){ L.to=1; if(U.ride&&U.ride.m==='shut') U.ride=null; } L.k+=Math.sign(L.to-L.k)*dt/(L.gone?1.15:1.55); if(Math.abs(L.k-L.to)<dt/1.2){ L.k=L.to; if(L.k===0) snd.liftShut(L.x,L.z); if(L.k===0&&L.gone){ quit(L); G.blink(); setTimeout(()=>{ if(!G.hold&&!U.at&&place(8,12)){ const A=U.at; snd.ding(A.x,A.z); app.HU?.noise(A.x,A.z,30); G.say(`어? 이번엔 다른 데서 났어. ${G.where(A.x,A.z)}`,3.4); } },1900); } } stale=true; }
     if((blinkT-=dt)<0){ blinkT=.12; if((U.at&&U.at.up)||(U.from&&U.from.up)) stale=true; if((near-=.12)<0){ near=1; stale=true; } } U.bar();
     // the way it sinks and trembles
     app.lurch0=(app.lurch0||0)*Math.exp(-dt*3.2); const s=U.ride?U.ride.shake||0:0; app.lurch=app.lurch0+s*(.0016*Math.sin(G.t*47)+.0011*Math.sin(G.t*71+1)); if(U.first){ const F=U.first; F.t+=dt; if(F.t>.9&&!F.a){ F.a=1; snd.ding(U.from.x,U.from.z); snd.announce?.('b'+low(RUN.lv)); } if(F.t>1.7){ U.from.to=1; snd.liftDoor(U.from.x,U.from.z,1); U.first=null; } }

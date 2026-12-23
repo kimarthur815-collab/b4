@@ -2,11 +2,11 @@
 import {nav} from './nav.js';
 import {qrot,qinv,add,sub,unit,about,cross,dot} from './bodies.js';
 export const KINDS=[
- {id:'long',name:'긴 사람',s:2.8,tall:2.35,how:'안 볼 때만 움직여요. 눈을 떼지 말고 뒷걸음질하세요.'},
- {id:'cover',name:'덮개',s:1,tall:1.6,how:'덮개를 쓰고 앉아 있다가, 지나치면 일어나 따라와요. 손전등을 비추면 멈춰요.'},
- {id:'crawler',name:'기는 것',s:1.85,tall:.8,how:'소리를 들으면 비명을 지르고 달려와요. 뛰지 말고, 비명이 들리면 숨으세요.'},
- {id:'guard',name:'경비원',s:1.9,tall:1.8,how:'경비원 불빛에 비춰지거나 경비원을 비추면 쫓아와요. 벽 뒤로 빠져나가세요.'},
- {id:'woman',name:'젖은 여자',s:1.72,tall:1.6,how:'오래 쳐다보면 깨어나요. 보지 말고 지나가세요.'}];
+ {id:'long',name:'긴 사람',s:2.8,tall:2.35,see:'저 긴 사람… 안 볼 때만 움직여. 눈을 떼면 안 돼',how:'내가 안 볼 때만 움직였어. 다음엔 눈을 떼지 말고 뒷걸음질 치자.'},
+ {id:'cover',name:'덮개',s:1,tall:1.6,see:'누가 천을 뒤집어쓰고 앉아 있어…',how:'지나치면 일어나서 따라와. 손전등을 비추면 멈췄어.'},
+ {id:'crawler',name:'기는 것',s:1.85,tall:.8,see:'저건 소리를 듣고 와… 뛰면 안 돼',how:'소리를 듣고 달려왔어. 뛰지 말고, 비명이 들리면 바로 숨자.'},
+ {id:'guard',name:'경비원',s:1.9,tall:1.8,see:'경비원이다. 저 불빛에 걸리면 안 돼',how:'불빛에 걸리면 쫓아와. 내 손전등이 닿아도 그래. 다음엔 벽 뒤로 빠지자.'},
+ {id:'woman',name:'젖은 여자',s:1.72,tall:1.6,see:'쳐다보면 안 될 것 같아… 그냥 지나가자',how:'너무 오래 쳐다봤어. 다음엔 보지 말고 지나가자.'}];
 const KIND=Object.fromEntries(KINDS.map(k=>[k.id,k]));
 export function hunt(app,G){
   const {M,me,cam,BO,snd,HERE}=app, H=M.H, net=nav(app), rand=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), ss=(a,b,x)=>{ const t=clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); }, wrap=a=>{ a%=6.2831853; return a>Math.PI?a-6.2831853:a<-Math.PI?a+6.2831853:a; }, cell=v=>Math.floor(v/H);
@@ -75,7 +75,7 @@ export function hunt(app,G){
   const AFTER={long:()=>true,cover:b=>b.awake,crawler:b=>b.mode==='rush'||b.mode==='alert',guard:b=>b.mode==='chase'||b.mode==='alert',woman:b=>b.mode==='chase'||b.mode==='wake'}, PACE={long:[2.4,3.2],cover:[1.2,1.5],crawler:[2.0,5.4],guard:[1.8,4.2],woman:[1.3,3.5]};
   const before=(s,L,min=0)=>{ const fx=Math.sin(s.yaw),fz=-Math.cos(s.yaw),F=player(),O=[]; for(const q of L) for(const r of s.kind==='car'?[1.05,1.25,1.5,1.9,2.3]:[.98,1.15,1.45,1.8,2.2]){ if(r<min) continue; const x=s.x+fx*r-fz*q,z=s.z+fz*r+fx*q; if(net.free(F,x,z)&&net.dist(F,x,z)<4){ O.push([x,z]); break; } } if(!O.length) O.push([...s.out]); return O; };
   // who hides before somebody's eyes is pulled out again
-  U.hid=()=>{ for(const b of U.list){ if(b.tame) continue; const d=D(b), on=AFTER[b.who](b), eyes=M.sees([b.x,1.4,b.z],[me.x,1.4,me.z],24), near=eyes&&(on?d<({long:10,cover:9,crawler:5,guard:18,woman:16}[b.who]):b.who==='guard'?d<14&&Math.abs(bearing(b,me.x,me.z))<1.2:b.who!=='crawler'&&b.who!=='woman'&&b.who!=='cover'&&d<6); if(!on&&!near) continue; b.hs={m:near?'knows':'come',t:0,T:rand(4.4,6.8),n:0}; note(b.who,near?'saw you hide':'searches',+d.toFixed(1)); if(near&&!U.told){ U.told=true; setTimeout(()=>G.say('숨는 걸 들켰어요. 안 보이는 데서 숨어야 해요',3.5),500); } } };
+  U.hid=()=>{ for(const b of U.list){ if(b.tame) continue; const d=D(b), on=AFTER[b.who](b), eyes=M.sees([b.x,1.4,b.z],[me.x,1.4,me.z],24), near=eyes&&(on?d<({long:10,cover:9,crawler:5,guard:18,woman:16}[b.who]):b.who==='guard'?d<14&&Math.abs(bearing(b,me.x,me.z))<1.2:b.who!=='crawler'&&b.who!=='woman'&&b.who!=='cover'&&d<6); if(!on&&!near) continue; b.hs={m:near?'knows':'come',t:0,T:rand(4.4,6.8),n:0}; note(b.who,near?'saw you hide':'searches',+d.toFixed(1)); if(near&&!U.told){ U.told=true; setTimeout(()=>G.say('안 돼, 숨는 걸 봤어! 안 보이는 데서 숨었어야 했는데',3.5),500); } } };
   U.out=pulled=>{ for(const b of U.list){ const h=b.hs; if(!h||h.m==='leave') continue; b.hs=null; b.goal=null; b.v=0; const d=D(b), s=M.sees([b.x,1.4,b.z],[me.x,1.4,me.z],24); if(b.who==='guard'){ b.t=0; b.last=[me.x,me.z]; b.lost=0; b.mode=s&&d<9?'chase':'look'; b.left=4; b.sus=0; b.shun=G.t+20; } else if(b.who==='crawler'){ b.t=0; b.goal2=[me.x,me.z]; b.mode=d<3?'rush':'search'; b.left=3; } else if(b.who==='woman'){ b.t=0; b.calm=0; b.g=0; b.mode=s&&d<9?'chase':'stand'; } } };
   U.close=()=>{ let m=99; for(const b of U.list) if(!b.tame) m=Math.min(m,D(b)); return m; };
   function pull(b){ note(b.who,'heard you',+D(b).toFixed(1)); app.hide.leave(true); b.hs=null; grab(b); }
@@ -156,7 +156,7 @@ export function hunt(app,G){
     jerk(b,dt,b.up>.3?.35:1.6,.35*b.up+.05); if(b.up<.98){ const k=1-b.up; f.spin('Neck',about([0,0,1],-.42*k)); f.fk(); f.spin('Head',about([0,0,1],-.38*k)); f.fk(); } if(b.up>.02) f.look(eye(),b.up,1.6,(.45+b.j[2]*.6)*b.up); f.jaw(b.mode==='wake'?ss(.1,.5,b.t)*.75:b.mode==='chase'?.42+.14*Math.sin(G.t*23):b.up*.06); f.send();
     if((b.beat=(b.beat||0)+b.v*dt)>.8){ b.beat=0; snd.wet?.(b.x,b.z,.8); } snd.near?.(b); if(b.mode==='stand'&&!b.called&&((b.age>50&&!seen&&d>8)||net.dist(player(),b.x,b.z)>36)) gone(b,'was not looked at'); } };
   // ---------- the rule of each of them is told the first times it is met ----------
-  function tell(b){ const n=met[b.who]||0; if(n>=2||b.told) return; b.told=true; met[b.who]=n+1; try{ localStorage.setItem('b4-met2',JSON.stringify(met)); }catch(e){} setTimeout(()=>{ if(!G.hold&&!U.scene) G.say(b.k.how,4.5); },250); }
+  function tell(b){ const n=met[b.who]||0; if(n>=2||b.told) return; b.told=true; met[b.who]=n+1; try{ localStorage.setItem('b4-met2',JSON.stringify(met)); }catch(e){} setTimeout(()=>{ if(!G.hold&&!U.scene) G.say(b.k.see,4); },250); }
   // ---------- noises you make ----------
   U.noise=(x,z,r)=>{ for(const b of U.list) if(b.who==='crawler'){ const d=Math.hypot(b.x-x,b.z-z)*(M.sees([b.x,.6,b.z],[x,1,z])?1:1.35); if(d<r){ const e=.25+.10*d; b.ear=[x+rand(-e,e),z+rand(-e,e)]; } } };
   // ---------- caught ----------
@@ -192,4 +192,4 @@ export function hunt(app,G){
     if(G.shiver>0){ G.shiver-=dt; if(!(G.veil>0)) app.veil(1-.55*Math.min(1,G.shiver*1.5)*(Math.sin(G.t*57)+Math.sin(G.t*91+1)>.4?1:0)); if(G.shiver<=0) app.veil(1); }
     if(HID()&&!U.many) U.next=Math.max(U.next,G.t+5); const most=U.many?3:app.RUN.lv>=3?3:2, busy_=U.list.some(b=>b.called||b.hs||(!U.many&&(b.who==='long'?D(b)<8:AFTER[b.who](b))));
     if(U.mode==='auto'&&!U.quiet&&G.t>U.next&&BO.dressed&&U.list.length<most&&!busy_){ if(speed()>2.6){ U.next=G.t+1; return; } const w=U.wish||draw(); if(U.list.some(b=>b.who===w)){ if(U.wish) U.wish=null; else BAG.push(BAG.shift()); U.next=G.t+.5; } else if(arrive(w)){ if(U.wish) U.wish=null; else BAG.shift(); U.lastWho=w; U.next=G.t+(U.many?rand(3,7):rand(15,28)*(app.RUN.lv?.8:1)); } else U.next=G.t+1.2; } };
-  U.how=who=>KIND[who]?`${KIND[who].name}. ${KIND[who].how}`:''; U.born=born; U.shows=shows; U.find=find; U.gone=gone; U.player=player; U.pose=pose; U.lurk=lurk; return U; }
+  U.how=who=>KIND[who]?.how||''; U.born=born; U.shows=shows; U.find=find; U.gone=gone; U.player=player; U.pose=pose; U.lurk=lurk; return U; }
