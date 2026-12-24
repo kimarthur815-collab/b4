@@ -50,7 +50,7 @@
 
 ## 괴물 모델
 
-긴 사람, 기는 것, 경비원, 젖은 여자는 [Tripo](https://www.tripo3d.ai)로 모델과 기본 움직임을 만든 다음 면 수를 줄이고 색을 다시 칠했습니다. 덮개는 천을 계산해서 만들었습니다. 아직 만드는 중인 복서도 Tripo로 모델과 뼈대를 만들고 색을 다시 칠했고, 움직임은 아래의 CMU 기록에서 옮겼습니다. 메두사 머리는 ChatGPT로 그린 그림을 Tripo로 입체로 만들고 다시 손질한 것입니다. 휴대폰을 든 손도 Tripo로 만들고 손질했습니다.
+긴 사람, 기는 것, 경비원, 젖은 여자는 [Tripo](https://www.tripo3d.ai)로 모델과 기본 움직임을 만든 다음 면 수를 줄이고 색을 다시 칠했습니다. 덮개는 천을 계산해서 만들었습니다. 아직 만드는 중인 복서도 Tripo로 모델과 뼈대를 만들고 색을 다시 칠했고, 움직임은 아래의 CMU 기록에서 옮겼습니다. 메두사 머리는 ChatGPT로 그린 그림을 Tripo로 입체로 만들고 다시 손질한 것입니다. 노란 비옷 입은 아이도 Tripo로 만들고 색을 다시 칠했습니다. 휴대폰을 든 손도 Tripo로 만들고 손질했습니다.
 
 도발하거나 천을 잡을 때 나오는 손은 [MakeHuman](https://static.makehumancommunity.org/)의 몸과 피부(CC0)를 굽히고 소매를 만들어 붙인 것입니다.
 
@@ -69,11 +69,9 @@
 
 ## 생전 이야기 영화
 
-- 사람과 옷, 갓난아기: [MakeHuman](https://static.makehumancommunity.org/) (CC0). 천과 강보는 계산해서 입혔고, 그림은 [Blender](https://www.blender.org)로 한 장씩 그렸습니다. 경비원 편의 앞 네 장면과 긴 사람 편의 첫 장면은 그렇게 그린 그림을 [Google Flow](https://flow.google)에 넣어 움직이게 했습니다. 마지막 장면은 이 게임 안에서 찍었습니다.
-- 달리고 걷는 움직임: 위와 같은 CMU Graphics Lab Motion Capture Database
-- 피아노 소리: [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3), Alexander Holm ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)). 음을 이어 붙이고 옛날 음반 소리처럼 바꿨습니다.
-- 곡: 쇼팽의 전주곡 Op. 28 No. 4 (1839), 사티의 그노시엔느 1번 (1893). 둘 다 보호 기간이 끝난 곡입니다.
-- 영사기 소리: Freesound [62849](https://freesound.org/s/62849/)(life_interconnected), [81851](https://freesound.org/s/81851/)(aneolus), [32373](https://freesound.org/s/32373/)(Walter_Odington) (모두 CC0, ESC-50에서)
+- 사람과 옷, 갓난아기: [MakeHuman](https://static.makehumancommunity.org/) (CC0). 천과 강보는 계산해서 입혔고, 그림은 [Blender](https://www.blender.org)로 한 장씩 그린 다음 [Google Flow](https://flow.google)에 넣어 움직이게 했습니다. 떨어진 장화 장면은 ChatGPT로 그렸습니다.
+- 소리: Freesound [139958](https://freesound.org/s/139958/)(jessepash), [155858](https://freesound.org/s/155858/)(RutgerMuller), [141240](https://freesound.org/s/141240/)(lovretta), [125520](https://freesound.org/s/125520/)(krissyeliot), [154758](https://freesound.org/s/154758/)(jpkweli) (모두 CC0, ESC-50에서)
+- 아이 웃음소리: Freesound [242932](https://freesound.org/s/242932/) "Child Laughing", OBXJohn ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), ESC-50에서). 잘라서 썼습니다.
 - 검은 카드의 글씨: [Song Myung](https://fonts.google.com/specimen/Song+Myung) (SIL OFL 1.1)
 
 ## 바깥 풍경 (CC0)
