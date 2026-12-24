@@ -38,6 +38,6 @@ export function statues(app,G){
     if(U.on&&f) pose(); snd.listen(me,dt,{lamps:app.HERE.lamps,flick:app.flick(),veil:U.o?0:1,odd:0,hush:m==='look'||m==='met'}); };
   function meet(){ if(el) el.className='off'; me.vx=me.vz=0; app.stuck=0; set('met'); snd.one('inhale',f.x,f.z,1.2,.8,6); }
   const finish=v=>{ const r=U.r; U.r=null; U.m='over'; r?.(v); };
-  U.bout=async(who,ready)=>{ U.log=[]; Object.assign(U,{T:0,m:'dark',strikes:0,turns:0,head:0,arms:1,turn:0,bend:0,side:1,near:0,o:0,said:0,bye:0}); A=lane(); if(!A){ note('no room'); return false; } home(); await app.light(); app.release?.(); f=BO.make('long'); f.s=2.8; U.f=f; U.A=A; foot=Math.floor(me.ph/Math.PI); U.on=true; set('dark'); out(1); pose(); ready?.(); return new Promise(r=>{ U.r=r; }); };
-  U.end=()=>{ if(f){ BO.drop(f); f=null; } if(el){ el.remove(); el=null; } U.on=false; app.veil(1); };
+  U.bout=async(who,ready)=>{ U.log=[]; Object.assign(U,{T:0,m:'dark',strikes:0,turns:0,head:0,arms:1,turn:0,bend:0,side:1,near:0,o:0,said:0,bye:0}); A=lane(); if(!A){ note('no room'); return false; } home(); await app.light(); app.release?.(); document.body.classList.add('play'); f=BO.make('long'); f.s=2.8; U.f=f; U.A=A; foot=Math.floor(me.ph/Math.PI); U.on=true; set('dark'); out(1); pose(); ready?.(); return new Promise(r=>{ U.r=r; }); };
+  U.end=()=>{ document.body.classList.remove('play'); if(f){ BO.drop(f); f=null; } if(el){ el.remove(); el=null; } U.on=false; app.veil(1); };
   return U; }

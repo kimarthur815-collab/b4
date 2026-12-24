@@ -9,7 +9,7 @@ export function game(app,MK){
   G.think=(id,text,k,{s=3.4,max=2,gap=14,now=false}={})=>{ if((HEAD[id]||0)>=max||G.t-(LAST[id]??-999)<gap||(!now&&performance.now()<sayEnd)) return false; LAST[id]=G.t; HEAD[id]=(HEAD[id]||0)+1; if(max<90) try{ localStorage.setItem(KEPT,JSON.stringify(HEAD)); }catch(e){} say(G.with(text,k),s); return true; };
   // ---------- where something is, said in words
   const side=(x,z)=>{ const dx=x-me.x,dz=z-me.z,a=Math.atan2(dx*Math.cos(me.yaw)+dz*Math.sin(me.yaw),dx*Math.sin(me.yaw)-dz*Math.cos(me.yaw))*180/Math.PI, b=Math.abs(a), r=a>0?'오른쪽':'왼쪽'; return b<24?'앞쪽':b<66?r+' 앞':b<114?r:b<156?r+' 뒤':'뒤쪽'; }, howFar=d=>d<9?'바로 근처야':d<20?'가까워':d<34?'조금 멀어':'멀어'; G.side=side; G.where=(x,z)=>`${side(x,z)}이야. ${howFar(Math.hypot(x-me.x,z-me.z))}`.replace('뒤이야','뒤야');
-  G.key=()=>{ if(G.t<G.next||G.hold||app.hide?.on) return; G.next=G.t+1.25; G.ask=0; snd.click(); { const b=$('key'); b?.classList.add('lit'); setTimeout(()=>b?.classList.remove('lit'),1500); } setTimeout(()=>{ if(!G.hold) app.lift?.call(); },320); };
+  G.key=()=>{ if(G.t<G.next||G.hold||app.hide?.on||app.statues?.on||app.seek?.on) return; G.next=G.t+1.25; G.ask=0; snd.click(); { const b=$('key'); b?.classList.add('lit'); setTimeout(()=>b?.classList.remove('lit'),1500); } setTimeout(()=>{ if(!G.hold) app.lift?.call(); },320); };
   // ---------- light dies for a moment
   function blink(){ G.veil=.46; snd.blink(); buzz(30); }
   // ---------- not where one could be looking

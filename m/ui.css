@@ -339,3 +339,5 @@ body.grey :is(.round,#halt,#wind,#say,#act){filter:grayscale(1)}
 #dev.busy button:not([aria-pressed]){color:#ece9df4d}
 @media (hover:hover){#dev button:not([aria-pressed=true]):hover{color:#fff}}
 .bright #view{filter:url(#lift)}
+/* in the middle of somebody's game there is no elevator to call */
+.play #key,.play :is(#gaze,#burst,#fistR){visibility:hidden}
