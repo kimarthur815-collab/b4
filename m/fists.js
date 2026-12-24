@@ -1,4 +1,4 @@
-// the gloves of whoever has been beaten, worn in the maze. three good blows are left in them: every one tears them further, and with the third they burst.
+// the gloves of whoever has been beaten. they stay packed away: only for a blow are they on the hands, and for that long the torch is in the pocket. three good blows are left in them: every one tears them further, and with the third they burst.
 // whoever is hit flies as far as the walls let him, lies there for a while, and stands up again
 import {add,sub,unit,cross,about,qrot} from './bodies.js';
 import {HEAD,PIC,LIT,LOOK,finer} from './shaders.js';
@@ -12,24 +12,26 @@ void main(){ float a=atan(vQ.y,vQ.x), r=length(vQ), e=.62+.34*n2(vec2(a*1.6+vB.x
  vec3 E=whole(vE)*(.7+.3*N.y)+hazard(vP,N), k=c*(E+torch(vP,N)); if(vB.y<.5&&!in_&&uTor.w>.01){ vec3 l=normalize(uTor.xyz-vP), h=normalize(l+V); k+=torch(vP,l)*pow(max(dot(N,h),0.),42.)*.9; } o=vec4(photo(k,vP),OFF(256)?0.:away(vP)); }`;
 export function fists(app,G){
   const {gl,P,BO,me,cam,snd,HERE,RUN,M,touch,two:TA}=app, X=app.box, U={on:false,fig:null}, {hand,see,eyes,strike,AT}=X.helpers, B=X.P, hands=X.hands, hard=()=>app.hard?.id??1, D=b=>Math.hypot(b.x-me.x,b.z-me.z);
-  let up=0, look=0, want=null, foe=null, busy=0, slow=0, still=0, near=0, spent=0, seen=0, tired=0, given=0, off=null;
-  const left=()=>X.ready&&RUN.mitt?.n||0; U.left=left; U.worn=()=>left()>0||U.on;
+  let up=0, look=0, want=null, foe=null, busy=0, slow=0, still=0, near=0, spent=0, seen=0, tired=0, given=0, off=null, fit=false;
+  const left=()=>X.ready&&RUN.mitt?.n||0; U.left=left; 
   // when there is no hand free, or nothing may be hit
   const can=()=>left()>0&&!X.on&&!G.hold&&!G.read&&!G.dark&&!app.drawing?.()&&!app.hide?.on&&!app.hide?.moving?.()&&!app.lift?.ride&&!app.HU?.scene&&!(app.stuck>0); U.can=can;
-  const dress=()=>{ const f=X.mine(), n=RUN.mitt?.n||0; f.mitts=.044; f.front=true; app.mitts.front=true; for(const k of ['l','r']) Object.assign(f.m[k],{on:true,dye:[...RED],wear:n>=3?0:n===2?.45:.9}); for(const k of ['l','r']) Object.assign(hands[k],{m:'rest',held:false,soon:undefined,tap:undefined,p:[...AT[k].down[0]],b:[...AT[k].down[1]],e:[...AT[k].down[2]]}); Object.assign(B,{hp:100,down:false,pain:0,push:null,feet:null,turn:0,adv:0,sway:{},lean:{}}); X.mode='maze'; X.foe=null; X.calmHands=null; X.rest='down'; X.bob=bob; X.far=1; U.fig=f; U.on=true; };
-  U.give=who=>{ RUN.mitt={n:3,who}; dress(); look=2.4; given=1.2; };
+  const dress=()=>{ const f=X.mine(), n=RUN.mitt?.n||0; f.mitts=.044; f.front=true; app.mitts.front=true; for(const k of ['l','r']) Object.assign(f.m[k],{on:true,dye:[...RED],wear:n>=3?0:n===2?.45:.9}); for(const k of ['l','r']) Object.assign(hands[k],{m:'rest',held:false,soon:undefined,tap:undefined,p:[...AT[k].down[0]],b:[...AT[k].down[1]],e:[...AT[k].down[2]]}); Object.assign(B,{hp:100,down:false,pain:0,push:null,feet:null,turn:0,adv:0,sway:{},lean:{}}); X.mode='maze'; X.foe=null; X.calmHands=null; X.rest='down'; X.bob=bob; X.far=1; U.fig=f; fit=true; };
+  // on the hands or not. the torch goes into the pocket meanwhile, and comes out again the way it was
+  const wear=v=>{ if(v===U.on) return; U.on=v; if(app.torch(1)) snd.click(); app.pocket=v; };
+  U.give=who=>{ RUN.mitt={n:3,who}; dress(); look=0; given=1.2; };
   // the hands go along with the steps
   const bob=(o,s)=>{ const v=Math.min(1.6,Math.hypot(me.vx,me.vz)/1.5), r=me.run||0, a=Math.sin(me.ph), q=Math.cos(me.ph*2); o[0]+=v*(.006*a+.010*r*a); o[1]+=v*(-.008*Math.abs(q)*.8+.022*r*a*s); o[2]+=v*.020*r*a*s; };
   // somebody one could hit
   const reach=b=>b.who==='crawler'?1.75:1.70, target=(far=3.8)=>{ let best=null; for(const b of app.HU.list){ if(b.out||b.gate||b.hs) continue; const d=D(b); if(d>far) continue; const a=Math.abs(wrap(Math.atan2(b.x-me.x,-(b.z-me.z))-me.yaw)); if(a>1.2&&d>1.25||!M.sees([me.x,1.2,me.z],[b.x,.8,b.z],6)) continue; const s=d+a*.7; if(!best||s<best[0]) best=[s,b]; } return best?.[1]||null; };
   // what the fist looks for
   const dummy=b=>{ const f=b.f, H=b.f.F?.at?.Head!==undefined&&b.f.on?f.out(f.at('Head')):[b.x,b.mode==='sit'?.85:1.35,b.z]; return {x:b.x,z:b.z,head:[H[0],H[1]+.06,H[2]],belly:[b.x,1.0,b.z],hip:[b.x,.9,b.z],neck:H,m:[],k:{head:.13},open:0}; };
-  U.press=k=>{ if(!can()||app.hands?.up>.05) return false; const h=hands[k]; if(want||h.m==='out'||h.m==='load'||h.m==='back'&&h.t<.45) return true; h.held=true; h.m='load'; h.t=0; want={k,t:0}; look=0; return true; };
-  function go(b){ const h=hands[want.k]; foe=b||null; h.held=false; h.t=b?.72:.30; X.foe=b?dummy(b):null; strike(h); if(b&&b.who==='crawler') h.kind=want.k==='l'?'jab':'cross'; want=null; busy=1.3; }
+  U.press=k=>{ if(!can()||app.hands?.up>.05) return false; const h=hands[k]; if(want||h.m==='out'||h.m==='load'||h.m==='back'&&h.t<.45) return true; if(!U.on) snd.one('rip',undefined,undefined,.13,1.7); h.held=true; h.m='load'; h.t=0; want={k,t:0}; look=0; return true; };
+  function go(b){ const h=hands[want.k]; foe=b||null; h.held=false; h.t=b?.72:.30; X.foe=b?dummy(b):null; strike(h); if(b&&b.who==='crawler') h.kind=want.k==='l'?'jab':'cross'; want=null; busy=b?1.3:.85; }
   // called when one is about to grab you: if the fist is already on its way, the fist is first
   U.holds=b=>!!foe&&foe===b; U.meets=b=>{ if(b.out||!(want||busy>1.0)||!can()&&!want) return false; if(want) go(b); else if(!foe) foe=b; return !!foe; };
   function hit(h){ const b=foe, dx=b.x-me.x, dz=b.z-me.z, l=Math.hypot(dx,dz)||1, d=l>.2?[dx/l,0,dz/l]:[Math.sin(me.yaw),0,-Math.cos(me.yaw)]; foe=null; h.met=true; const m=X.me.m[h.k], n=RUN.mitt.n=Math.max(0,RUN.mitt.n-1); still=.085; slow=.62; snd.punch('big',undefined,undefined,1.75,.94); snd.punch('jab',undefined,undefined,.9,.8); snd.one('blow',undefined,undefined,.5,1.4); try{ navigator.vibrate?.([50,20,90]); }catch(e){} app.HU.knock(b,d,h.kind); off={b,t:1.05}; G.log.push([+G.t.toFixed(1),'punch',b.who,n]); app.save(); const L=B.sway; L.vr=(L.vr||0)+(h.k==='l'?1.2:-1.2); puffs(m,n===0?1:0);
-    if(n) for(const k of ['l','r']) X.me.m[k].wear=n===2?.45:.9; else { for(const k of ['l','r']) X.me.m[k].on=false; X.me.mitts=0; spent=.9; snd.one('rip',undefined,undefined,1.0,1.1); } if(n) tired=1.5; }
+    if(n) for(const k of ['l','r']) X.me.m[k].wear=n===2?.45:.9; else { for(const k of ['l','r']) X.me.m[k].on=false; X.me.mitts=0; spent=.9; snd.one('rip',undefined,undefined,1.0,1.1); } if(n) tired=.9; }
   // ---------- scraps in the air
   const MOST=64, S32=new Float32Array(MOST*8); let bits=[], va=null, vb=null; const loc=(p,n)=>p[n]??(p[n]=gl.getUniformLocation(p,n));
   function puffs(m,all){ const f=cam, a=[Math.sin(f.yaw),0,-Math.cos(f.yaw)], c=[m.at[0]+m.dir[0]*.12,m.at[1]+m.dir[1]*.12,m.at[2]+m.dir[2]*.12]; const n=all?44:7; for(let i=0;i<n;i++){ const o=all&&i%2?X.me.m[m.side>0?'l':'r']:m, p=all?[o.at[0]+o.dir[0]*.11,o.at[1]+o.dir[1]*.11,o.at[2]+o.dir[2]*.11]:c, foam=all?Math.random()<.42:Math.random()<.8, v=all?rand(.6,2.6):rand(.4,1.3), w=unit([rand(-1,1),rand(-.4,1.2),rand(-1,1)]); bits.push({p:p.map(q=>q+rand(-.045,.045)),v:w.map((q,j)=>q*v+a[j]*(all?.7:.9)),n:unit([rand(-1,1),rand(-1,1),rand(-1,1)]),ax:unit([rand(-1,1),rand(-1,1),rand(-1,1)]),w:rand(-14,14),r:foam?rand(.007,.017):all?rand(.016,.038):rand(.006,.012),foam,t:0}); } if(bits.length>MOST) bits=bits.slice(-MOST); }
@@ -37,26 +39,26 @@ export function fists(app,G){
   function scraps(){ if(!bits.length||!P.scrap) return 0; if(!va){ va=gl.createVertexArray(); vb=gl.createBuffer(); gl.bindVertexArray(va); gl.bindBuffer(gl.ARRAY_BUFFER,vb); gl.bufferData(gl.ARRAY_BUFFER,S32.byteLength,gl.DYNAMIC_DRAW); for(const i of [0,1]){ gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i,4,gl.FLOAT,false,32,i*16); gl.vertexAttribDivisor(i,1); } } bits.forEach((b,i)=>S32.set([...b.p,b.r,...b.n,b.foam?1:0],i*8)); gl.useProgram(P.scrap); gl.bindVertexArray(va); gl.bindBuffer(gl.ARRAY_BUFFER,vb); gl.bufferSubData(gl.ARRAY_BUFFER,0,S32,0,bits.length*8); gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,bits.length); gl.bindVertexArray(null); return bits.length*2; }
   U.load=()=>{ if(!P.scrap){ const {prog}=app.kit; P.scrap=prog(SCRAP_VS,TA?finer(SCRAP_FS):SCRAP_FS); } return P.scrap; };
   // ---------- every frame of the maze
-  U.step=dt=>{ const was=app.slow||1, real=dt/was; if(X.on) return; if(bits.length) crumbs(dt); if(!U.on){ if(!left()||!BO.ready||G.dark) { app.slow=1; return; } dress(); }
+  U.step=dt=>{ const was=app.slow||1, real=dt/was; if(X.on) return wear(false); if(bits.length) crumbs(dt); if(!fit){ if(!left()||!BO.ready||G.dark) { app.slow=1; return; } dress(); }
     X.t+=dt; busy=Math.max(0,busy-real); look=Math.max(0,look-real); let threat=null; if(can()) for(const b of app.HU.list){ if(b.out||b.gate||b.tame&&D(b)>4) continue; const d=D(b); if(d<8.5&&(!threat||d<D(threat))&&M.sees([me.x,1.5,me.z],[b.x,1.2,b.z],8)) threat=b; } seen=threat?1.6:Math.max(0,seen-real); const d=threat?D(threat):99, comes=threat&&app.HU.after(threat)&&threat.who!=='long';
     if(threat&&d<8&&!(threat.tame)) G.think('punch',touch?'가까이 오면 주먹 버튼으로 치자!':'가까이 오면 클릭해서 치자!',null,{max:3,gap:30,now:true,s:2.6}); if(given>0&&(given-=real)<=0) G.say(touch?'이 글러브… 괴물이 오면 주먹 버튼으로 칠 수 있겠어':'이 글러브… 괴물이 오면 클릭으로 칠 수 있겠어',4.2);
     // time stretches when one of them is almost there, and when a blow has landed
     near+=((comes&&d<3.3&&d>.9&&!want&&busy<=0?1:0)-near)*(1-Math.exp(-real*14)); let sp=1-(1-[.45,.58,.80][hard()])*near; if(slow>0){ slow-=real; sp=Math.min(sp,.24+.76*ss(.30,0,slow)); } if(still>0){ still-=real; sp=.05; } app.slow=sp;
     // the blow
-    if(want){ want.t+=real; const b=target(), k=b?D(b):99; if(want.t>.05&&b&&k<reach(b)) go(b); else if(want.t>(b?1.0:.10)) go(null); }
-    const free=can()&&!(app.hands?.up>.02)&&!(app.hands?.take>0); X.calmHands=null; X.rest=!free&&!(app.lift?.ride&&!app.hide?.on)||spent>0||app.hands?.up>.02||app.hands?.take>0?'down':app.hands?.shout>0?'cry':seen>0||want||busy>0?'rest':'low'; if(spent>0){ spent-=real; if(spent<=0){ U.on=false; X.me.mitts=.044; RUN.mitt=null; app.save(); app.slow=1; app.shift=null; app.jolt=null; document.body.classList.remove('mitts'); G.think('burst','글러브가 터져 버렸어…',null,{max:99,gap:3,now:true,s:3}); return; } }
-    if(tired>0&&(tired-=real)<=0&&!threat) look=1.9; if(look>0&&!threat&&free&&!want&&busy<=0) X.calmHands=X.LOOKS;
+    if(want){ want.t+=real; const b=target(), k=b?D(b):99; if(want.t>.14&&b&&k<reach(b)) go(b); else if(want.t>(b?1.0:.22)) go(null); }
+    const free=can()&&!(app.hands?.up>.02)&&!(app.hands?.take>0); X.calmHands=null; X.rest=free&&!(spent>0)&&(want||busy>0||tired>0||look>0)?'rest':'down'; if(spent>0){ spent-=real; if(spent<=0){ fit=false; wear(false); X.me.mitts=.044; RUN.mitt=null; app.save(); app.slow=1; app.shift=null; app.jolt=null; document.body.classList.remove('mitts'); G.think('burst','글러브가 터져 버렸어…',null,{max:99,gap:3,now:true,s:3}); return; } }
+    if(tired>0&&(tired-=real)<=0&&!threat) look=1.3; if(look>0&&!threat&&free&&!want&&busy<=0) X.calmHands=X.LOOKS;
     if(off){ /* one looks after him as he flies */ const b=off.b, A=b.out&&b.f.on?b.f.out(b.f.at('Hips')):null, C=A&&b.f.out(b.f.at('Head')), h=A&&A.map((v,i)=>(v+C[i])/2); if(!h||(off.t-=real)<=0) off=null; else { const y=Math.atan2(h[0]-me.x,-(h[2]-me.z)), p=clamp(Math.atan2(h[1]-cam.y,Math.hypot(h[0]-me.x,h[2]-me.z)),-.45,.25), q=1-Math.exp(-real*4.5); me.ty+=wrap(y-me.ty)*q; me.tp+=(p-me.tp)*q; } }
     if(busy>0){ eyes(dt); if(B.push){ me.x+=B.push[0]*dt; me.z+=B.push[1]*dt; if((B.push[2]-=dt)<=0) B.push=null; } if(foe){ const H=dummy(foe).head, y=Math.atan2(H[0]-me.x,-(H[2]-me.z)), p=clamp(Math.atan2(H[1]-.20-cam.y,Math.hypot(H[0]-me.x,H[2]-me.z)),-.75,.5), q=1-Math.exp(-real*16); me.ty+=wrap(y-me.ty)*q; me.tp+=(p-me.tp)*q*.8; if(X.foe) Object.assign(X.foe,dummy(foe)); } if(busy-real<=0){ app.jolt=null; app.shift=null; X.foe=null; foe=null; B.turn=0; } }
     app.look(); see(); for(const k of ['l','r']) hand(hands[k],dt); for(const k of ['l','r']){ const h=hands[k]; if(h.m==='out'&&foe&&!h.met&&h.u>(h.kind==='upper'?.84:h.kind==='hook'?.86:.80)) hit(h); }
     // near a wall the arms are drawn in
-    up+=((X.rest==='down'?0:1)-up)*(1-Math.exp(-real*9)); U.seen=up>.03||hands.l.m!=='rest'||hands.r.m!=='rest'||X.calmHands; if(U.seen) X.pose(dt); document.body.classList.toggle('mitts',!!(touch&&can()&&(seen>0||want)&&!(app.hands?.up>.02))); };
-  U.leave=()=>{ document.body.classList.remove('mitts'); app.slow=1; };
+    up+=((X.rest==='down'?0:1)-up)*(1-Math.exp(-real*9)); U.seen=up>.03||hands.l.m!=='rest'||hands.r.m!=='rest'||X.calmHands; if(U.seen) X.pose(dt); wear(!!(up>.10||want||busy>0||tired>0||look>0||spent>0)); document.body.classList.toggle('mitts',!!(touch&&can()&&(seen>0||want)&&!(app.hands?.up>.02))); };
+  U.leave=()=>{ wear(false); document.body.classList.remove('mitts'); app.slow=1; };
   // ---------- drawing: in front of everything that stands around
-  const mine=()=>[X.me.m.l,X.me.m.r]; U.shows=()=>U.on&&U.seen&&!X.on&&X.me?.cx!==undefined;
+  const mine=()=>[X.me.m.l,X.me.m.r]; U.shows=()=>fit&&U.seen&&!X.on&&X.me?.cx!==undefined;
   U.draw=()=>{ let n=0; if(U.shows()){ n+=BO.draw([P.body,P.sheet],()=>true,0,0,[X.me]); if(X.me.mitts) n+=app.mitts.draw(P.mitt,mine()); } n+=scraps(); return n; };
   U.went=(V,s)=>{ BO.draw([P.bodyW,P.sheetW],()=>true,0,1,[X.me]); if(X.me.mitts) app.mitts.went(V,s,mine()); };
   U.done=()=>{ if(X.me?.m) app.mitts.done(); };
   // whoever looks out of the mirror wears them too
-  let two=null; U.glass=f=>{ if(!(left()>0)) return null; two??=[app.mitts.make(-1,[...RED]),app.mitts.make(1,[...RED])]; const w=X.me?.m?.l.wear||0; for(const m of two){ m.on=false; m.wear=w; app.mitts.wear(m,f); } return two; }; U.mirror=()=>{ if(!two||!(left()>0)||!P.mitt) return 0; const f=app.mitts.front; app.mitts.front=false; for(const m of two) m.on=true; const n=app.mitts.draw(P.mitt,two); for(const m of two) m.on=false; app.mitts.front=f; return n; };
+  let two=null; U.glass=f=>{ if(!U.on) return null; two??=[app.mitts.make(-1,[...RED]),app.mitts.make(1,[...RED])]; const w=X.me?.m?.l.wear||0; for(const m of two){ m.on=false; m.wear=w; app.mitts.wear(m,f); } return two; }; U.mirror=()=>{ if(!two||!U.on||!P.mitt) return 0; const f=app.mitts.front; app.mitts.front=false; for(const m of two) m.on=true; const n=app.mitts.draw(P.mitt,two); for(const m of two) m.on=false; app.mitts.front=f; return n; };
   return U; }

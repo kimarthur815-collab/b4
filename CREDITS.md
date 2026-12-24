@@ -67,6 +67,15 @@
 - 주먹 움직임: [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu)의 복싱 기록을 괴물 뼈대에 옮겼습니다. The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
 - 글러브와 링 광고판 글씨: [Black Han Sans](https://fonts.google.com/specimen/Black+Han+Sans) (SIL OFL 1.1)
 
+## 생전 이야기 영화
+
+- 사람과 옷, 갓난아기: [MakeHuman](https://static.makehumancommunity.org/) (CC0). 천과 강보는 계산해서 입혔고, 그림은 [Blender](https://www.blender.org)로 한 장씩 그렸습니다. 경비원 편의 앞 네 장면과 긴 사람 편의 첫 장면은 그렇게 그린 그림을 [Google Flow](https://flow.google)에 넣어 움직이게 했습니다. 마지막 장면은 이 게임 안에서 찍었습니다.
+- 달리고 걷는 움직임: 위와 같은 CMU Graphics Lab Motion Capture Database
+- 피아노 소리: [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3), Alexander Holm ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)). 음을 이어 붙이고 옛날 음반 소리처럼 바꿨습니다.
+- 곡: 쇼팽의 전주곡 Op. 28 No. 4 (1839), 사티의 그노시엔느 1번 (1893). 둘 다 보호 기간이 끝난 곡입니다.
+- 영사기 소리: Freesound [62849](https://freesound.org/s/62849/)(life_interconnected), [81851](https://freesound.org/s/81851/)(aneolus), [32373](https://freesound.org/s/32373/)(Walter_Odington) (모두 CC0, ESC-50에서)
+- 검은 카드의 글씨: [Song Myung](https://fonts.google.com/specimen/Song+Myung) (SIL OFL 1.1)
+
 ## 바깥 풍경 (CC0)
 
 결말의 새벽 사진은 Poly Haven의 [Learner Park](https://polyhaven.com/a/learner_park)(Greg Zaal)에서 한쪽을 잘라 썼습니다.

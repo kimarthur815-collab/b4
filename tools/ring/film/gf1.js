@@ -1,0 +1,1 @@
+(()=>{ const g=window.__game,{app,BO}=g; for(const f of (window.__fs||[])) BO.drop?.(f); const a=app.BO.make('guard'), b=app.BO.make('long'); a.s=1.9; b.s=2.8; a.on=b.on=false; window.__fs=[a,b]; window.G5=a; window.L5=b; return {guard:Object.keys(a.F.clips).map(k=>k+':'+a.F.clips[k].d.toFixed(2)),long:Object.keys(b.F.clips).map(k=>k+':'+b.F.clips[k].d.toFixed(2))}; })()
