@@ -1,0 +1,6 @@
+# the ring by hand: rb.py out.jpg C "n:code;;…" W "{'who':'boxer'}"   (X = app.box, b = him)
+s=open('/home/claude/work/bt.py').read()
+i=s.index('INIT="""'); j=s.index('"""',i+8)+3
+s=s[:i]+'''INIT="""async o=>{ const g=window.__game,app=g.app,HU=app.HU,G=app.G,me=g.me; if(!app.came){ await app.beings(); app.came=true; } app.RUN.ring=true; await app.hidden(); HU.quiet=true; for(const b of [...HU.list]) HU.gone(b,'x'); g.fix=1; await g.relight(); const Q=app.box; app.film.has=()=>false; if(Q.on) Q.end(); window.__res='-'; Q.bout(o.who||'boxer',()=>{}).then(v=>window.__res=v); for(let i=0;i<300&&!Q.on;i++) await new Promise(r=>setTimeout(r,50)); window.__tick=(n=1)=>{ for(let i=0;i<n;i++){ if(!Q.on) return i; Q.step(1/60*(app.slow||1)); g.settle(1/60); } return n; }; return [Q.ready,Q.on,Q.mode,app.gl.getError()]; }"""'''+s[j:]
+s=s.replace("Q=app.beat; const err","Q=app.box, X=Q; const err").replace("return [k,Q.m,'r'+Q.r,'pos '+(Q.pos||0).toFixed(2),'d '+(Q.d||0).toFixed(2),'hit '+Q.hits+' miss '+Q.miss,window.__res,","const b=X.foe; return [k,Q.mode,b?[b.mode,'hp '+b.hp.toFixed(0),'d '+Math.hypot(b.x-me.x,b.z-me.z).toFixed(2)].join(' '):'-','me '+X.P?.hp?.toFixed(0),window.__res,").replace("window.__game.app.beat.log.slice(-14)","window.__game.app.box.log.slice(-18)")
+open('/home/claude/work/rb_.py','w').write(s)
