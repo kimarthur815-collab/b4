@@ -337,6 +337,7 @@ body.grey :is(.round,#halt,#wind,#say,#act){filter:grayscale(1)}
 #dev button{font-weight:700;line-height:2.1;white-space:nowrap;color:#ece9dfcc}
 #dev button[aria-pressed=true]{color:var(--lit)}
 #dev.busy button:not([aria-pressed]){color:#ece9df4d}
+#devb{position:fixed;z-index:7;top:max(12px,var(--t) + 2px);right:calc(max(20px,var(--r) + 4px) + 58px);height:44px;padding:0 10px;font-size:14px;font-weight:700;color:#ece9dfa6;text-shadow:0 0 6px #000c}
 @media (hover:hover){#dev button:not([aria-pressed=true]):hover{color:#fff}}
 .bright #view{filter:url(#lift)}
 /* in the middle of somebody's game there is no elevator to call */

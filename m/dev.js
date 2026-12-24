@@ -1,7 +1,8 @@
-// F1: to look at what has been built without having to walk to it. which game is played, what lies in the hand, who comes, which floor it is
+// F1: to look at what has been built without having to walk to it. which game is played, what lies in the hand, who comes, which floor it is.
+// it only opens where the hidden number has been typed once. a telephone has no F1: there a word in the corner does it
 import {KINDS} from './hunt.js';
 export function dev(app){
-  const {RUN,me,$,snd,M,touch}=app, U={on:false}; let box=null, want=false, coming=null, ready=false; const B={}, G=()=>app.G, HU=()=>app.HU;
+  const {RUN,me,$,snd,M,touch}=app, U={on:false}, KEY='b4-dev', may=()=>{ try{ return localStorage.getItem(KEY)==='1'; }catch(e){ return !!RUN.ring; } }; let word=null, box=null, want=false, coming=null, ready=false; const B={}, G=()=>app.G, HU=()=>app.HU;
   const wait=s=>new Promise(r=>setTimeout(r,s*1000)), say=(t,s=3)=>G().say(t,s);
   // from now on nothing of this maze is written down: what is done here is not how far one came
   const open_=()=>{ RUN.dev=true; RUN.ring=true; return coming??=(async()=>{ while(!app.came||!app.BO.C||!app.BO.dressed) await wait(.2); await app.hidden(); ready=true; paint(); })(); };
@@ -19,10 +20,12 @@ export function dev(app){
     ['켜고 끄기',[['안 붙잡힘',flip('safe',()=>!!HU().safe,v=>{ HU().safe=v; })],['괴물 세워 놓고 보기',flip('tame',()=>HU().tame,v=>HU().view(v))],['저절로 안 나옴',flip('none',()=>!!HU().none,v=>{ HU().none=v; if(v) clear(); })],['밝게',flip('bright',()=>document.body.classList.contains('bright'),v=>document.body.classList.toggle('bright',v))],['빨리 걷기',flip('fast',()=>(app.fast||1)>1,v=>{ app.fast=v?2.4:1; })]]]];
   function build(){ box=document.createElement('section'); box.id='dev'; box.setAttribute('aria-label','개발자 모드'); const h=document.createElement('h2'), dl=document.createElement('dl'); h.innerHTML='개발자 모드<small></small>'; box.append(h,dl); /* dark things brighter, lit ones hardly */ document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lift" color-interpolation-filters="sRGB"><feComponentTransfer>'+['R','G','B'].map(c=>`<feFunc${c} type="gamma" exponent=".56"/>`).join('')+'</feComponentTransfer></filter></svg>');
     for(const [name,row] of LIST){ const dt=document.createElement('dt'), dd=document.createElement('dd'); dt.textContent=name; dl.append(dt,dd); for(const [t,f] of row){ const b=document.createElement('button'); b.type='button'; b.textContent=t; if(f.k) B[f.k]=[b,f]; b.addEventListener('click',()=>{ snd.wake(); snd.click(); if(f.stay) return f.run(); if(!ready) return; U.close(); f(); }); dd.append(b); } } $('stage').append(box); }
-  function paint(){ if(!box) return; for(const k in B) B[k][0].setAttribute('aria-pressed',!!B[k][1].get()); box.classList.toggle('busy',!ready); box.querySelector('small').textContent=ready?'F1을 다시 누르면 닫힘':'불러오는 중'; }
-  U.open=()=>{ const g=G(); if(U.on||!g||app.book.mode==='first'||HU().scene||app.hide?.moving()) return false; if(app.book.on) app.book.close(); if(g.hold) return false; open_(); if(!box) build(); U.on=true; app.release?.(); app.freeMouse?.(); g.hold=g.read=true; app.phone?.wait?.(true); document.body.classList.add('reading'); paint(); box.classList.add('on'); return true; };
-  U.close=()=>{ if(!U.on) return; U.on=false; box.classList.remove('on'); G().hold=G().read=false; app.phone?.wait?.(false); document.body.classList.remove('reading'); app.catchMouse?.(true); };
+  function paint(){ if(!box) return; for(const k in B) B[k][0].setAttribute('aria-pressed',!!B[k][1].get()); box.classList.toggle('busy',!ready); box.querySelector('small').textContent=ready?(touch?'':'F1을 다시 누르면 닫힘'):'불러오는 중'; }
+  function show(){ if(!touch||word||!may()) return; word=document.createElement('button'); word.id='devb'; word.type='button'; word.textContent='개발자'; word.addEventListener('click',()=>{ snd.wake(); snd.click(); U.toggle(); }); $('stage').append(word); }
+  U.unlock=()=>{ try{ localStorage.setItem(KEY,'1'); }catch(e){} show(); };
+  U.open=()=>{ const g=G(); if(U.on||!g||app.book.mode==='first'||HU().scene||app.hide?.moving()) return false; if(app.book.on) app.book.close(); if(g.hold) return false; open_(); if(!box) build(); U.on=true; app.release?.(); app.freeMouse?.(); g.hold=g.read=true; app.phone?.wait?.(true); document.body.classList.add('reading'); paint(); box.classList.add('on'); if(word) word.textContent='닫기'; return true; };
+  U.close=()=>{ if(!U.on) return; U.on=false; box.classList.remove('on'); if(word) word.textContent='개발자'; G().hold=G().read=false; app.phone?.wait?.(false); document.body.classList.remove('reading'); app.catchMouse?.(true); };
   // on the first screen it starts the game as well, and is there as soon as one stands in the elevator
   U.toggle=()=>{ if(U.on) return U.close(); const first=app.book.mode==='first', quit=G()?.quit; if(!first&&!quit) return U.open(); if(want) return; want=true; /* in the middle of a game: out of it, and back to the list */ if(first) app.book.start?.(0); else { if(app.book.on) app.book.close(); quit(); } const t=setInterval(()=>{ if(U.open()){ want=false; clearInterval(t); } },250); };
-  addEventListener('keydown',e=>{ const f1=e.key==='F1'||e.code==='F1'; if(!f1&&!(U.on&&e.code==='Escape')) return; e.preventDefault(); e.stopImmediatePropagation(); if(!e.repeat) f1?U.toggle():U.close(); },{capture:true});
-  return U; }
+  addEventListener('keydown',e=>{ const f1=e.key==='F1'||e.code==='F1'; if(f1?!may():!(U.on&&e.code==='Escape')) return; e.preventDefault(); e.stopImmediatePropagation(); if(!e.repeat) f1?U.toggle():U.close(); },{capture:true});
+  show(); return U; }
