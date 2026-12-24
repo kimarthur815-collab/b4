@@ -43,7 +43,7 @@ export function bodies(app,prog,ready,makeTex){
       // only the arms up to the elbow: the trunk is drawn together into a point behind the eyes, each upper arm into one below and behind them, where a shoulder would be
       if(this.arms){ const L=this.F.trunk??=this.F.bones.map((b,i)=>[i,/ForeArm|Hand/.test(b)?-1:/Left(Shoulder|Arm)/.test(b)?3:/Right(Shoulder|Arm)/.test(b)?6:0]).filter(q=>q[1]>=0); for(const [i,o] of L) for(let r=0;r<3;r++){ const t=i*12+r*4; U[t]=U[t+1]=U[t+2]=0; U[t+3]=this.arms[o+r]; } }
       U[781]=this.own?this.F.at.Head+1:0; U[782]=this.own?this.F.at.Neck+1:0;
-      U[768]=this.id*2; U[769]=this.wet; U[770]=this.front?1:0; U[771]=this.dark||0; U[772]=this.F.lo[0]; U[773]=this.F.lo[1]; U[774]=this.F.lo[2]; U[776]=this.F.sp[0]; U[777]=this.F.sp[1]; U[778]=this.F.sp[2]; up(this); const m=this.at('Spine1'); [this.cx,this.cy,this.cz]=this.out(m); this.r=1.15*this.s; const h=this.out(this.at('Head')); this.top=h[1]+.13*this.s; this.low=0; this.wide=(this.top<1.*this.s*.62?.34:.17)*this.s; return this; }
+      U[780]=this.stone||0; U[768]=this.id*2; U[769]=this.wet; U[770]=this.front?1:0; U[771]=this.dark||0; U[772]=this.F.lo[0]; U[773]=this.F.lo[1]; U[774]=this.F.lo[2]; U[776]=this.F.sp[0]; U[777]=this.F.sp[1]; U[778]=this.F.sp[2]; up(this); const m=this.at('Spine1'); [this.cx,this.cy,this.cz]=this.out(m); this.r=1.15*this.s; const h=this.out(this.at('Head')); this.top=h[1]+.13*this.s; this.low=0; this.wide=(this.top<1.*this.s*.62?.34:.17)*this.s; return this; }
   }
   // ---------- the one under the sheet: no bones, only pages of a sheet that was once let fall over somebody
   class Sheet{
