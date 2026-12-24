@@ -46,7 +46,7 @@ export function more(){ const L=[], A=(...a)=>L.push(make(...a));
   A('liftF',front(true)); A('liftX',front(false));
   // one leaf of the door, its closing edge at x = 0, it lies towards +x
   const leaf=s=>({quad})=>{ const w=.455,Y=[.004,.42,.84,1.26,1.68,2.105],x0=s<0?-w:0,x1=s<0?0:w,ao=p=>.72+.28*Math.min(1,p[1]/.6); for(let k=0;k<5;k++){ quad([x0,Y[k],.015],[x1,Y[k],.015],[x1,Y[k+1],.015],[x0,Y[k+1],.015],[0,0,1],ST,{k:3,sp:.46,gl:.46,ao}); quad([x1,Y[k],-.015],[x0,Y[k],-.015],[x0,Y[k+1],-.015],[x1,Y[k+1],-.015],[0,0,-1],[.44,.435,.415],{k:5,sp:.15,gl:.60,ao}); }
-    for(const [x,n] of [[0,s<0?1:-1]]) quad([x,Y[0],n>0?.015:-.015],[x,Y[0],n>0?-.015:.015],[x,Y[5],n>0?-.015:.015],[x,Y[5],n>0?.015:-.015],[n,0,0],[.03,.03,.03],{k:0}); for(const z of [.0156,-.0156]){ const d=z>0?1:-1; quad([d>0?s*.006-.004:s*.006+.004,Y[0],z],[d>0?s*.006+.004:s*.006-.004,Y[0],z],[d>0?s*.006+.004:s*.006-.004,Y[5],z],[d>0?s*.006-.004:s*.006+.004,Y[5],z],[0,0,d],[.035,.035,.035],{k:0}); } }; A('leafL',leaf(-1)); A('leafR',leaf(1));
+    for(const [x,n] of [[0,s<0?1:-1]]) quad([x,Y[0],n>0?.015:-.015],[x,Y[0],n>0?-.015:.015],[x,Y[5],n>0?-.015:.015],[x,Y[5],n>0?.015:-.015],[n,0,0],[.03,.03,.03],{k:0,sp:0}); for(const z of [.0156,-.0156]){ const d=z>0?1:-1; quad([d>0?s*.006-.004:s*.006+.004,Y[0],z],[d>0?s*.006+.004:s*.006-.004,Y[0],z],[d>0?s*.006+.004:s*.006-.004,Y[5],z],[d>0?s*.006-.004:s*.006+.004,Y[5],z],[0,0,d],[.035,.035,.035],{k:0,sp:0}); } }; A('leafL',leaf(-1)); A('leafR',leaf(1));
   // the display: which floor it is, and an arrow
   A('num',({quad})=>quad([-.064,-.040,0],[.064,-.040,0],[.064,.040,0],[-.064,.040,0],[0,0,1],[.15,.13,.12],{uv:ruv(PRINT.led),k:8,em:255}));
   // painted floor numbers for the pillars
