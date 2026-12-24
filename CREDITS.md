@@ -69,10 +69,15 @@
 
 ## 생전 이야기 영화
 
-- 사람과 옷, 갓난아기: [MakeHuman](https://static.makehumancommunity.org/) (CC0). 천과 강보는 계산해서 입혔고, 그림은 [Blender](https://www.blender.org)로 한 장씩 그린 다음 [Google Flow](https://flow.google)에 넣어 움직이게 했습니다. 떨어진 장화 장면은 ChatGPT로 그렸습니다.
+- 사람과 옷, 갓난아기: [MakeHuman](https://static.makehumancommunity.org/) (CC0). 천과 강보는 계산해서 입혔고, 그림은 [Blender](https://www.blender.org)로 한 장씩 그린 다음 [Google Flow](https://flow.google)에 넣어 움직이게 했습니다. 떨어진 장화 장면과 공사장 장면 셋은 ChatGPT로 그렸습니다.
 - 소리: Freesound [139958](https://freesound.org/s/139958/)(jessepash), [155858](https://freesound.org/s/155858/)(RutgerMuller), [141240](https://freesound.org/s/141240/)(lovretta), [125520](https://freesound.org/s/125520/)(krissyeliot), [154758](https://freesound.org/s/154758/)(jpkweli) (모두 CC0, ESC-50에서)
 - 아이 웃음소리: Freesound [242932](https://freesound.org/s/242932/) "Child Laughing", OBXJohn ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), ESC-50에서). 잘라서 썼습니다.
 - 검은 카드의 글씨: [Song Myung](https://fonts.google.com/specimen/Song+Myung) (SIL OFL 1.1)
+
+## 리듬 게임
+
+- 망치와 쇠파이프, 판때기, 사슬, 발 구르는 소리: Freesound [75338](https://freesound.org/s/75338/)(Neotone), [415559](https://freesound.org/s/415559/), [415578](https://freesound.org/s/415578/), [415581](https://freesound.org/s/415581/)(hullum), [262516](https://freesound.org/s/262516/)(Stereo surgeon), [100051](https://freesound.org/s/100051/)(menegass), [4832](https://freesound.org/s/4832/)(Zajo) (모두 CC0, [Sonic Pi](https://github.com/sonic-pi-net/sonic-pi)에서). 높낮이와 길이를 바꿔 썼습니다.
+- 낮은 줄 소리: Salamander Grand Piano, Alexander Holm ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)). 낮추고 잘라서 썼습니다.
 
 ## 바깥 풍경 (CC0)
 

@@ -1,6 +1,6 @@
 // what a ghost remembers: a film from long ago. it runs once the lights have gone out and before those over his ring come on. one press and it is over
 export function film(app,G){
-  const F={on:false}, HAVE=['seek1','seek2','seek3'] /* the long ones tell another story: they are being made anew */, got={}, W=800, H=600, rand=(a,b)=>a+Math.random()*(b-a); let box=null,vid,x,pat,hint;
+  const F={on:false}, HAVE=['seek1','seek2','seek3','beat1','beat2','beat3'] /* the long ones tell another story: they are being made anew */, got={}, W=800, H=600, rand=(a,b)=>a+Math.random()*(b-a); let box=null,vid,x,pat,hint;
   const get=(f,as)=>fetch(new URL('d/film/'+f,import.meta.url)).then(r=>{ if(!r.ok) throw new Error(f); return r[as](); });
   F.has=who=>HAVE.includes(who); F.load=who=>!HAVE.includes(who)?Promise.reject(new Error('no film')):got[who]??=Promise.all([get(who+'.mp4','blob'),get(who+'.mp3','arrayBuffer')]).then(([v,a])=>({url:URL.createObjectURL(v),a,b:null})).catch(e=>{ got[who]=null; throw e; });
   function build(){ box=document.createElement('div'); box.id='reel'; box.setAttribute('aria-hidden','true'); box.innerHTML='<div><video muted playsinline disablepictureinpicture></video><canvas></canvas></div><p></p>'; app.$('floor').after(box); vid=box.querySelector('video'); vid.muted=true; const c=box.querySelector('canvas'); c.width=W; c.height=H; x=c.getContext('2d'); hint=box.querySelector('p');

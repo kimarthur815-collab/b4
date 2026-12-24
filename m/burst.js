@@ -3,7 +3,7 @@ export function burst(app,G){
   const {cam,me,snd,M,RUN,touch}=app, U={ready:true,log:[]}, wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)); let m='', t=0, told=1, hit=false;
   U.left=()=>RUN.beam?.n||0; U.has=()=>U.left()>0; const free=()=>!app.box?.on&&!G.hold&&!G.read&&!G.dark&&!app.hide?.on&&!app.hide?.moving?.()&&!app.lift?.ride&&!app.HU?.scene&&!(app.stuck>0)&&!(app.hands?.up>.05)&&!app.drawing?.();
   U.drop=()=>{ RUN.beam=null; m=''; document.body.classList.remove('flash'); };
-  U.give=()=>{ app.fists?.drop(); app.gorgon?.drop(); RUN.mitt=null; RUN.beam={n:3}; m=''; t=0; told=0; app.lampOn(); app.save(); };
+  U.give=()=>{ RUN.beam={n:3}; m=''; t=0; told=0; app.lampOn(); app.save(); };
   U.use=()=>{ if(!U.has()||!free()||m) return false; m='load'; t=0; hit=false; app.lampOn(); snd.click(); return true; };
   function flash(){ let n=0, blind=0; for(const b of app.HU.list){ if(b.out||b.gate||b.stone||b.tame) continue; const d=Math.hypot(b.x-me.x,b.z-me.z); if(d>14||Math.abs(wrap(Math.atan2(b.x-me.x,-(b.z-me.z))-me.yaw))>(d<2?1.1:.62)||!M.sees([cam.x,cam.y,cam.z],[b.x,Math.min(1.5,(b.tall||1.6)*.85),b.z],16)) continue; if(b.who==='crawler'){ blind++; continue; } if(app.HU.dazzle(b,10)) n++; }
     RUN.beam.n--; app.save(); const l=RUN.beam.n; U.log.push([+G.t.toFixed(1),n,l]); setTimeout(()=>{ if(!G.hold) G.think('beam',!n&&blind?'저건 눈이 없잖아… 안 통해':l?`${n?'눈이 멀었어. 뛰면 소리 듣고 와':'…아무도 안 맞았어'}. ${l>1?'두':'한'} 번 남았어`:'전구가 나갔어. 이제 보통 손전등이야',null,{max:9,gap:2,now:true,s:3}); },700); }

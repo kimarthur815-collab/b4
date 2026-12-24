@@ -31,6 +31,8 @@ export function sound(M){
   function drop(to,t,f){ const o=ac.createOscillator(),g=gain(0,to); o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(f*rand(1.5,1.9),t+.045); o.connect(g); o.start(t); o.stop(t+.12); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(1,t+.004); g.gain.exponentialRampToValueAtTime(.001,t+.10); }
   // the car answers: two short electronic chirps, and the lights click
   S.beep=(x,z)=>{ if(!ac) return; const t=T()+.03, to=place(x,z,2.1,19,1); for(const d of [0,.17]){ const g=gain(0,to); for(const [f,a] of [[2050,.5],[4100,.16],[6150,.07]]){ const o=ac.createOscillator(); o.type='square'; o.frequency.value=f; o.connect(gain(a*.32,g)); o.start(t+d); o.stop(t+d+.11); } g.gain.setValueAtTime(0,t+d); g.gain.linearRampToValueAtTime(1,t+d+.004); g.gain.setValueAtTime(1,t+d+.075); g.gain.linearRampToValueAtTime(0,t+d+.095); } };
+  // something that has to come at a certain moment, not somewhere. and how late it is until it is really heard
+  S.beat=(k,d=0,vol=1,rate=1,pan=0)=>{ if(!ac||!buf[k]) return; const p=ac.createStereoPanner(), g=gain(vol,p); p.pan.value=pan; p.connect(bus); play(buf[k],g,rate,T()+Math.max(0,d)); }; S.lag=()=>ac?Math.min(.14,ac.outputLatency||ac.baseLatency||.02):0;
   // sounds that come later, when they are needed for the first time
   S.learn=async j=>{ if(!ac) return; for(const k in j){ if(buf[k]) continue; const s=atob(j[k]),u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); try{ buf[k]=await ac.decodeAudioData(u.buffer); }catch(e){} } };
   // snakes: breath pushed through narrow throats, several at once and never quite steady
