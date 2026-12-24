@@ -127,6 +127,7 @@ python3 -m http.server 8000
 | `m/effects.js` | 화면 효과 |
 | `m/suit.js` | 천 속의 남자: 접히고 펴지는 몸, 회색 화면 |
 | `m/ring.js`, `m/arena.js` | 아직 만드는 중: 귀신들이 구경하는 복싱장 |
+| `m/count.js` | 아직 만드는 중: 멈추면 열까지 세고 끌어내러 오는 복서 |
 | `m/box.js`, `m/glove.js`, `m/fists.js` | 아직 만드는 중: 1인칭 복싱, 글러브, 미로에서 글러브로 치기 |
 | `m/film.js`, `m/d/film/` | 아직 만드는 중: 붙잡히면 링에 서기 전에 나오는 생전 이야기 영화 |
 | `m/fall.js` | 맞고 날아가는 몸, 다시 일어나기 |

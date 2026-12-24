@@ -56,9 +56,9 @@ export function fists(app,G){
   U.leave=()=>{ wear(false); document.body.classList.remove('mitts'); app.slow=1; };
   // ---------- drawing: in front of everything that stands around
   const mine=()=>[X.me.m.l,X.me.m.r]; U.shows=()=>fit&&U.seen&&!X.on&&X.me?.cx!==undefined;
-  U.draw=()=>{ let n=0; if(U.shows()){ n+=BO.draw([P.body,P.sheet],()=>true,0,0,[X.me]); if(X.me.mitts) n+=app.mitts.draw(P.mitt,mine()); } n+=scraps(); return n; };
-  U.went=(V,s)=>{ BO.draw([P.bodyW,P.sheetW],()=>true,0,1,[X.me]); if(X.me.mitts) app.mitts.went(V,s,mine()); };
-  U.done=()=>{ if(X.me?.m) app.mitts.done(); };
+  U.draw=()=>{ let n=0; if(U.shows()){ n+=BO.draw([P.body,P.sheet],()=>true,0,0,[X.me]); if(X.me.mitts) n+=app.mitts.draw(P.mitt,mine()); } n+=scraps()+(app.HU?.fake?.draw()||0); return n; };
+  U.went=(V,s)=>{ app.HU?.fake?.went(V,s); if(!U.shows()) return; BO.draw([P.bodyW,P.sheetW],()=>true,0,1,[X.me]); if(X.me.mitts) app.mitts.went(V,s,mine()); };
+  U.done=()=>{ if(P.mitt) app.mitts.done(); };
   // whoever looks out of the mirror wears them too
   let two=null; U.glass=f=>{ if(!U.on) return null; two??=[app.mitts.make(-1,[...RED]),app.mitts.make(1,[...RED])]; const w=X.me?.m?.l.wear||0; for(const m of two){ m.on=false; m.wear=w; app.mitts.wear(m,f); } return two; }; U.mirror=()=>{ if(!two||!U.on||!P.mitt) return 0; const f=app.mitts.front; app.mitts.front=false; for(const m of two) m.on=true; const n=app.mitts.draw(P.mitt,two); for(const m of two) m.on=false; app.mitts.front=f; return n; };
   return U; }

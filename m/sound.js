@@ -118,7 +118,7 @@ export function sound(M){
   const one=L=>L[Math.floor(Math.random()*L.length)];
   // what: jab, big, block. right before one's own eyes it is close to both ears
   S.punch=(what,x,z,v=1,r=1)=>{ const k=what==='big'?one(['h_big0','h_big1','h_big2']):what==='block'?one(['h_block0','h_block1','h_block2']):one(['h_jab0','h_jab1','h_jab2','h_jab3']); S.one(k,x,z,v,r*rand(.93,1.07),4); };
-  S.huff=(v=1)=>S.one(one(['h_huff0','h_huff1','h_huff2']),undefined,undefined,.34*v,rand(.92,1.12)); S.swish=(x,z,v=1,r=1)=>S.one('h_swish',x,z,.9*v,r*rand(.85,1.15),3); S.board=(x,z,v=1)=>S.one('h_fall',x,z,1.5*v,rand(.92,1.06),9); S.bell=n=>S.one(n>1?'h_bell3':'h_bell1',undefined,undefined,.8); S.row=(x,z)=>S.one('h_lamp',x,z,1.5,rand(.94,1.05),14);
+  /* he counts: his fist on a pillar */ S.count=(n,x,z)=>{ S.one(one(['h_block0','h_block1','h_block2']),x,z,1.5+.10*n,rand(.50,.55),16); S.one('blow',x,z,.55+.05*n,.72,14); S.one(one(['h_huff0','h_huff1','h_huff2']),x,z,.8,rand(.55,.62),10); if(n>9) S.one('h_bell1',x,z,1.5,1,22); }; S.huff=(v=1)=>S.one(one(['h_huff0','h_huff1','h_huff2']),undefined,undefined,.34*v,rand(.92,1.12)); S.swish=(x,z,v=1,r=1)=>S.one('h_swish',x,z,.9*v,r*rand(.85,1.15),3); S.board=(x,z,v=1)=>S.one('h_fall',x,z,1.5*v,rand(.92,1.06),9); S.bell=n=>S.one(n>1?'h_bell3':'h_bell1',undefined,undefined,.8); S.row=(x,z)=>S.one('h_lamp',x,z,1.5,rand(.94,1.05),14);
   // hit on the head: the world goes dull, and something rings
   S.daze=v=>{ if(!ac) return; const t=T(), o=ac.createOscillator(), g=gain(0,out); o.frequency.value=3620; o.connect(g); o.start(t); o.stop(t+2.6); env(g,[[t,0],[t+.03,.030*v],[t+.6,.016*v],[t+2.4,0]]); };
   // called every frame
