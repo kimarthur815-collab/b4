@@ -215,11 +215,11 @@ vec3 film(vec3 c){ c*=uTone.x; c=(c*(2.51*c+.055))/(c*(2.43*c+.59)+.14); c=pow(c
 void main(){ vec2 s=(gl_FragCoord.xy*uPix.xy*2.-1.-uAt.xy)*vec2(-1.,1.)+uAt.zw, u=clamp(s*.5+.5,.002,.998); vec3 E=whole(vE)+torch(vP,uN);
 ${steel?` // polished steel: nearly a looking glass. but the sheet was never quite flat, each leaf hangs a hair out of true, it keeps a part of the light, and the fine lines from the grinding draw a veil up and down out of everything bright
  float leaf=step(0.,vQ.x), y=vP.y, id=uHow.w*17., X=vQ.x-(leaf*2.-1.)*uE.x, ed=abs(vQ.x)-uE.x; u*=uE.yz; u+=uE.yz*vec2(sin(y*2.6+id+leaf*2.4)*.0026+sin(y*6.1+X*5.+id*1.7)*.0010+(leaf-.5)*.0046,sin(X*7.3+id*2.3+leaf*3.1)*.0024+sin(y*4.3+leaf*1.9+id)*.0014);
- float j=fract(sin(floor(y*520.)*12.9898)*43758.5453), t0=fract(j+hash(gl_FragCoord.xy)); vec3 c=vec3(0.), v=vec3(0.); float w=0.; for(int i=0;i<5;i++){ float t=(float(i)+t0)/5.*2.-1., k=exp(-t*t*2.); c+=textureLod(tVel,clamp(u+vec2(0.,t*.0085*uE.z),uRim.xy,uRim.zw),.5).rgb*k; w+=k; } c/=w; for(int i=0;i<4;i++){ float t=(float(i)+t0)*.5-1.; v+=textureLod(tVel,clamp(u+vec2(0.,t*.10*uE.z),uRim.xy,uRim.zw),3.2).rgb; } v*=.25;
+ float j=fract(sin(floor(y*520.)*12.9898)*43758.5453), t0=fract(j+hash(gl_FragCoord.xy)); vec3 c=vec3(0.), v=vec3(0.); float w=0.; for(int i=0;i<7;i++){ float t=(float(i)+t0)/7.*2.-1., k=exp(-t*t*1.6); c+=textureLod(tVel,clamp(u+vec2((fract(float(i)*.618+t0)-.5)*.0052,t*.0165)*uE.yz,uRim.xy,uRim.zw),1.3).rgb*k; w+=k; } c/=w; for(int i=0;i<4;i++){ float t=(float(i)+t0)*.5-1.; v+=textureLod(tVel,clamp(u+vec2(0.,t*.11*uE.z),uRim.xy,uRim.zw),3.4).rgb; } v*=.25;
  // hands have been on it, most of all where the two leaves meet; shoes and mops at the bottom
  float n=texture(tCol,vec3(vec2(X,y)*vec2(.8,.33)+uHow.w,3.)).g, n2=texture(tCol,vec3(vec2(X,y)*vec2(1.9,1.1)+uHow.w,4.)).g, hand=exp(-pow((y-1.18)/.34,2.)-pow(ed/.20,2.)), g=smoothstep(.50,.82,n*.6+n2*.4), low=smoothstep(.55,.0,y)*(.35+.65*n2);
- c=mix(c,v,.13); c=mix(c,v*.93+.012,clamp(g*(.30+.55*hand),0.,.75))*vec3(.845,.85,.84); c*=1.+(j-.5)*.05*(1.-smoothstep(.25,.7,fwidth(y*520.)));
- vec3 b=film(vec3(.36,.355,.34)*E); c=mix(b,c,.94-.26*low-.06*g); c*=mix(.10,1.,smoothstep(.0012,.0040,ed))*(.78+.22*smoothstep(.004,.016,ed));
+ c=mix(c,v,.21); c=mix(c,v*.93+.012,clamp(g*(.30+.55*hand),0.,.75))*vec3(.845,.85,.84); c*=1.+(j-.5)*.05*(1.-smoothstep(.25,.7,fwidth(y*520.)));
+ vec3 b=film(vec3(.36,.355,.34)*E); c=mix(b,c,.86-.22*low-.06*g); c*=mix(.10,1.,smoothstep(.0012,.0040,ed))*(.78+.22*smoothstep(.004,.016,ed));
  o=vec4(done(c),uHow.y<1.?uHow.y:texelFetch(tVel,ivec2(clamp(u,uRim.xy,uRim.zw)*vec2(textureSize(tVel,0))),0).a);`:
 ` vec3 c=textureLod(tVel,u,0.).rgb*vec3(.905,.935,.915); float z=texelFetch(tVel,ivec2(u*vec2(textureSize(tVel,0))),0).a;
  // the silver has gone along the edges and in spots; somebody has wiped it with a wet cloth; dust in the corners
