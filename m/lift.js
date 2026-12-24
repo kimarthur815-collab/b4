@@ -54,7 +54,7 @@ export function lift(app,G,MK){
   // or shuts in your face
   function away(){ const L=U.at; U.moves--; L.to=0; L.gone=true; snd.liftDoor(L.x,L.z,0); note('shuts in your face',+U.dist().toFixed(1)); }
   // ---------- up
-  const LINE=()=>['','지하 3층이야. 물을 밟으면 발소리가 멀리까지 퍼지겠어','지하 2층… 정전이야. 불을 끄고 가만히 있으면 못 볼지도 몰라','지하 1층! 한 층만 더… 근데 발소리가 하나가 아니야','또 지하 4층이라고? …아까랑 뭔가 달라'];
+  const LINE=()=>['','지하 3층이야. 물을 밟으면 발소리가 멀리까지 퍼지겠어','지하 2층… 정전이야. 불을 끄고 가만히 있으면 못 볼지도 몰라','지하 1층! 한 층만 더… 근데 뒤에서부터 불이 꺼지고 있어','또 지하 4층이라고? …아까랑 뭔가 달라'];
   U.line=n=>{ const L=LINE(); return n<L.length?L[n]:n%4===0?L[4]:'또 한 층 올라왔어. 이번엔 진짜 나갈 수 있을까'; };
   const voice=(k,t)=>{ snd.announce?.(k); if(t) G.say(`“${t}”`,2.6); };
   U.go=()=>{ const L=U.at; if(U.ride||!L||!L.gap||G.hold) return; if(last()){ L.final=true; app.end?.ready(); } U.ride={m:'shut',t:0,L}; L.to=0; snd.click(); snd.liftDoor(L.x,L.z,0); voice('close','문이 닫힙니다.'); note('doors close'); };

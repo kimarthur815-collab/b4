@@ -232,9 +232,9 @@ export function hunt(app,G){
     notice(dt);
     // the lights tremble when something is after you
     if(G.shiver>0){ G.shiver-=dt; if(!(G.veil>0)) app.veil(1-.55*Math.min(1,G.shiver*1.5)*(Math.sin(G.t*57)+Math.sin(G.t*91+1)>.4?1:0)); if(G.shiver<=0) app.veil(1); }
-    if(HID()&&!U.many&&!Q) U.next=Math.max(U.next,G.t+5); const most=U.many?3:Math.max(1,(app.RUN.lv>=3?3:2)+(app.hard?.most||0)), busy_=U.list.some(b=>b.called||b.hs||(!U.many&&(b.who==='long'?D(b)<8:AFTER[b.who](b))));
+    if(HID()&&!U.many&&!Q) U.next=Math.max(U.next,G.t+5); const pit=app.night?.deep>1.5; /* where the tubes have gone out more of them come, and sooner */ const most=U.many?3:Math.max(1,(pit||app.RUN.lv>3?3:2)+(app.hard?.most||0)), busy_=U.list.some(b=>b.called||b.hs||(!U.many&&(b.who==='long'?D(b)<8:AFTER[b.who](b))));
     const able=U.mode==='auto'&&!U.quiet&&BO.dressed&&U.list.length<most&&!busy_; silence(dt,able);
-    if(able&&G.t>U.next&&(U.many||Q&&!Q.b&&!Q.lie&&Q.t>LEAD()*.9)){ if(speed()>2.6&&!(Q?.t>7)){ U.next=G.t+1; return; } const w=U.wish||draw(); if(U.list.some(b=>b.who===w)){ if(U.wish) U.wish=null; else BAG.push(BAG.shift()); U.next=G.t+.5; } else { const b=arrive(w); if(b){ if(U.wish) U.wish=null; else BAG.shift(); U.lastWho=w; if(Q){ Q.b=b; Q.end=G.t+rand(8,12); } U.next=G.t+(U.many?rand(3,7):rand(40,66)*gap()*(app.RUN.lv?.8:1)); } else U.next=G.t+1.2; } } };
+    if(able&&G.t>U.next&&(U.many||Q&&!Q.b&&!Q.lie&&Q.t>LEAD()*.9)){ if(speed()>2.6&&!(Q?.t>7)){ U.next=G.t+1; return; } const w=U.wish||draw(); if(U.list.some(b=>b.who===w)){ if(U.wish) U.wish=null; else BAG.push(BAG.shift()); U.next=G.t+.5; } else { const b=arrive(w); if(b){ if(U.wish) U.wish=null; else BAG.shift(); U.lastWho=w; if(Q){ Q.b=b; Q.end=G.t+rand(8,12); } U.next=G.t+(U.many?rand(3,7):rand(40,66)*gap()*(app.RUN.lv?.8:1)*(pit?.42:1)); } else U.next=G.t+1.2; } } };
   // ---------- it gets quiet first: a few seconds before one of them is there the tubes stop humming and nothing drips any more. the sound creeps back when it has been seen, or after a while. now and then nobody comes at all
   let Q=null, times=0; const LEAD=()=>app.hard?.hush??2.8; U.hush=()=>!!Q; U.swell=0;
   function silence(dt,able){ const to=able&&!Q&&!U.many?clamp(1-(U.next-LEAD()-G.t)/7,0,1):0; U.swell+=(to-U.swell)*(1-Math.exp(-dt*2));
