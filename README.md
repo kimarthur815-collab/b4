@@ -126,6 +126,9 @@ python3 -m http.server 8000
 | `m/marks.js` | 첫 벽의 조작법 그림 |
 | `m/effects.js` | 화면 효과 |
 | `m/suit.js` | 천 속의 남자: 접히고 펴지는 몸, 회색 화면 |
+| `m/ring.js`, `m/arena.js` | 아직 만드는 중: 귀신들이 구경하는 복싱장 |
+| `m/box.js`, `m/glove.js`, `m/fists.js` | 아직 만드는 중: 1인칭 복싱, 글러브, 미로에서 글러브로 치기 |
+| `m/fall.js` | 맞고 날아가는 몸, 다시 일어나기 |
 | `m/sound.js` | 소리 |
 | `m/d/` | 모양, 괴물, 소리, 벽 그림 자료 |
 | `m/x/` | 그림. 숫자와 `m1`은 폰용(ASTC), `t`로 시작하는 것은 컴퓨터용(WebP) |

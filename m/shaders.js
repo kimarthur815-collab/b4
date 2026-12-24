@@ -1,6 +1,6 @@
 // surfaces, things and the camera. the light itself is worked out in bake.js and only looked up here
 import {GRID,COME,PILLAR} from './bake.js';
-const HEAD = `#version 300 es
+export const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D; precision highp sampler2DArray;
 layout(std140) uniform Frame { mat4 uVP; vec4 uCam; vec4 uTone; vec4 uPix; vec4 uSea; vec4 uFx; vec4 uTor; vec4 uTdir; mat4 uSm; vec4 uSh; vec4 uGp[4]; vec4 uGa[4]; vec4 uGc[4]; }; // camera+time | exposure, flicker, grain seed, air | 1/w 1/h | water on the floor | switches, grain, dark corners, halo | torch | its direction | torch shadow | nearest lamps: place, axis, colour
 layout(std140) uniform Car { vec4 uCar; vec4 uCd[64]; vec4 uGl[16]; vec4 uCc; vec4 uNg; vec4 uNs; vec4 uCb; }; // place x z, height, how bright the hazard lights are now | free distance in 256 directions | the green lamps nearby: place and power, where the walls around it are | the colour of the first one | on the last floor the tubes go out: around which place, how far, is there an elevator that stays lit | where its doors are and which way they look | the cabin that has a glass in it: the same, and by how much this is longer than one, so wide its doors stand open
@@ -16,15 +16,44 @@ vec4 lightWall(vec4 a, vec4 b, vec2 q){ float k=farther(q); vec4 c=vec4(0.); if(
 void spots(vec4 l, out vec4 a, out vec4 b){ const vec2 A=vec2(2048.,1904.), B=vec2(512.,476.), C=vec2(1024.,952.);
   if(l.y<63.5){ vec2 t=mod(l.xy,32.); a=vec4((t*TD+l.zw*(TD-1.)+.5)/A,(t*TI+l.zw*(TI-1.)+.5)/B); b=vec4((l.xy*TF+l.zw*(TF-1.)+.5)/C,(l.xy*TG+l.zw*(TG-1.)+.5)/B); }
   else { int k=int(l.x+.5), n=(((k>>6)&7)*8+((k>>2)&7))*4+(k&3); const vec2 q=vec2(.25,1.); vec2 t=vec2(float(n&127),float(32+(n>>7))), w=vec2(float(k&255),float(64+(k>>8))); a=vec4((t*TD*q+l.zw*(TD*q-1.)+.5)/A,(t*TI*q+l.zw*(TI*q-1.)+.5)/B); b=vec4((w*TF*q+l.zw*(TF*q-1.)+.5)/C,(w*TG*q+l.zw*(TG*q-1.)+.5)/B); } }
+#ifdef RING_
+// in the ring: four rows of lamps, one above each side
+layout(std140) uniform Ring { mat4 uSk[4]; vec4 uRw; vec4 uRg; vec4 uRh; }; // what each row sees | how bright each is just now | time, how loud it is in the stands, how soft a shadow is, are there any | light that hangs in the air, 0, 0, 0
+#define ALLROWS dot(uRw,vec4(.25))
+// everything turned so that this row hangs at z 3.35
+vec3 side(int k, vec3 v){ return k==0?v:k==1?vec3(-v.z,v.y,v.x):k==2?vec3(-v.x,v.y,-v.z):vec3(v.z,v.y,-v.x); }
+float lamp3(vec3 p, vec3 n, float x, vec3 to){ vec3 l=vec3(x,5.3,3.35)-p; float d=inversesqrt(dot(l,l)); l*=d; float c=max(dot(l,to),0.); c*=c; c*=c; c*=c; return max(dot(n,l),0.)*c*d*d; }
+float row(vec3 p, vec3 n){ return 6.2*(lamp3(p,n,0.,vec3(0.,.8692,.4945))+lamp3(p,n,2.3,vec3(.2381,.8442,.4802))+lamp3(p,n,-2.3,vec3(-.2381,.8442,.4802))); }
+vec4 rows(vec3 p, vec3 n){ return vec4(row(p,n),row(side(1,p),side(1,n)),row(side(2,p),side(2,n)),row(side(3,p),side(3,n))); }
+#endif
 `;
 // switches: 1 plain light, 2 no scans, 4 smooth surfaces, 8 clean, 16 dry floor, 32 dull metal, 64 no film curve, 128 lens pass follows, 256 several pictures are put together
-const PIC = `
+export const PIC = `
 uniform sampler2DArray tCol, tNor, tGr; uniform highp sampler2DShadow tSh; const vec3 COOL=vec3(1.,1.04,.95);
 float gOpen=0.; // 1: nothing throws a shadow here. who holds you must not darken his own face with his arms
 float blocked(vec3 p, vec3 n){ if(uSh.x<.5||gOpen>.5) return 1.; vec4 q=uSm*vec4(p+n*.015,1.); if(q.w<.15) return 1.; vec3 s=q.xyz/q.w*.5+.5; s.z-=.00012+.0009/q.w; float r=uSh.y; vec2 e=abs(s.xy-.5); if(max(e.x,e.y)>.497) return 1.; float c=0.; c+=texture(tSh,vec3(s.xy+vec2(-.9,-.4)*r,s.z)); c+=texture(tSh,vec3(s.xy+vec2(.4,-.9)*r,s.z)); c+=texture(tSh,vec3(s.xy+vec2(.9,.4)*r,s.z)); c+=texture(tSh,vec3(s.xy+vec2(-.4,.9)*r,s.z)); return c*.25; }
+#ifdef RING_
+// is somebody between this place and that row?
+float veil(int k, vec3 p, vec3 n){ vec4 q=uSk[k]*vec4(p+n*.014,1.); vec3 s=q.xyz/q.w*.5+.5; if(max(abs(s.x-.5),abs(s.y-.5))>.49||s.z>.999) return 1.; s.z-=.0011; vec2 o=vec2(float(k&1),float(k>>1))*.5; float r=uRg.z*mix(1.,2.1,smoothstep(.30,.0,p.y)), c=0.;
+#ifdef TA_
+ float g=6.2831853*fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))+uTone.z*5.+float(k)*.27); vec2 m=vec2(cos(g),sin(g))*r;
+#else
+ vec2 m=vec2(.92,.39)*r;
+#endif
+ #define TAP(a,b) texture(tSh,vec3(o+clamp(s.xy+vec2(m.x*(a)-m.y*(b),m.y*(a)+m.x*(b)),.003,.997)*.5,s.z))
+ c+=TAP(1.,0.); c+=TAP(-.15,.72); c+=TAP(-.95,-.25); c+=TAP(.10,-.45); return c*.25; }
+vec4 veils(vec3 p, vec3 n){ if(uRg.w<.5||p.y<-.3) return vec4(1.); return vec4(veil(0,p,n),veil(1,p,n),veil(2,p,n),veil(3,p,n)); }
+vec3 rig(vec3 p, vec3 n, vec3 g){ return vec3(1.036,1.,.933)*dot(rows(p,n),uRw*veils(p,g)); }
+#endif
 vec3 whole(vec4 l){ return l.rgb+l.a*uTone.y*COOL+vec3(.0011,.0012,.0011); }
 vec3 plain(vec3 n){ return vec3(.50,.51,.49)*(.62+.38*dot(n,vec3(.31,.86,.40)))/uTone.x; }
-vec3 torch(vec3 p, vec3 n){ if(uTor.w<.01) return vec3(0.); vec3 l=uTor.xyz-p; float d2=dot(l,l), d=sqrt(d2); l/=d; float c=dot(-l,uTdir.xyz); float k=smoothstep(.83,.95,c)*.40+smoothstep(.95,.992,c)*.70+smoothstep(.62,.9,c)*.045; float lit=max(dot(n,l),0.); if(k*lit<.0005) return vec3(0.); return vec3(1.,.985,.93)*(uTor.w*k*(lit*.88+.12*step(.001,lit))/(d2*.42+2.2))*blocked(p,l); }
+vec3 torch(vec3 p, vec3 n){
+#ifdef RING_
+ return vec3(0.);
+#else
+ if(uTor.w<.01) return vec3(0.); vec3 l=uTor.xyz-p; float d2=dot(l,l), d=sqrt(d2); l/=d; float c=dot(-l,uTdir.xyz); float k=smoothstep(.83,.95,c)*.40+smoothstep(.95,.992,c)*.70+smoothstep(.62,.9,c)*.045; float lit=max(dot(n,l),0.); if(k*lit<.0005) return vec3(0.); return vec3(1.,.985,.93)*(uTor.w*k*(lit*.88+.12*step(.001,lit))/(d2*.42+2.2))*blocked(p,l); 
+#endif
+}
 // one of four numbers, chosen while drawing. written v[i], windows (direct3d) cannot build the program and draws nothing at all
 float one4(vec4 v, int i){ return dot(v,vec4(equal(ivec4(i),ivec4(0,1,2,3)))); }
 float room(int k){ k&=255; return one4(uCd[k>>2],k&3); }
@@ -32,7 +61,13 @@ float room(int k){ k&=255; return one4(uCd[k>>2],k&3); }
 vec3 beam(vec3 p, vec3 n){ vec3 l=uBm.xyz-p; float d2=dot(l,l), d=sqrt(d2); if(d>26.) return vec3(0.); vec3 m=l/d; float c=dot(-m,uBd.xyz), k=smoothstep(.85,.97,c)*.42+smoothstep(.95,.995,c)*.85+smoothstep(.66,.90,c)*.035; if(k<.002) return vec3(0.); float q=length(l.xz); vec2 f=normalize(uBd.xz), v=-l.xz/max(q,1e-3); float t=clamp(atan(f.x*v.y-f.y*v.x,dot(f,v))/1.4*64.+31.5,0.,62.99); int i=int(t), e=i+1; float s=mix(smoothstep(-.45,.05,one4(uBr[i>>2],i&3)-q),smoothstep(-.45,.05,one4(uBr[e>>2],e&3)-q),fract(t)); return vec3(1.,.93,.80)*(uBm.w*k*s*(max(dot(n,m),0.)*.95+.05)/(d2+.5)); }
 // lamps that show the way: each lights its own piece of the room, as far as the walls. its housing keeps the light from the ceiling right above it
 vec3 green(vec3 p, vec3 n){ float s=0.; for(int k=0;k<8;k++){ vec4 a=uGl[k*2], b=uGl[k*2+1]; if(a.w<=0.) break; vec3 l=a.xyz-p; float r=dot(l,l); if(r>40.||p.x<b.x||p.z<b.y||p.x>b.z||p.z>b.w) continue; float i=inversesqrt(r); s+=a.w*(max(dot(n,l)*i,0.)*.92+.05)/(r+.75)*smoothstep(40.,9.,r)*(1.-.93*smoothstep(.62,.86,-l.y*i)); } return vec3(.075,1.,.30)*s; }
-vec3 hazard(vec3 p, vec3 n, float self){ vec3 o=green(p,n); if(uBm.w>.01) o+=beam(p,n); if(uCar.w<.002) return o; vec3 l=vec3(uCar.x,uCar.z,uCar.y)-p; float d2=dot(l.xz,l.xz), d=sqrt(d2); if(d>27.) return o; float k=(atan(-l.x,l.z)/6.2831853+.5)*256.-.5, f=fract(k); int i=int(floor(k)); float s=mix(smoothstep(-.45,.05,room(i)-d),smoothstep(-.45,.05,room(i+1)-d),f); float r2=d2+l.y*l.y, c=max(dot(n,l)*inversesqrt(r2),0.); return o+uCc.rgb*uCar.w*self*(s*(c*.86+.14)/(r2+1.6)+.05/(d2+9.))*(1.-smoothstep(16.,27.,d)); }
+vec3 hazard(vec3 p, vec3 n, float self){
+#ifdef RING_
+ return vec3(0.);
+#else
+ vec3 o=green(p,n); if(uBm.w>.01) o+=beam(p,n); if(uCar.w<.002) return o; vec3 l=vec3(uCar.x,uCar.z,uCar.y)-p; float d2=dot(l.xz,l.xz), d=sqrt(d2); if(d>27.) return o; float k=(atan(-l.x,l.z)/6.2831853+.5)*256.-.5, f=fract(k); int i=int(floor(k)); float s=mix(smoothstep(-.45,.05,room(i)-d),smoothstep(-.45,.05,room(i+1)-d),f); float r2=d2+l.y*l.y, c=max(dot(n,l)*inversesqrt(r2),0.); return o+uCc.rgb*uCar.w*self*(s*(c*.86+.14)/(r2+1.6)+.05/(d2+9.))*(1.-smoothstep(16.,27.,d)); 
+#endif
+}
 vec3 hazard(vec3 p, vec3 n){ return hazard(p,n,1.); }
 float hash(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031+uTone.z); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 
@@ -45,8 +80,18 @@ float away(vec3 p){ float d=distance(p,uCam.xyz); return OFF(128)?d/(d+3.):1.; }
 vec3 dusk(vec3 c, float d){ return mix(vec3(.0052,.0056,.0050)*exp(-d*.02),c,exp(-d*uTone.w))*(1.-smoothstep(45.,60.,d)*.985); }
 // when he has shown himself all colour is gone: what is near stands out hard, what is far drowns in black
 vec3 ash(vec3 c, float d){ if(uSea.z<.004) return c; float y=dot(c,vec3(.33,.57,.10))*(.70*exp(-max(d-1.8,0.)*.115)+.03); y=clamp(1.2*(y-.012),0.,1.); y=mix(y,y*y*(3.-2.*y),.55); return mix(c,vec3(1.,.993,.968)*y,uSea.z); }
+#ifdef RING_
+// dust and breath hang in the light above the ring: what lies on the way to p. brighter close to the lamps
+vec3 air(vec3 c, vec3 p){ vec3 e=uCam.xyz, v=p-e; float L=max(length(v),1e-3); v/=L; v+=vec3(equal(v,vec3(0.)))*1e-5; vec3 a=(vec3(-4.3,-.05,-4.3)-e)/v, b=(vec3(4.3,5.5,4.3)-e)/v, lo=min(a,b), hi=max(a,b); float t0=max(max(lo.x,lo.z),max(lo.y,0.)), t1=min(min(hi.x,hi.z),min(hi.y,L)), s=max(t1-t0,0.), h=clamp(e.y+v.y*(t0+t1)*.5,0.,5.5); return c*exp(-L*.010)+vec3(.90,.97,1.04)*(uRh.x*ALLROWS*s*(.45+.085*h*h))+vec3(.0011,.0016,.0025)*(1.-exp(-L*.045)); }
+#endif
 vec3 photo(vec3 c, vec3 p){ // thin dusty air, then a night photo: soft shoulder, lifted grain
-  float d=distance(p.xz,uCam.xz); c=dusk(c,d); c*=uTone.x;
+  float d=distance(p.xz,uCam.xz);
+#ifdef RING_
+ c=air(c,p);
+#else
+ c=dusk(c,d);
+#endif
+ c*=uTone.x;
   if(OFF(64)) c=pow(clamp(c*1.2,0.,1.),vec3(1./2.2)); else { c=(c*(2.51*c+.055))/(c*(2.43*c+.59)+.14); c=pow(clamp(c,0.,1.),vec3(1./2.2)); c=mix(c,c*c*(3.-2.*c),.18); }
  
   c=ash(c,d);
@@ -54,7 +99,7 @@ vec3 photo(vec3 c, vec3 p){ // thin dusty air, then a night photo: soft shoulder
   vec2 v=gl_FragCoord.xy*uPix.xy-.5; c*=1.-dot(v,v)*.42*uFx.z; float L=dot(c,vec3(.3,.6,.1)), g=hash(gl_FragCoord.xy)+hash(gl_FragCoord.xy+71.)-1.; return c+g*mix(.050,.018,smoothstep(0.,.5,L))*uFx.y; }
 `;
 // what a shiny surface sees: slab above, floor below, and the nearest tubes as real highlights
-const LOOK = `
+export const LOOK = `
 ${PILLAR}
 #define uWin ivec2(0)
 #define OUT(w) false
@@ -66,13 +111,19 @@ vec2 stay(vec3 p, vec2 q){ ivec2 c=ivec2(floor(p.xz/H)); vec2 a=vec2(c)*H; bool 
 // skin right under a lamp shines, but it is no mirror: gSkin 1
 float gSkin=0.;
 // how: 0 only floor and ceiling, 1 the room as in a mirror, 2 the room as in brushed steel
-vec3 env(vec3 p, vec3 r, float gloss, float open_, int how){ float up=smoothstep(-.10,.10,r.y), t=min((r.y>0.?2.9-p.y:p.y)/max(abs(r.y),.12),4.); vec2 q=stay(p,p.xz+r.xz*t); vec3 c; if(how>0&&distance(p,uCam.xyz)<13.){ vec4 k; if(how<2) k=come(p+r*.01,r); else { float j=fract(sin(floor(p.y*430.)*12.9898)*43758.5453); k=vec4(0.); 
+vec3 env(vec3 p, vec3 r, float gloss, float open_, int how){
+#ifdef RING_
+ // the canvas below, the stands around, darkness above
+ vec3 c=vec3(.008,.009,.011)+vec3(.014,.015,.018)*smoothstep(.45,.0,abs(r.y-.08)); if(r.y<-.005&&p.y>0.){ vec2 q=p.xz+r.xz*(max(p.y,.02)/-r.y); float k=smoothstep(3.95,3.45,max(abs(q.x),abs(q.y))); c=mix(c,vec3(.61,.59,.565)*ALLROWS*(1.-.035*dot(q,q)*k),k*smoothstep(-.005,-.10,r.y)); }
+#else
+ float up=smoothstep(-.10,.10,r.y), t=min((r.y>0.?2.9-p.y:p.y)/max(abs(r.y),.12),4.); vec2 q=stay(p,p.xz+r.xz*t); vec3 c; if(how>0&&distance(p,uCam.xyz)<13.){ vec4 k; if(how<2) k=come(p+r*.01,r); else { float j=fract(sin(floor(p.y*430.)*12.9898)*43758.5453); k=vec4(0.); 
 #ifdef TA_
  float t=fract(j+uTone.z*7.+dot(floor(gl_FragCoord.xy),vec2(.7548777,.5698403))); k=come(p+r*.01,normalize(r+vec3(0.,(t-.5)*(.16+.36*abs(t-.5)),0.)));
 #else
  for(int i=0;i<3;i++){ float t=(float(i)+.5+(j-.5)*.62)/3.; k+=come(p+r*.01,normalize(r+vec3(0.,(t-.5)*(.16+.36*abs(t-.5)),0.)))/3.; }
 #endif
  } c=whole(k*night(p.xz)); } else c=mix(whole(lightFlat(q,0.))*.19,whole(lightFlat(q,1.))*.36,up);
+#endif
   float n=mix(20.,3000.,pow(gloss,4.)); for(int k=0;k<4;k++){ if(uGp[k].w<.5) continue; vec3 a=uGa[k].xyz, L0=uGp[k].xyz-a-p, Ld=2.*a; float rl=dot(r,Ld), t2=clamp((dot(r,L0)*rl-dot(L0,Ld))/max(dot(Ld,Ld)-rl*rl,1e-4),0.,1.); vec3 v=L0+Ld*t2; float d2=dot(v,v), ca=max(dot(v,r)*inversesqrt(d2),0.); float s=uGc[k].w/d2*(n+2.)*.159, top=min(14.,1.8+1.6*d2); if(gSkin>.5&&s>top) s=top*pow(ca,n*1.2/max(log(s/top),1.2)); else s=min(s*pow(ca,n),14.); c+=uGc[k].rgb*(uGa[k].w>.5?uTone.y:1.)*open_*s; } return c; }
 `;
 const SOIL = `float soil(vec3 g){ g*=g*2.; return 1./max(max(g.r,max(g.g,g.b)),.06); }
@@ -124,11 +175,18 @@ ${carpet?`  vec3 cc=texture(tCol,vec3(p/2.025,8.)).rgb; vec4 cn=texture(tNor,vec
 const PLACE = `layout(location=0) in vec3 aP; layout(location=1) in vec2 aU; layout(location=2) in vec4 aN; layout(location=3) in vec4 aC; layout(location=4) in uvec4 aK; layout(location=5) in vec4 iA; layout(location=6) in vec4 iB; layout(location=7) in vec4 iC;
 vec3 turn(vec3 v){ float c=cos(iA.w), s=sin(iA.w); return vec3(c*v.x+s*v.z,v.y,c*v.z-s*v.x); }
 `;
-const LIT = `float shut(vec4 e, float u, float y){ return (u<e.x||u>e.y||y>e.z)?1.:0.; }
+export const LIT = `float shut(vec4 e, float u, float y){ return (u<e.x||u>e.y||y>e.z)?1.:0.; }
 vec2 reach(vec3 p, vec2 d){ ivec2 c=ivec2(floor(p.xz/H)); vec2 a=vec2(c)*H, q=p.xz+d; if(q.x<a.x&&shut(edgeAt(0,c),p.z-a.y,p.y)>.5) q.x=a.x+.14; if(q.x>a.x+H&&shut(edgeAt(0,c+ivec2(1,0)),p.z-a.y,p.y)>.5) q.x=a.x+H-.14; if(q.y<a.y&&shut(edgeAt(1,c),p.x-a.x,p.y)>.5) q.y=a.y+.14; if(q.y>a.y+H&&shut(edgeAt(1,c+ivec2(0,1)),p.x-a.x,p.y)>.5) q.y=a.y+H-.14; return q; }
 // light that reaches a thing standing in the room, from the pictures of the floor's and the ceiling's light
-vec4 lit(vec3 p, vec3 n){ float hi=smoothstep(2.15,2.5,p.y); vec4 dn=lightFlat(p.xz,0.), sd=lightFlat(reach(p,n.xz*1.25),0.), ce=lightFlat(p.xz,1.), cs=lightFlat(reach(p,n.xz*.5),1.); float u=max(n.y,0.), d=max(-n.y,0.), s=1.-abs(n.y);
- vec4 low=u*dn*(1.+.30*min(p.y,1.6))+s*(sd*.50+dn*.10+ce*.12)+d*(dn*.19), top=u*ce*.42+s*(cs*.62+dn*.12)+d*(dn*.22+ce*.10); return mix(low,top,hi); }
+vec4 lit(vec3 p, vec3 n){
+#ifdef RING_
+ // the bright canvas throws the light back up
+ float h=max(p.y,0.), F=8.714/(8.714+h*h)*max(1.-.051*dot(p.xz,p.xz),.2); vec3 D=normalize(vec3(-p.x*.07,-max(h,.25),-p.z*.07)); return vec4(vec3(1.03,1.,.964)*.647*F*pow(clamp((1.+dot(n,D))*.5,0.,1.),.9+.662*h)*ALLROWS+vec3(.011,.012,.015),0.);
+#else
+ float hi=smoothstep(2.15,2.5,p.y); vec4 dn=lightFlat(p.xz,0.), sd=lightFlat(reach(p,n.xz*1.25),0.), ce=lightFlat(p.xz,1.), cs=lightFlat(reach(p,n.xz*.5),1.); float u=max(n.y,0.), d=max(-n.y,0.), s=1.-abs(n.y);
+ vec4 low=u*dn*(1.+.30*min(p.y,1.6))+s*(sd*.50+dn*.10+ce*.12)+d*(dn*.19), top=u*ce*.42+s*(cs*.62+dn*.12)+d*(dn*.22+ce*.10); return mix(low,top,hi); 
+#endif
+}
 `;
 export const THING_VS = (m)=>HEAD+PLACE+`out vec3 vP, vN, vC; out vec2 vU; out vec4 vE; flat out vec4 vK; out float vA;
 ${LIT}void main(){ vec3 p=turn(aP*iC.z)+iA.xyz; vP=p; vN=turn(aN.xyz); vC=aC.rgb*aC.rgb; vU=aU+iC.xy; float kind=float(aK.z), em=aC.a*255.; vK=vec4(float(aK.x)/255.,float(aK.y)/255.,kind,float(aK.w)); if(kind>4.5&&kind<5.5&&iB.a>=0.){ vC=iB.rgb; vK.y=iB.a; } if(iB.a<-1.5) vC*=-iB.rgb; if(kind>1.5&&kind<2.5&&iB.a>0.) vK.y=iB.a; if(kind>7.5){ vK.z=0.; vK.w=300.; } else if(kind>6.5){ vK.z=1.; vK.w=300.; float n=floor(iC.w+.5); vU=(vec2(mod(n,4.),floor(n/4.))+clamp((aU*2048.-vec2(0.,1096.))/vec2(412.,96.),.006,.994))/vec2(4.,16.); } if(em>.5) vK.z=4.+(em>1.5&&em<254.?.5:0.); vA=aN.w;
@@ -152,21 +210,28 @@ void main(){ vec3 a=abs(vC); float al=1.; if(vK.w>280.){ vec4 t=texture(tPl,vU);
 const WENT = `uniform mat4 uWasV; uniform vec2 uSide; out vec3 vOld, vNew; void went(vec3 p){ vec4 a=uWasV*vec4(p,1.); vOld=a.xyw; vNew=vec3(gl_Position.xy-uSide*gl_Position.w,gl_Position.w); }
 `;
 export const WENT_FS = HEAD+`in vec3 vOld, vNew; out vec4 o; void main(){ o=vec4((vOld.xy/vOld.z-vNew.xy/vNew.z)*.5,0.,1.); }`;
-const BENT = (ta)=>`layout(std140) uniform Bones { vec4 uBn[192]; vec4 uWho; vec4 uLo; vec4 uSp; vec4 uMore; ${ta?'vec4 uBo[192]; vec4 uWhoO; vec4 uLoO; vec4 uSpO; vec4 uMoreO; ':''}}; // rows of 64 bones | first picture, wetness, 1: nothing shades it, 1: no face | size of the packed mesh
+const BENT = (ta)=>`layout(std140) uniform Bones { vec4 uBn[192]; vec4 uWho; vec4 uLo; vec4 uSp; vec4 uMore; ${ta?'vec4 uBo[192]; vec4 uWhoO; vec4 uLoO; vec4 uSpO; vec4 uMoreO; ':''}}; // rows of 64 bones | first picture, wetness, 1: nothing shades it, 1: no face | size of the packed mesh | -, bones that are not to be seen, sleeves go into gloves
 layout(location=0) in vec4 aP; layout(location=1) in vec2 aU; layout(location=2) in vec4 aN; layout(location=3) in uvec4 aJ; layout(location=4) in vec4 aW;
-void bend(out vec3 p, out vec3 n){ vec4 q=vec4(uLo.xyz+aP.xyz*uSp.xyz,1.); uvec4 j=aJ*3u; vec4 a=uBn[j.x]*aW.x+uBn[j.y]*aW.y+uBn[j.z]*aW.z+uBn[j.w]*aW.w, b=uBn[j.x+1u]*aW.x+uBn[j.y+1u]*aW.y+uBn[j.z+1u]*aW.z+uBn[j.w+1u]*aW.w, c=uBn[j.x+2u]*aW.x+uBn[j.y+2u]*aW.y+uBn[j.z+2u]*aW.z+uBn[j.w+2u]*aW.w; p=vec3(dot(a,q),dot(b,q),dot(c,q)); n=vec3(dot(a.xyz,aN.xyz),dot(b.xyz,aN.xyz),dot(c.xyz,aN.xyz)); }
-${ta?WENT+`vec3 bent(){ vec4 q=vec4(uLo.xyz+aP.xyz*uSp.xyz,1.); uvec4 j=aJ*3u; vec4 a=uBo[j.x]*aW.x+uBo[j.y]*aW.y+uBo[j.z]*aW.z+uBo[j.w]*aW.w, b=uBo[j.x+1u]*aW.x+uBo[j.y+1u]*aW.y+uBo[j.z+1u]*aW.z+uBo[j.w+1u]*aW.w, c=uBo[j.x+2u]*aW.x+uBo[j.y+2u]*aW.y+uBo[j.z+2u]*aW.z+uBo[j.w+2u]*aW.w; return vec3(dot(a,q),dot(b,q),dot(c,q)); }
+// a sleeve that goes into a glove is gathered towards the wrist. elbow and how wide it may be, wrist and which bone
+vec3 tuck(vec3 p, vec4 a, vec4 b){ float k=dot(vec4(equal(aJ,uvec4(uint(b.w)))),aW); if(k<.02) return p; vec3 d=b.xyz-a.xyz, v; float t=dot(p-a.xyz,d)/dot(d,d); if(t<.40) return p; vec3 c=a.xyz+d*t; v=p-c; float r=length(v), m=mix(1.,a.w,smoothstep(.40,.70,t)); return r>m?mix(p,c+v*(m/r),smoothstep(.0,.35,k)):p; }
+bool hid(){ return uMore.y>.5&&dot(vec4(equal(aJ,uvec4(uint(uMore.y)-1u)))+vec4(equal(aJ,uvec4(uint(uMore.z)-1u))),aW)>.30; }
+void bend(out vec3 p, out vec3 n){ vec4 q=vec4(uLo.xyz+aP.xyz*uSp.xyz,1.); uvec4 j=aJ*3u; vec4 a=uBn[j.x]*aW.x+uBn[j.y]*aW.y+uBn[j.z]*aW.z+uBn[j.w]*aW.w, b=uBn[j.x+1u]*aW.x+uBn[j.y+1u]*aW.y+uBn[j.z+1u]*aW.z+uBn[j.w+1u]*aW.w, c=uBn[j.x+2u]*aW.x+uBn[j.y+2u]*aW.y+uBn[j.z+2u]*aW.z+uBn[j.w+2u]*aW.w; p=vec3(dot(a,q),dot(b,q),dot(c,q)); n=vec3(dot(a.xyz,aN.xyz),dot(b.xyz,aN.xyz),dot(c.xyz,aN.xyz)); if(uMore.w>.5) p=tuck(tuck(p,uBn[184],uBn[185]),uBn[186],uBn[187]); }
+${ta?WENT+`vec3 bent(){ vec4 q=vec4(uLo.xyz+aP.xyz*uSp.xyz,1.); uvec4 j=aJ*3u; vec4 a=uBo[j.x]*aW.x+uBo[j.y]*aW.y+uBo[j.z]*aW.z+uBo[j.w]*aW.w, b=uBo[j.x+1u]*aW.x+uBo[j.y+1u]*aW.y+uBo[j.z+1u]*aW.z+uBo[j.w+1u]*aW.w, c=uBo[j.x+2u]*aW.x+uBo[j.y+2u]*aW.y+uBo[j.z+2u]*aW.z+uBo[j.w+2u]*aW.w; vec3 p=vec3(dot(a,q),dot(b,q),dot(c,q)); return uMoreO.w>.5?tuck(tuck(p,uBo[184],uBo[185]),uBo[186],uBo[187]):p; }
 `:''}`;
-export const BODY_VS = (m)=>HEAD+BENT(0)+LIT+`out vec3 vP, vN; out vec2 vU; out vec4 vE; flat out vec4 vL; void main(){ vec3 p,n; bend(p,n); vP=p; vN=normalize(n); vU=aU; vL=vec4(uWho.x+floor(aP.w+.5),uWho.yzw); vE=lit(p,vN); gl_Position=uVP*vec4(p,1.); }`;
+export const BODY_VS = (m)=>HEAD+BENT(0)+LIT+`out vec3 vP, vN; out vec2 vU; out vec4 vE; flat out vec4 vL; void main(){ vec3 p,n; bend(p,n); vP=p; vN=normalize(n); vU=aU; vL=vec4(uWho.x+floor(aP.w+.5),uWho.yzw); vE=lit(p,vN); gl_Position=hid()?vec4(0.,0.,9.,1.):uVP*vec4(p,1.); }`;
 export const BODY_FS = (m)=>HEAD+PIC+(m?'':LOOK)+`
 uniform sampler2DArray tMon, tMoN; in vec3 vP, vN; in vec2 vU; in vec4 vE; flat in vec4 vL; out vec4 o;
 void main(){ gOpen=vL.z; vec4 t=texture(tMon,vec3(vU,vL.x)); vec3 a=t.rgb*t.rgb; float ao=t.a; float egg=0.; if(vL.w>.01){ egg=min(vL.w,1.)*smoothstep(.15,.55,texture(tMoN,vec3(vU,vL.x)).a); a=mix(a,vec3(.86,.84,.79)*ao,egg); } /* who has no face */ vec3 N=normalize(vN), V=normalize(uCam.xyz-vP); if(OFF(2)) a=vec3(.30); vec3 E=whole(vE)*ao; if(OFF(1)) E=plain(N);
  ${m?`vec3 c=a*(E+hazard(vP,N)+torch(vP,N)); o=vec4(dusk(c,distance(vP.xz,uCam.xz)),distance(vP,uCam.xyz));`:`if(dot(N,V)<0.) N=-N; vec4 b=texture(tMoN,vec3(vU,vL.x)); if(!OFF(4)){ vec2 q=b.xy*2.-1.; vec3 px=dFdx(vP),py=dFdy(vP); vec2 ux=dFdx(vU),uy=dFdy(vU); vec3 qx=cross(py,N),qy=cross(N,px), T=qx*ux.x+qy*uy.x, B=qx*ux.y+qy*uy.y; float iv=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-20)); q*=1.-egg; vec3 n2=normalize((T*q.x+B*q.y)*iv+N*sqrt(max(1.-dot(q,q),.02))); E*=clamp(1.+(n2.y-N.y)*.85,.30,1.8); N=n2; }
  vec3 ex=dFdx(N),ey=dFdy(N); float ro=clamp(b.b*(1.-vL.y),.05,1.); ro=min(sqrt(sqrt(ro*ro*ro*ro+min(.5*(dot(ex,ex)+dot(ey,ey)),.20))),1.); /* fine folds far away must not sparkle */ float g=1.-ro, skin=b.a, nv=max(dot(N,V),.04); E+=hazard(vP,N)*ao; vec3 c=a*(E+egg*ao*(.010+.060*max(vL.w-1.,0.)));
+
+#ifdef RING_
+ a=a*1.35+.004; vec3 rg=rig(vP,N,normalize(vN)); c+=a*(rg+rig(vP,normalize(N+V*.8),normalize(vN))*vec3(.16,.07,.05)*skin)*mix(.40,1.,ao)+rg*(pow(1.-nv,3.)*.085*mix(.3,1.,ao)); E=rg;
+#endif
  if(uTor.w>.01){ vec3 l=normalize(uTor.xyz-vP), I=torch(vP,l), h=normalize(l+V); float nl=dot(N,l), nh=max(dot(N,h),0.); vec3 w=vec3(.34,.15,.10)*skin; c+=a*I*max((nl+w)/(1.+w),0.)*mix(.45,1.,ao); float al=max(ro*ro,.012), a2=al*al, d=nh*nh*(a2-1.)+1., F=.04+.96*pow(1.-max(dot(h,V),0.),5.), k=al*.5, G=.25/((nv*(1.-k)+k)*(max(nl,0.)*(1.-k)+k)); c+=I*max(nl,0.)*min(a2/(d*d)*F*G,OFF(32)?0.:14.)*ao; }
  if(!OFF(32)&&g>.12){ float F=(.04+.96*pow(1.-nv,5.))*g*g*ao; if(F>.002){ vec3 R=reflect(-V,N); gSkin=1.; c=c*(1.-F)+env(vP,R,g,clamp(dot(E,vec3(.33))/.035,0.,1.),0)*F; } } if(vL.x>7.5&&uSea.z>.004){ float y=dot(a,vec3(.33,.57,.10)); c=c*(1.+uSea.z*.7)+a*uSea.z*ao*(.35+.65*nv)*.018*smoothstep(.02,.45,y); } o=vec4(photo(c,vP),OFF(256)?0.:away(vP));`} }`;
 export const BODYD_VS = HEAD+BENT(0)+`void main(){ vec3 p,n; bend(p,n); gl_Position=uVP*vec4(p,1.); }`;
-export const BODYW_VS = HEAD+BENT(1)+`void main(){ vec3 p,n; bend(p,n); gl_Position=uVP*vec4(p,1.); went(bent()); }`;
+export const BODYW_VS = HEAD+BENT(1)+`void main(){ vec3 p,n; bend(p,n); gl_Position=uVP*vec4(p,1.); went(bent()); if(hid()) gl_Position=vec4(0.,0.,9.,1.); }`;
 // a sheet over somebody: every moment of it is a page of places; two pages are mixed, and two movements when one runs into the other
 const PAGES = (ta)=>`layout(std140) uniform Bones { vec4 uBn[192]; vec4 uWho; vec4 uLo; vec4 uSp; vec4 uMore; ${ta?'vec4 uBo[192]; vec4 uWhoO; vec4 uLoO; vec4 uSpO; vec4 uMoreO; ':''}}; uniform highp isampler2DArray tClk; // place rows | page a, page b, how far, 0 | columns, rows, 0, 0 | second movement | how much of the second
 vec4 page(ivec2 c){ c=clamp(c,ivec2(0),ivec2(uLo.xy)-1); vec4 p=mix(vec4(texelFetch(tClk,ivec3(c,int(uWho.x)),0)),vec4(texelFetch(tClk,ivec3(c,int(uWho.y)),0)),uWho.z); if(uMore.x>.001) p=mix(p,mix(vec4(texelFetch(tClk,ivec3(c,int(uSp.x)),0)),vec4(texelFetch(tClk,ivec3(c,int(uSp.y)),0)),uSp.z),uMore.x); return p/vec4(8192.,8192.,8192.,32767.); }
@@ -318,8 +383,8 @@ precision highp float; uniform highp sampler2D tScene; uniform vec4 uOut, uHow; 
 void main(){ vec2 u=vQ*.5+.5; vec3 c=textureLod(tScene,u,0.).rgb; if(uHow.x>0.){ vec2 e=uOut.zw; vec3 b=(textureLod(tScene,u+e*.75,0.).rgb+textureLod(tScene,u-e*.75,0.).rgb)*.5; c+=clamp((c-b)*uHow.x*1.6,-.09,.09); }
  vec2 v=vQ*.5; c*=1.-dot(v,v)*.42*uHow.y; float L=dot(c,vec3(.3,.6,.1)), g=hash(gl_FragCoord.xy)+hash(gl_FragCoord.xy+71.)-1.; o=vec4(c+g*mix(.050,.018,smoothstep(0.,.5,L))*uHow.z,1.); }`;
 // a picture drawn with fewer points still looks up its photos as finely as it will be shown
-const finest=src=>{ const T=['tCol','tNor','tOb','tObN','tMon','tMoN','tFab','tPl']; let out='',i=0; for(;;){ const a=src.indexOf('texture(',i); if(a<0) return out+src.slice(i); let k=a+8,deep=0,commas=0; for(;;k++){ const c=src[k]; if(c==='(') deep++; else if(c===')'){ if(!deep) break; deep--; } else if(c===','&&!deep) commas++; } const name=src.slice(a+8,src.indexOf(',',a)); const body=src.slice(a+8,k); out+=src.slice(i,a)+'texture('+(commas===1&&T.includes(name)?finest(body)+',uSea.y)':finest(body)+')'); i=k+1; } };
-export const finer=src=>finest(src).replace('\n','\n#define TA_\n');
+const finest=src=>{ const T=['tCol','tNor','tOb','tObN','tMon','tMoN','tFab','tPl','tR0','tR1','tR2']; let out='',i=0; for(;;){ const a=src.indexOf('texture(',i); if(a<0) return out+src.slice(i); let k=a+8,deep=0,commas=0; for(;;k++){ const c=src[k]; if(c==='(') deep++; else if(c===')'){ if(!deep) break; deep--; } else if(c===','&&!deep) commas++; } const name=src.slice(a+8,src.indexOf(',',a)); const body=src.slice(a+8,k); out+=src.slice(i,a)+'texture('+(commas===1&&T.includes(name)?finest(body)+',uSea.y)':finest(body)+')'); i=k+1; } };
+export const finer=src=>finest(src).replace('\n','\n#define TA_\n'), ringed=src=>src.replace('\n','\n#define RING_\n');
 // the hand that holds the telephone. drawn on a sheet of its own, sharp and in front of everything
 // the light at this place from six sides is worked out once in every picture, in six points; the hand then only looks it up
 export const ROUND_VS = `#version 300 es

@@ -1,0 +1,2 @@
+import {build,crowd,lamps} from './arena.mjs'; import fs from 'fs';
+const t=Date.now(), A=build(), C=crowd(), L=lamps(); for(const k of ['P','N','U','C','M','I']) fs.writeFileSync(k+'.bin',Buffer.from(A[k].buffer)); fs.writeFileSync('crowd.bin',Buffer.from(new Float32Array(C.flat()).buffer)); fs.writeFileSync('lamps.json',JSON.stringify(L)); console.log('points',A.n,'triangles',A.I.length/3,'watchers',C.length,'ms',Date.now()-t); let bad=0; for(const v of A.P) if(!isFinite(v)) bad++; console.log('bad',bad);

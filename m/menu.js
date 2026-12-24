@@ -50,7 +50,7 @@ export function menu(app,FRONT){
   const other=n=>U.mode==='first'?U.start?.(n):app.anew(n);
   // begins a maze from its top floor; everything that belonged to the old one is put away
   U.wipe=n=>{ try{ for(const k of ['b4-maze2','b4-marks','b4-tale','b4-calls','b4-bat']) localStorage.removeItem(k); if(n) localStorage.setItem('b4-maze2',JSON.stringify({seed:n,lv:0})); }catch(e){} try{ if(location.hash) history.replaceState(null,'',location.pathname+location.search); }catch(e){} };
-  app.anew=n=>{ U.wipe(n); location.reload(); };
+  app.anew=n=>{ U.wipe(n); if(n===app.secret) try{ localStorage.setItem('b4-maze2',JSON.stringify({seed:n,lv:0,ring:true})); }catch(e){} location.reload(); };
   // ---------- pressing
   const DO={ go:()=>U.mode==='first'?U.start?.(0):U.close(), again:()=>U.start?.(-1), help:()=>turn(page==='help'?'':'help'), num:()=>turn(page==='num'?'':'num'), made:()=>turn('made'), set:()=>turn(page==='set'?'':'set'), out:()=>{ app.save(); location.reload(); } };
   for(const k of ['pointerup','touchend']) addEventListener(k,()=>{ if(U.on) snd.wake(); },{capture:true}); /* on a phone only the lifted finger counts as permission to make a sound */

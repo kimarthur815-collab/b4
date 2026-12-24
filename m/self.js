@@ -30,5 +30,5 @@ export function self(app,G){
     if(tele>.03){ const q=tele*(1-cry); f.reach('LeftArm','LeftForeArm','LeftHand',at(-.085,.27,-.27),add(f.at('LeftArm'),[-.05,-.7,-.30]),q); const up=unit(add([0,1,0],L,.35)); full('LeftHand',arc(qrot(f.rot('LeftHand'),F.fingerL),up),q); f.fk(); const p=qrot(f.rot('LeftHand'),F.palmL), a=qrot(f.rot('LeftHand'),F.fingerL), want=[-L[0],-L[1],-L[2]], c=cross(p,want), g=Math.atan2(c[0]*a[0]+c[1]*a[1]+c[2]*a[2],p[0]*want[0]+p[1]*want[1]+p[2]*want[2]); f.spin('LeftHand',about(a,g*q)); f.fk(); }
     // shouting with both hands up
     if(cry>.02) for(const [s,q] of [['Left',-1],['Right',1]]){ f.reach(s+'Arm',s+'ForeArm',s+'Hand',at(.20*q,.30,-.06+.012*Math.sin(t*21+q)),add(f.at(s+'Arm'),[-.1,-.6,.5*q]),cry); full(s+'Hand',arc(qrot(f.rot(s+'Hand'),s==='Left'?F.fingerL:F.fingerR),unit([.25,1,.12*q])),cry); f.fk(); }
-    f.send(); U.lens=f.out(add(f.at('RightHand'),qrot(f.rot('RightHand'),F.lensL))); return f; };
+    const gl_=app.fists?.left?.()>0; f.mitts=gl_?.044:0; f.send(); if(gl_) app.fists.glass(f); U.lens=f.out(add(f.at('RightHand'),qrot(f.rot('RightHand'),F.lensL))); return f; };
   return U; }

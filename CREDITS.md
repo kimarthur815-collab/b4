@@ -60,6 +60,13 @@
 
 [Qwen3-TTS VoiceDesign](https://github.com/QwenLM/Qwen3-TTS) 음성 합성으로 만들고 전화기와 승강기 스피커 소리처럼 바꿨습니다(모델 사용 조건: Apache-2.0). 실제 사람의 목소리가 아닙니다.
 
+## 복싱장
+
+- 관중의 함성과 박수, 숨소리: Freesound [221567](https://freesound.org/s/221567/), [221568](https://freesound.org/s/221568/)(AlaskaRobotics), [25292](https://freesound.org/s/25292/), [235593](https://freesound.org/s/235593/) (모두 CC0, [ESC-50](https://github.com/karolpiczak/ESC-50)에서). 중얼거리는 소리는 위 괴물 목소리를 겹쳐 만들었습니다.
+- 주먹, 종, 조명, 바닥 소리: [Kenney Impact Sounds](https://kenney.nl/assets/impact-sounds) (CC0)
+- 주먹 움직임: [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu)의 복싱 기록을 괴물 뼈대에 옮겼습니다. The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+- 글러브와 링 광고판 글씨: [Black Han Sans](https://fonts.google.com/specimen/Black+Han+Sans) (SIL OFL 1.1)
+
 ## 바깥 풍경 (CC0)
 
 결말의 새벽 사진은 Poly Haven의 [Learner Park](https://polyhaven.com/a/learner_park)(Greg Zaal)에서 한쪽을 잘라 썼습니다.
