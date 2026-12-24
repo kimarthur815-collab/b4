@@ -6,7 +6,7 @@ export function menu(app,FRONT){
   const keep=()=>{ try{ localStorage.setItem('b4-best',JSON.stringify(best)); }catch(e){} };
   // somebody sent his time along with the number: that is what has to be beaten
   let rival=null; try{ rival=JSON.parse(localStorage.getItem('b4-rival')); const [n,s]=location.hash.slice(1).split('.'); if(+s>0&&+n===RUN.seed) localStorage.setItem('b4-rival',JSON.stringify(rival={seed:+n,sec:+s})); }catch(e){} if(rival?.seed!==RUN.seed) rival=null; U.rival=()=>rival?.seed===RUN.seed&&RUN.lv<4?rival.sec:0; U.clock=clock;
-  U.record=out=>{ if(RUN.lv>best.lv){ best.lv=RUN.lv; keep(); } if(!out) return false; best.outs++; const s=Math.max(1,Math.round(RUN.t||0)), first=!(best.sec||best.min)||s<(best.sec||best.min*60); if(first){ best.sec=s; best.min=mins(); } keep(); return first; };
+  U.record=out=>{ if(RUN.dev) return false; if(RUN.lv>best.lv){ best.lv=RUN.lv; keep(); } if(!out) return false; best.outs++; const s=Math.max(1,Math.round(RUN.t||0)), first=!(best.sec||best.min)||s<(best.sec||best.min*60); if(first){ best.sec=s; best.min=mins(); } keep(); return first; };
   // ---------- what can be done, and with what
   const pic=id=>`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${$(id).querySelector('svg').innerHTML.replace(/<path class="beam".*?\/?>(<\/path>)?/,'')}</svg>`;
   const HOW=touch?[['걷기','화면 왼쪽을 끌기'],['뛰기','왼쪽을 원 밖으로 멀리 밀기'],['둘러보기','화면 오른쪽을 끌기'],['엘리베이터',pic('key')+'부르기. 천장에 켜지는 초록 등을 따라간다'],['손전등',pic('lamp')+'건전지는 벽에 걸린 비상조명등에 있다'],['숨기','사물함이나 차 가까이에서'],['숨 참기','숨어서 누르고 있기']]

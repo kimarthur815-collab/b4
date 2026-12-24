@@ -30,6 +30,6 @@ export function round(app,G){
   // once he has been that close, he also rides along. only the steel of the doors and the glass on the back wall show him: whichever you are looking at, he stands behind you. see event() in lift.js
   U.due=()=>{ if(!app.self?.ready()||!(U.debt||told&&!U.rode&&Math.random()<.4)) return false; U.debt=false; U.rode=true; return true; };
   U.board=L=>{ const W=app.lift.world, [a0,b0]=app.lift.local(L,me.x,me.z), o=W(L,0,1), door=(o[0]-L.x)*Math.sin(me.yaw)-(o[1]-L.z)*Math.cos(me.yaw)>0, wall=door?-.07:-1.6, far=b=>Math.abs(b-wall); let best=null; for(const a of [.50,.36,-.36,-.50]) for(const b of door?[-1.36,-1.12,-.86]:[-.42]){ const [x,z]=W(L,a,b), d=Math.hypot(x-me.x,z-me.z), cut=a0+(a-a0)*far(b0)/(far(b0)+far(b)), s=Math.min(d,.62)*3+(Math.abs(cut)<.38?1:0)+Math.min(.26,Math.abs(a-a0)/(far(b0)+far(b)))*4+(far(b)>far(b0)?.5:0); if(!best||s>best[2]) best=[x,z,s]; } const g=W(L,0,wall); U.who={lift:true,on:door?'door':'glass',n:3,t:3,saw:0,x:best[0],z:best[1],yaw:Math.atan2(g[0]-best[0],-(g[1]-best[1])),q:{p:[g[0],1.5,g[1]]}}; note('rides along',U.who.on); return U.who; };
-  U.leave=()=>{ if(U.who?.lift) U.who=null; };
+  U.leave=()=>{ if(U.who?.lift) U.who=null; }; U.soon=()=>{ U.who=null; U.last=null; if(U.n>2) U.n=0; next=G.t; };
   U.test=(q,n)=>{ U.who={q,n,t:3,x:0,z:0,yaw:0,idle:0}; place(U.who); };
   return U; }
