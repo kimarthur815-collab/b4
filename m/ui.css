@@ -227,6 +227,7 @@ body.grey :is(.round,#halt,#wind,#say,#act){filter:grayscale(1)}
 #bout .he u{background:#b8321f}
 #bout.low .me u{animation:puff .42s ease-in-out infinite alternate}
 :is(.bout,.beat) #say{bottom:auto!important;top:calc(max(14px,var(--t) + 8px) + 34px)}
+body.bout.bye #say{top:auto;bottom:max(30px,calc(var(--b) + 9cqh))!important}
 @media (pointer:coarse){.bout .fist,.mitts #fistR{display:grid}}
 .mitts:not(.bout) #fistR{right:calc(max(16px,var(--r)) + 88px);bottom:max(20px,var(--b) + 8px)}
 :is(.seized,.reading,.hid):not(.bout) #fistR{display:none!important}
