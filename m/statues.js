@@ -1,12 +1,13 @@
 // the tall one plays the game he was playing that day: his face to a pillar, his eyes covered. he says his line, and turns round. nobody may move then.
+// he always says it to the end before he turns. but he has ears: when somebody runs, the rest of it comes in a rush
 // three times, every time somewhere else, and every time it is harder. one step while he looks, and it is over. that day nobody was there any more when he turned. whoever comes all the way up to him and is still there has ended it
 import {add,about,qrot,qmul,qinv} from './bodies.js';
 const LINE=['무','궁','화 ','꽃','이 ','피','었','습','니','다'], BEAT=[.34,.34,.60,.34,.64,.27,.27,.27,.27,.40], TONE=[1,1,1.10,1.24,1.10,1,1,1.10,1,.80];
-const TELL=['무궁화 꽃이야… 돌아볼 때 움직이면 끝이야. 뛰면 발소리 듣고 돌아봐','없어졌어… 저기 또 있어. 이번엔 고개도 돌리면 안 돼','또 저기야… 불이 꺼져도 말할 때만 가자'];
+const TELL=['무궁화 꽃이야… 돌아볼 때 움직이면 끝이야. 뛰면 말이 빨라져','없어졌어… 저기 또 있어. 이번엔 고개도 돌리면 안 돼','또 저기야… 불이 꺼져도 말할 때만 가자'];
 export function statues(app,G){
   const {M,me,cam,BO,snd,$}=app, H=M.H, U={on:false,log:[]}, rand=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), ss=(a,b,x)=>{ const t=clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); }, wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)), hard=()=>app.hard?.id??1, eye=()=>[cam.x,cam.y,cam.z], speed=()=>Math.hypot(me.vx,me.vz);
-  // easy, as it is, hard: how long it takes until he really sees, how long he listens before he turns to somebody who runs, how far the head may turn, how long he looks into a face
-  const SEES=[.80,.62,.46], HARK=[.62,.48,.36], HEAD=[.060,.045,.035], STARE=[2.0,2.6,3.2], STOP=1.25;
+  // easy, as it is, hard: how long it takes until he really sees, how long a syllable takes him when he has heard somebody run, how far the head may turn, how long he looks into a face
+  const SEES=[.80,.62,.46], RUSH=[.15,.12,.095], HEAD=[.060,.045,.035], STARE=[2.0,2.6,3.2], STOP=1.25;
   let A=null, f=null, F=null, t=0, el=null, foot=0; const note=(...a)=>{ U.log.push([+U.T.toFixed(1),...a]); if(U.log.length>60) U.log.shift(); }, set=m=>{ U.m=m; t=0; note(m); }, buzz=p=>{ try{ navigator.vibrate?.(p); }catch(e){} };
   // a wall or a pillar with a long free way in front of it, not far from here. not where he has stood already, and not under one of the round mirrors. where everything is narrow a shorter way has to do
   function lane(){ const N=app.HU.net, F=app.HU.player(), g=N.G, x0=Math.round(me.x/g)*g, z0=Math.round(me.z/g)*g, ok=(x,z)=>N.free(F,x,z)&&N.free(F,x+.5,z+.5)&&N.free(F,x-.5,z-.5)&&N.free(F,x+.5,z-.5)&&N.free(F,x-.5,z+.5);
@@ -15,13 +16,15 @@ export function statues(app,G){
       for(const ax of [0,1]) for(let b=-n;b<=n;b+=2){ let run=-1; for(let a=-n;a<=n+1;a++){ const x=x0+(ax?b:a)*g, z=z0+(ax?a:b)*g, o=a<=n&&ok(x,z); if(o&&run<0) run=a; else if(!o&&run>=0){ const L=(a-1-run)*g; if(L>=need){ const P=q=>[x0+(ax?b:q)*g,z0+(ax?q:b)*g]; end(...P(run),ax?0:1,ax?1:0,L); end(...P(a-1),ax?0:-1,ax?-1:0,L); } run=-1; } } } return best; };
     return find(9.5,44)||find(7.5,56)||find(5.5,56)||find(5.5,56,true); }
   const home=()=>{ Object.assign(me,{x:A.cx+A.dx*A.L,z:A.cz+A.dz*A.L,yaw:A.yaw,ty:A.yaw,pitch:.02,tp:.02,vx:0,vz:0,run:0}); }, D=()=>Math.hypot(f.x-me.x,f.z-me.z);
-  const place=()=>{ A=lane(); if(!A) return false; U.A=A; U.spots.push([A.cx,A.cz]); Object.assign(U,{turns:0,peers:0,head:0,arms:1,turn:0,bend:0,go:0,ph:0,heard:0,eyes:null}); f&&Object.assign(f,{x:A.cx+A.dx*.6,z:A.cz+A.dz*.6}); home(); return true; };
+  const place=()=>{ A=lane(); if(!A) return false; U.A=A; U.spots.push([A.cx,A.cz]); Object.assign(U,{turns:0,peers:0,head:0,arms:1,turn:0,bend:0,go:0,ph:0,heard:0,quick:0,eyes:null}); f&&Object.assign(f,{x:A.cx+A.dx*.6,z:A.cz+A.dz*.6}); home(); return true; };
   const row=()=>{ if(!el){ el=document.createElement('p'); el.id='flower'; el.setAttribute('role','status'); $('stage').append(el); } return el; };
   // the lamps belong to him: in the last round they are out as long as he speaks
   const dark=v=>{ if(U.out===v) return; U.out=v; app.night.set(me.x,me.z,v?1e4:0,true); app.dim=v?.05:1; if(v) snd.trip(f.x,f.z,.8); else snd.relay(f.x,f.z,1.6); };
   // his line: every syllable a knuckle on the concrete. sometimes slowly, sometimes the end comes in a rush. from the second round on he also falls silent in the middle of it, and then all the rest comes at once
-  function begin(){ const r=U.round, old=U.turns++, v=[1.08,1.28,1.46][hard()]*[1,1.08,1.16][r]*(old||r?rand(.80,1.25):.80), gap=r&&(old===1||Math.random()<.4)?[3,5,7][Math.floor(Math.random()*3)]:0, k=gap?rand(2.0,2.6):old&&Math.random()<.42?rand(1.7,2.4):1; /* the first time he takes it slowly */ let a=.35; U.at=BEAT.map((b,n)=>{ if(gap&&n===gap) a+=rand(.7,1.5); const s=a; a+=b/v/((gap?n>=gap:n>4)?k:1); return s; }); U.last=a; U.n=0; row().replaceChildren(); el.className=''; dark(r>1); set('line'); }
+  function begin(){ const r=U.round, old=U.turns++, v=[1.08,1.28,1.46][hard()]*[1,1.08,1.16][r]*(old||r?rand(.80,1.25):.80), gap=r&&(old===1||Math.random()<.4)?[3,5,7][Math.floor(Math.random()*3)]:0, k=gap?rand(2.0,2.6):old&&Math.random()<.42?rand(1.7,2.4):1; /* the first time he takes it slowly */ let a=.35; U.at=BEAT.map((b,n)=>{ if(gap&&n===gap) a+=rand(.7,1.5); const s=a; a+=b/v/((gap?n>=gap:n>4)?k:1); return s; }); U.last=a; U.n=U.quick=0; row().replaceChildren(); el.className=''; dark(r>1); set('line'); }
   function syl(n){ const s=document.createElement('span'); s.textContent=LINE[n]; el.append(s); snd.one('kn'+(n%4),f.x,f.z,2.3,TONE[n]*.62,18); snd.one('thud',f.x,f.z,.85,TONE[n]*1.25,18); }
+  // he has heard somebody run
+  function rush(){ const b=RUSH[hard()], s=Math.max(t+.05,U.n?0:.30); for(let n=U.n;n<10;n++) U.at[n]=s+(n-U.n)*b; U.last=s+(10-U.n)*b+.05; U.quick=1; el.className='quick'; snd.one('inhale',f.x,f.z,1.5,1.1,14); note('hears you run',U.n); if(!U.heed){ U.heed=1; G.say('뛰는 소리를 들었어. 말이 빨라졌어!',2.2); } }
   function look(long){ set('look'); U.eyes=null; U.side=Math.random()<.5?1:-1; U.T0=long?rand(2.2,3.2):rand(1.5,2.7); U.peer=U.round>1&&U.peers<2&&D()>2.4&&(U.turns===2||Math.random()<.35); el.className='seen'; dark(false); snd.crack(f.x,f.z,2.0); snd.one('bone0',f.x,f.z,1.5,.8,16); buzz(30); }
   // who moves now? a step, and from the second round on also a turn of the head
   function moves(){ U.eyes??=[me.ty,me.tp]; return speed()>.30?'step':U.round&&(Math.abs(me.ty-U.eyes[0])>HEAD[hard()]||Math.abs(me.tp-U.eyes[1])>HEAD[hard()])?'turn':''; }
@@ -33,7 +36,7 @@ export function statues(app,G){
     if(U.go>0) return over(dt);
     f.x=cx+dx*.60; f.z=cz+dz*.60; f.yaw=yaw+Math.PI*U.turn*U.side; f.pose('stalk',.8+.12*Math.sin(U.T*.9)); if(U.bend>0) f.pose('bend',2.7,U.bend); f.fk();
     if(k>.01) up(k);
-    if(U.head>.01){ const g=2.75*U.head*U.side; f.spin('Neck',about([0,1,0],-g*.42)); f.fk(); f.spin('Head',about([0,1,0],-g*.58)); f.fk(); f.look(eye(),U.head,.9,.18*Math.sin(U.T*1.3)); } else if(U.turn>.5) f.look(eye(),1,1.5,.12*Math.sin(U.T)); else f.look([cx,1.55+.5*(U.m==='hark'?1:0),cz],.9,.8); f.jaw(.10+.10*U.head); f.send(); }
+    if(U.head>.01){ const g=2.75*U.head*U.side; f.spin('Neck',about([0,1,0],-g*.42)); f.fk(); f.spin('Head',about([0,1,0],-g*.58)); f.fk(); f.look(eye(),U.head,.9,.18*Math.sin(U.T*1.3)); } else if(U.turn>.5) f.look(eye(),1,1.5,.12*Math.sin(U.T)); else f.look([cx,1.55+.5*(U.quick&&U.m==='line'?1:0),cz],.9,.8); f.jaw(.10+.10*U.head); f.send(); }
   // the whole body is moved so that the eyes are where they should be; k: how far it has got
   function face(q,max,tilt,k=1){ for(let n=0;n<2;n++){ const h=f.out(add(f.at('Head'),qrot(f.rot('Head'),f.F.eye))); f.x+=(q[0]-h[0])*k; f.y+=(q[1]-h[1])*k; f.z+=(q[2]-h[2])*k; f.look(eye(),1,max,tilt); } }
   // he comes over, with long steps, and looks into your face
@@ -45,14 +48,13 @@ export function statues(app,G){
   U.step=dt=>{ if(!U.on) return; U.T+=dt; t+=dt; G.t+=dt; const v=speed(), m=U.m, k=1-Math.exp(-dt*26), near=D()<1.45;
     { const n=Math.floor(me.ph/Math.PI); if(n!==foot){ foot=n; if(v>.35) snd.step(G.floorOf(me.x,me.z),Math.min(1,.45+v*.25)); } }
     // nobody walks out of the game
-    if(['line','hark','look','back'].includes(m)){ const a=(me.x-A.cx)*A.dx+(me.z-A.cz)*A.dz, b=Math.abs((me.x-A.cx)*A.dz-(me.z-A.cz)*A.dx); if(a>A.L+3||b>4.2){ U.lost=true; set('moved'); } }
+    if(['line','look','back'].includes(m)){ const a=(me.x-A.cx)*A.dx+(me.z-A.cz)*A.dz, b=Math.abs((me.x-A.cx)*A.dz-(me.z-A.cz)*A.dx); if(a>A.L+3||b>4.2){ U.lost=true; set('moved'); } }
     // whoever runs is heard, also between two lines
     U.heard=m!=='line'&&m!=='back'?0:v>2.3?U.heard+dt:Math.max(0,U.heard-dt*2);
     if(m==='dark'){ if(t>.9){ out(0); /* where one is comes before what one has to do */ U.tell=G.new?2.7:0; G.say(U.tell?'아까 거기가 아니야… 저 끝에 누가 서 있어':TELL[0],U.tell||4); U.wait=2.2+U.tell; set('wait'); } }
     else if(m==='wait'){ app.stuck=.1; if(U.tell&&t>U.tell){ U.tell=0; G.say(TELL[0],4); } if(t>U.wait) begin(); }
-    else if(m==='line'){ app.stuck=0; while(U.n<10&&t>=U.at[U.n]) syl(U.n++); if(near) return meet(); if(U.heard>.18){ el.className='hark'; snd.one('inhale',f.x,f.z,1.5,.7,14); set('hark'); } else if(t>U.last) look(); }
-    else if(m==='hark'){ if(near) return meet(); if(t>HARK[hard()]) look(true); }
-    else if(m==='look'){ U.head+=(1-U.head)*k; if(near&&v<.3&&t>.5) return meet(); if(t>SEES[hard()]+(U.round||U.turns>1?0:.25)&&moves()) caught(moves()); /* the very first time he is slow to notice */ else if(U.peer&&t>.9) come(); else if(t>U.T0){ el.className='seen off'; snd.crack(f.x,f.z,1.1); set('back'); } }
+    else if(m==='line'){ app.stuck=0; while(U.n<10&&t>=U.at[U.n]) syl(U.n++); if(near) return meet(); if(U.heard>.18&&!U.quick) rush(); if(t>U.last) look(U.quick); }
+    else if(m==='look'){ U.head+=(1-U.head)*k; if(near&&v<.3&&t>.5) return meet(); if(t>(U.quick?Math.min(.64,SEES[hard()]):SEES[hard()])+(U.round||U.turns>1?0:.25)&&moves()) caught(moves()); /* the very first time he is slow to notice */ else if(U.peer&&t>.9) come(); else if(t>U.T0){ el.className='seen off'; snd.crack(f.x,f.z,1.1); set('back'); } }
     else if(m==='come'){ if(moves()) caught(moves()); else { const W=U.walk; if(Math.hypot(me.x-W.x,me.z-W.z)<STOP+.06) W.there=(W.there||0)+dt; if(W.there>.4){ snd.crack(f.x,f.z,1.5); snd.one('breath',f.x,f.z,1.1,.8,4); set('stare'); } } }
     else if(m==='stare'){ U.stare+=dt; if(moves()) caught(moves()); else { if(U.stare>1.9&&!U.crk){ U.crk=1; snd.crack(f.x,f.z,1.2); } if(U.stare>1.1+STARE[hard()]) leave(); } }
     else if(m==='back'){ U.head*=1-k; if(near) return meet(); if(t>U.rest){ U.head=0; U.rest=.5; begin(); } }
@@ -73,6 +75,6 @@ export function statues(app,G){
   function meet(){ el&&(el.className='off'); dark(false); me.vx=me.vz=0; snd.one('inhale',f.x,f.z,1.2,.8,6); note('reached',U.round+1); set(U.round<2?'slip':'met'); }
   function move(){ set('move'); (async()=>{ G.dark=true; U.round++; const was=A; if(!place()){ A=U.A=was; home(); } await app.light(); if(!U.on) return; G.dark=false; U.ask=1; })(); }
   const finish=v=>{ const r=U.r; U.r=null; U.m='over'; r?.(v); };
-  U.bout=async(who,ready)=>{ U.log=[]; Object.assign(U,{T:0,m:'dark',round:0,spots:[],strikes:0,side:1,near:0,o:0,said:0,bye:0,ask:0,rest:.5,out:undefined,lost:false}); if(!place()){ note('no room'); return false; } app.guide?.off(true); await app.light(); app.release?.(); document.body.classList.add('play'); f=BO.make('long'); f.s=2.8; U.f=f; f.x=A.cx+A.dx*.6; f.z=A.cz+A.dz*.6; foot=Math.floor(me.ph/Math.PI); dark(false); U.on=true; set('dark'); out(1); pose(0); ready?.(); return new Promise(r=>{ U.r=r; }); };
+  U.bout=async(who,ready)=>{ U.log=[]; Object.assign(U,{T:0,m:'dark',round:0,spots:[],strikes:0,side:1,near:0,o:0,said:0,heed:0,bye:0,ask:0,rest:.5,out:undefined,lost:false}); if(!place()){ note('no room'); return false; } app.guide?.off(true); await app.light(); app.release?.(); document.body.classList.add('play'); f=BO.make('long'); f.s=2.8; U.f=f; f.x=A.cx+A.dx*.6; f.z=A.cz+A.dz*.6; foot=Math.floor(me.ph/Math.PI); dark(false); U.on=true; set('dark'); out(1); pose(0); ready?.(); return new Promise(r=>{ U.r=r; }); };
   U.end=()=>{ document.body.classList.remove('play'); if(f){ BO.drop(f); f=null; } if(el){ el.remove(); el=null; } app.night.enter(); app.dim=1; app.stuck=0; U.on=false; app.veil(1); };
   return U; }

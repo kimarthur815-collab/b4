@@ -64,8 +64,9 @@ const SCENE={
   // how it ends: she likes you, and gives you what she wrote for somebody else / she lets you go / she does not
   good:[
     {who:'her',say:'이거, 받아 주세요.',her:'shy'},
-    {say:'축축한 편지다. 글씨가 번져서 못 읽겠다.',gift:true},
-    {who:'her',say:'무서울 때 펴 보세요. 제가 앞장설게요.',her:'smile'},
+    {say:'축축한 편지다. 세 통이나 된다.',gift:true},
+    {who:'her',say:'무서운 게 오면, 한 통씩 내밀어 보세요.',her:'smile'},
+    {who:'her',say:'여기 있는 사람들, 편지 같은 거 받아 본 적 없거든요.',her:'away'},
     {who:'her',say:'…저 이제, 그만 기다릴래요.',her:'happy',hush:true}],
   odd:[
     {say:'뭘 주려다 말고 뒤로 감춘다. …편지?',her:'away'},
