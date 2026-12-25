@@ -311,14 +311,15 @@ body.bout.bye #say{top:auto;bottom:max(30px,calc(var(--b) + 9cqh))!important}
 
 @media (prefers-reduced-motion:reduce){#front,#menu,.round,#halt,#say,#nub{transition:none}#wind.out{animation:none}}
 /* the number he has got to */
-#count{position:fixed;left:0;right:0;top:27%;margin:0;z-index:4;text-align:center;font:700 clamp(38px,13vh,104px)/1.1 B4,sans-serif;letter-spacing:.02em;color:color-mix(in srgb,#e8e2d4,#c8483c calc(var(--n,0)*70%));text-shadow:0 .03em .5em #000c;opacity:0;pointer-events:none}
+#count{position:fixed;left:0;right:0;top:27%;margin:0;z-index:4;text-align:center;font:700 clamp(38px,13cqh,104px)/1.1 B4,sans-serif;letter-spacing:.02em;color:color-mix(in srgb,#e8e2d4,#c8483c calc(var(--n,0)*70%));text-shadow:0 .03em .5em #000c;opacity:0;pointer-events:none}
 .bout #count{top:19%}
 #count.go{animation:tells .95s ease-out}
-#count.ten{animation-duration:1.5s;font-size:clamp(52px,20vh,160px)}
+#count.ten{animation-duration:1.5s;font-size:clamp(52px,20cqh,160px)}
 @keyframes tells{0%{opacity:0;transform:scale(1.35)}9%{opacity:1;transform:none}55%{opacity:.85}100%{opacity:0;transform:scale(.97)}}
 /* the line he says, syllable by syllable */
-#flower{position:fixed;left:0;right:0;top:7%;margin:0;z-index:4;min-height:1.2em;text-align:center;white-space:pre;font:700 clamp(24px,8.6vh,66px)/1.2 B4,sans-serif;color:#e9e3d6;text-shadow:0 .04em .5em #000c;pointer-events:none;transition:opacity .4s,color .1s}
+#flower{position:fixed;left:0;right:0;top:7%;margin:0;z-index:4;min-height:1.2em;text-align:center;white-space:pre;font:700 clamp(24px,8.6cqh,66px)/1.2 B4,sans-serif;color:#e9e3d6;text-shadow:0 .04em .5em #000c;pointer-events:none;transition:opacity .4s,color .1s}
 #flower.seen{color:#c8483c}
+#flower.hark{color:#c8483c;transition:color .5s}
 #flower.off{opacity:0}
 #flower span{animation:sylls .16s ease-out}
 @keyframes sylls{from{opacity:0}}
@@ -344,7 +345,7 @@ body.bout.bye #say{top:auto;bottom:max(30px,calc(var(--b) + 9cqh))!important}
 @media (hover:hover){#dev button:not([aria-pressed=true]):hover{color:#fff}}
 .bright #view{filter:url(#lift)}
 /* in the middle of somebody's game there is no elevator to call */
-.play #key,.play :is(#gaze,#burst,#toss,#fistR){visibility:hidden}
+.play #key,.play #wind,.play :is(#gaze,#burst,#toss,#fistR){visibility:hidden}
 /* four arrows for two thumbs: every column of the screen can be hit, the signs only say which is which */
 #pads{display:none;position:fixed;left:0;right:0;bottom:0;height:64%;z-index:3;grid-template-columns:calc(14% + var(--l)) 1fr 1fr calc(14% + var(--r))}
 #pads button{display:grid;place-items:end center;padding-bottom:max(14px,var(--b) + 6px);color:#ece9dfa6}
@@ -354,4 +355,3 @@ body.bout.bye #say{top:auto;bottom:max(30px,calc(var(--b) + 9cqh))!important}
 @media (pointer:coarse){.beat #pads{display:grid}}
 :is(.reading,.seized) #pads{display:none!important}
 .beat #lamp{visibility:hidden}
-.beat #wind{visibility:hidden}

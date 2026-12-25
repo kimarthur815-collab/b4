@@ -11,7 +11,7 @@
 | `me/` | 거울에 비치는 내 몸: 자세 잡기(stage1), 후드티 만들기(stage2)와 떨어뜨리기(stage3, `cloth.c`), 줄이기와 색 입히기(stage4, 5), 묶기(stage6). `prints.py`는 엘리베이터에 늘어나는 손자국 그림 |
 | `monsters/` | 괴물 줄이기, 색 입히기, 움직임 묶기. `cloth/`는 덮개의 천 계산, `sound/`는 목소리 자르기 |
 | `ring/` | 복싱장과 글러브, 주먹 움직임, 관중 소리. `arena/`는 경기장 빛 계산과 관중 그림, `glove/`는 글러브 모양과 가죽(`glove.c`), `move/`는 사람이 실제로 한 복싱 움직임을 괴물 뼈대에 옮기기, `sound/`는 관중·타격 소리, `film/`은 생전 이야기 영화: 장면마다 파일 하나(`g1`~`g4` 경비원, `l1`~`l3` 긴 사람, 마지막 장면은 `gshot.py`가 게임에서 찍음), 글씨 카드 `card.py`, 음악과 영사기 소리 `music.py`, 옛날 필름처럼 바꿔 잇기 `join.py` |
-| `work/` | 작업 폴더를 통째로 옮겨 둔 것. `/home/claude/work`에 복사하면(안의 `film/`은 `/home/claude/film`, `tmp/`는 `/tmp`) 경로가 그대로 맞는다. `letters.py`는 빠진 글자 찾기, `hash.sh`는 파일 주소 번호 새로 매기기, `up.sh`와 `reopen.sh`는 시험용 크롬 열기, `sim/`은 화면 없이 돌리기 |
+| `work/` | 작업 폴더를 통째로 옮겨 둔 것. `/home/claude/work`에 복사하면(안의 `film/`은 `/home/claude/film`, `tmp/`는 `/tmp`) 경로가 그대로 맞는다. `letters.py`는 빠진 글자 찾기, `hash.sh`는 파일 주소 번호 새로 매기기, `up.sh`와 `reopen.sh`는 시험용 크롬 열기, `sim/`은 화면 없이 돌리기(`statues.js`는 무궁화 꽃을 여러 봇으로, `others.js`는 딸 찾기와 리듬 게임, `jamglass.js`는 문틈 손을 밀어낸 뒤 엘리베이터가 도착하는지). `stlive.py`는 무궁화 꽃을 잡힐 때부터 돌아올 때까지 실제 시간으로, `flowbugs.py`와 `pause.py`는 미니게임 도중에 나가기·멈추기 |
 | `tests/` | 크롬을 자동으로 움직여 화면, 조작, 속도, 괴물 행동을 확인 |
 
 `tests/sim.py`는 화면 없이 게임을 빨리 돌립니다. `sim_soak.js`는 오래 돌아다니기, `sim_ride.js`는 유도등을 따라 네 층 올라가기, `sim_follow.js`는 숨었다가 괴물 따라가기, `sim_lift.js`는 문틈 싸움, `sim_all.js`는 전부 섞어 놀기, `sim_reach.js`는 어느 미로에서든 엘리베이터까지 걸어갈 수 있는지, `sim_night.js`는 지하 1층에서 가만히 서 있으면 어둠이 언제 따라잡는지 확인입니다.

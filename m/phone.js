@@ -13,6 +13,8 @@ export function phone(app,G){
   const PLAN=[[['call','office',55,80],['text','count',170,220]],[['call','mom',45,65],['text','mom2',105,125],['photo','behind',150,185],['call','blank',240,290]],[['call','guard',45,65],['text','find',110,140],['call','self',175,215]],[['text','back',40,60],['photo','behind2',110,150],['call','blank',200,240]]];
   U.enter=first=>{ stop(true); hideMsg(); Q=[]; const L=PLAN[RUN.lv]||[['photo','deep'+RUN.lv,60,120],['text','count'+RUN.lv,150,220]]; for(const [k,id,a,b] of L) if(!U.did.has(id)) Q.push({k,id,at:G.t+rand(a,b)*(first?1:.6)}); };
   U.busy=()=>!!U.on;
+  // time went by that does not count
+  U.later=s=>{ for(const q of Q) q.at+=s; };
   // the game waits: the voice too
   U.wait=v=>{ U.on?.w?.wait?.(v); };
   // both hands are needed: put away at once
