@@ -105,8 +105,8 @@
   #novel .far i{display:none}
   #novel .her{left:50%;top:7cqh;height:min(100cqh,196cqw)}
   #novel .box{width:94cqw;height:max(23cqh,168px)}
-  #novel .pick{right:3cqw;width:94cqw;top:55%}
-  #novel .pick button{padding:.35em 1.2em}
+  #novel .pick{right:3cqw;width:94cqw;top:auto;bottom:calc(max(3.6cqh,var(--b,0px) + 6px) + max(23cqh,168px) + 27px);transform:none;gap:8px}
+  #novel .pick button{min-height:48px;padding:.3em 1.2em}
   #novel .place{bottom:20cqh}
   #novel .log{padding:12cqh 7cqw}
 }
