@@ -27,7 +27,7 @@ export function letter(app,G){
   U.give=()=>{ RUN.note={n:3}; set(''); G.admire('letter','러브레터 세 통',7.2,touch?'괴물이 코앞까지 오면 편지 버튼을 눌러서 내밀자. 받으면 잠깐 내 편이 된대':'괴물이 코앞까지 오면 클릭해서 내밀자. 받으면 잠깐 내 편이 된대'); app.save(); }; U.drop=()=>{ m=''; up=0; U.seen=false; U.his=null; RUN.note=null; document.body.classList.remove('letter'); };
   // held out to whoever comes. nobody has two at a time
   U.use=()=>{ if(!U.has()||!free()||m) return false; if(app.HU.love.on()){ G.think('note3','지금은 저 괴물이랑 사귀는 중이잖아',null,{max:99,gap:4,now:true,s:2.4}); return false; } set('offer'); U.low=0; snd.one('h_swish',undefined,undefined,.45,1.7); U.log.push([+G.t.toFixed(1),'held out',U.left()]); return true; };
-  U.state=()=>m+' '+up.toFixed(2)+' '+t.toFixed(2); U.out=()=>m==='offer'&&up>.60; U.at=()=>[...C];
+  U.state=()=>m+' '+up.toFixed(2)+' '+t.toFixed(2); U.out=()=>m==='offer'&&up>.60; /* both hands are needed for this: nobody rings meanwhile */ U.busy=()=>m==='offer'||!!app.HU.love.on()&&app.HU.love.on().love.m!=='with'; U.at=()=>[...C];
   // he has it now
   U.pass=()=>{ U.his=Object.assign(sheet(),{M:Float32Array.from(K.M),V:K.V&&Float32Array.from(K.V),a:[...K.a],b:K.b&&[...K.b],c:[...C],k:'',s:1}); const c=i=>[0,1,2].map(r=>K.M[r*4+i]); [U.his.X,U.his.Y,U.his.Z]=[c(0),c(1),c(2)]; RUN.note.n--; U.log.push([+G.t.toFixed(1),'taken',RUN.note.n]); set('empty'); if(!RUN.note.n) RUN.note=null; app.save(); };
   // where he carries it. every time he takes it another way it goes over from the last one
