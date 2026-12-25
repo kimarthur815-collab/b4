@@ -30,7 +30,7 @@
 #novel[data-at="1"] .far [data-n=r1],#novel[data-at="2"] .far [data-n=r2],#novel[data-at="3"] .far [data-n=r3]{opacity:1;transform-origin:62% 44%;animation:n-ahead 15s linear both}
 #novel[data-at="4"] .far [data-n=car]{opacity:1;transition:none}
 #novel:is([data-at="1"],[data-at="2"],[data-at="3"]) .far{animation:n-tread 1.16s ease-in-out infinite}
-#novel.there:is([data-at="1"],[data-at="2"],[data-at="3"]) .her{transform:translate(calc(-54.34% + 9cqw),7cqh) scale(.52);transition:none}
+#novel.there:is([data-at="1"],[data-at="2"],[data-at="3"]) .her{transform:translate(calc(-54.34% + 9cqw),2cqh) scale(.52);transition:none}
 #novel:is([data-at="1"],[data-at="2"],[data-at="3"]) .her>div{animation:n-walk 1.16s ease-in-out infinite}
 #novel[data-at="1"] .her img{filter:brightness(.74) saturate(.8)}
 #novel[data-at="2"] .her img{filter:brightness(.46) saturate(.7)}
