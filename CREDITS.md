@@ -69,7 +69,7 @@
 
 ## 생전 이야기 영화
 
-- 사람과 옷, 갓난아기: [MakeHuman](https://static.makehumancommunity.org/) (CC0). 천과 강보는 계산해서 입혔고, 그림은 [Blender](https://www.blender.org)로 한 장씩 그린 다음 [Google Flow](https://flow.google)에 넣어 움직이게 했습니다. 떨어진 장화 장면과 공사장 장면 셋은 ChatGPT로 그렸습니다.
+- 사람과 옷, 갓난아기: [MakeHuman](https://static.makehumancommunity.org/) (CC0). 천과 강보는 계산해서 입혔고, 그림은 [Blender](https://www.blender.org)로 한 장씩 그린 다음 [Google Flow](https://flow.google)에 넣어 움직이게 했습니다. 떨어진 장화 장면과 공사장 장면 셋, 복서의 경기 장면과 신문은 ChatGPT로 그렸습니다. 복서가 빈 링에 혼자 서 있는 장면은 게임 속 괴물 모델을 Blender로 그렸습니다.
 - 소리: Freesound [139958](https://freesound.org/s/139958/)(jessepash), [155858](https://freesound.org/s/155858/)(RutgerMuller), [141240](https://freesound.org/s/141240/)(lovretta), [125520](https://freesound.org/s/125520/)(krissyeliot), [154758](https://freesound.org/s/154758/)(jpkweli) (모두 CC0, ESC-50에서)
 - 아이 웃음소리: Freesound [242932](https://freesound.org/s/242932/) "Child Laughing", OBXJohn ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), ESC-50에서). 잘라서 썼습니다.
 - 검은 카드의 글씨: [Song Myung](https://fonts.google.com/specimen/Song+Myung) (SIL OFL 1.1)
