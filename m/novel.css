@@ -10,28 +10,47 @@
 #novel .far img{inset:0;width:100%;height:100%;object-fit:cover}
 #novel .far i{position:absolute;left:83.8%;top:12%;width:64cqh;height:64cqh;margin:-32cqh;border-radius:50%;background:radial-gradient(closest-side,#ffd59a59,#ffb96a21 34%,#ffb96a00);mix-blend-mode:screen;animation:n-lamp 5.3s ease-in-out infinite}
 #novel .rain{inset:0;width:100%;height:100%}
+/* the lights go out one step after the other, and at last it is not a street any more */
+#novel .far [data-n=off],#novel .far [data-n=car]{opacity:0;transition:opacity 1.5s}
+#novel:is([data-bad="1"],[data-bad="2"],[data-bad="3"]) .far [data-n=off]{opacity:1}
+#novel[data-bad="2"] .far [data-n=car]{opacity:.62}
+#novel[data-bad="3"] .far [data-n=car]{opacity:1}
+#novel:not([data-bad="0"]) .far i{opacity:0;animation:none}
+#novel .gloom,#novel .edge{position:absolute;inset:0;pointer-events:none;opacity:0}
+#novel .gloom{background:#010207}
+#novel.flick .gloom{animation:n-out 1.3s linear both}
+@keyframes n-out{0%{opacity:0}5%{opacity:.82}11%{opacity:.12}19%{opacity:.9}24%{opacity:.30}31%{opacity:.94}46%{opacity:.55}50%{opacity:.86}100%{opacity:0}}
+#novel .edge{background:radial-gradient(58% 78% at 53% 42%,#02040b00 34%,#02040bd9 100%);transition:opacity 1.6s}
+#novel[data-bad="1"] .edge{opacity:.62}
+#novel:is([data-bad="2"],[data-bad="3"]) .edge{opacity:.95}
 @keyframes n-drift{from{transform:translate(-.5%,.3%)}to{transform:translate(.5%,-.4%)}}
 @keyframes n-lamp{0%,100%{opacity:.92}43%{opacity:1}47%{opacity:.70}50%{opacity:.98}78%{opacity:.86}}
 
 /* ---------- she */
-#novel .her{position:absolute;left:53.5%;top:-4.9cqh;height:127cqh;aspect-ratio:1400/1720;transform:translateX(calc(-50% + 2.2cqh));opacity:0;transition:opacity 1.1s,transform 1.5s cubic-bezier(.2,.7,.2,1)}
+#novel .her{position:absolute;left:53.5%;top:-4.9cqh;height:127cqh;aspect-ratio:1400/1720;transform-origin:50% 34%;transform:translateX(calc(-50% + 2.2cqh));opacity:0;transition:opacity 1.1s,transform 1.5s cubic-bezier(.2,.7,.2,1)}
 #novel.there .her{opacity:1;transform:translateX(-50%)}
 #novel .her>div{position:absolute;inset:0;transform-origin:50% 100%;animation:n-breath 4.8s ease-in-out infinite}
 #novel .her .p{opacity:0;transition:opacity .12s}
 #novel .her [data-n^=e_]{transition:none}
 #novel .her [data-n=blush]{transition:opacity .9s}
-#novel .her [data-n=over]{transform-origin:50% 3%;animation:n-sway 7.6s ease-in-out infinite alternate}
+#novel .her :is([data-n^=e_x],[data-n^=m_x],[data-n^=pall],[data-n^=wet]){transition:opacity 1.1s}
+#novel.cut .her .p{transition:none}
+#novel.near .her{animation:n-near .75s cubic-bezier(.4,0,.8,.5) both}
+@keyframes n-near{0%{scale:1.04}18%{translate:-.8cqh .4cqh}30%{translate:.9cqh -.5cqh}44%{translate:-.7cqh -.6cqh}58%{translate:1cqh .6cqh}72%{translate:-1.1cqh .2cqh}100%{scale:1.62;translate:0 2cqh}}
+#novel .her :is([data-n=over],[data-n^=wet]){transform-origin:50% 3%;animation:n-sway 7.6s ease-in-out infinite alternate}
 #novel.nod .her{animation:n-nod .46s cubic-bezier(.3,.1,.3,1)}
 @keyframes n-breath{0%,100%{transform:none}45%{transform:translateY(-.10%) scaleY(1.0042)}}
 @keyframes n-sway{from{transform:rotate(-.13deg)}to{transform:rotate(.15deg)}}
 @keyframes n-nod{32%{translate:0 -1.1cqh}66%{translate:0 .2cqh}}
 
-/* ---------- where it is */
-#novel .place{position:absolute;left:max(6cqw,var(--l,0px) + 24px);bottom:14cqh;margin:0;padding:.1em 0 .1em .75em;border-left:2px solid #ffdca8;opacity:0;text-shadow:0 0 1.6cqh #0009,0 1px 2px #000a}
-#novel .place b{display:block;font-size:max(22px,5cqh);line-height:1.3}
-#novel .place span{display:block;font:400 max(13px,2.5cqh)/1.5 NovelS,sans-serif;color:#dfe8f1}
-#novel .place.on{animation:n-place 3.5s both}
-@keyframes n-place{0%{opacity:0;transform:translateX(-1.4cqh)}22%,78%{opacity:1;transform:none}100%{opacity:0}}
+/* ---------- one's own eyes: heavy, open a little, shut again, open */
+#novel .lids{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#novel .lids i{position:absolute;left:-14%;right:-14%;top:50%;bottom:50%;border-radius:50%;box-shadow:0 0 3.4cqh 130cqmax #000}
+#novel:not(.wakes) .lids{background:#000}
+#novel.wakes .lids i{animation:n-lid 3s cubic-bezier(.4,0,.4,1) both}
+#novel.wakes .far{animation:n-focus 3.2s ease-out both}
+@keyframes n-lid{0%{top:50%;bottom:50%}17%{top:35%;bottom:35%}28%{top:49%;bottom:49%}48%{top:17%;bottom:17%}58%{top:30%;bottom:30%}100%{top:-46%;bottom:-46%}}
+@keyframes n-focus{0%,20%{filter:blur(2.4cqh) brightness(.7)}60%{filter:blur(1.3cqh) brightness(.9)}100%{filter:blur(0) brightness(1)}}
 
 /* ---------- how much she likes you: water in a heart */
 #novel .love{position:absolute;right:max(3.2cqw,var(--r,0px) + 16px);top:max(4.4cqh,var(--t,0px) + 10px);width:max(50px,9.4cqh);text-align:center;opacity:0;transition:opacity .5s;filter:drop-shadow(0 2px 6px #0009)}
@@ -43,6 +62,9 @@
 #novel .love .hl{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;opacity:.85}
 #novel .love .lv{transition:transform 1.15s cubic-bezier(.35,.05,.2,1)}
 #novel .love .w1{animation:n-wave 2.7s linear infinite}
+#novel .love .k{opacity:0;transition:opacity 1.2s}
+#novel[data-bad="1"] .love .k{opacity:.5}
+#novel:is([data-bad="2"],[data-bad="3"]) .love .k{opacity:1}
 #novel .love .w2{fill:#d9f4f4;opacity:.5;animation:n-wave 4.1s linear infinite reverse}
 #novel .love i{position:absolute;left:50%;top:-2.6cqh;width:1.7cqh;height:1.7cqh;margin-left:-.85cqh;border-radius:0 50% 50% 50%;background:#bdeaec;transform:rotate(45deg);opacity:0}
 #novel .love.up i{animation:n-fall .5s ease-in both}
@@ -60,8 +82,10 @@
 #novel .box canvas{inset:0;width:100%;height:100%;border-radius:4px}
 #novel .who{position:absolute;left:4.6%;top:0;transform:translateY(-54%);padding:.12em 1.25em .16em;border-radius:3px;font-size:.84em;letter-spacing:.14em;text-indent:.14em;color:#e4f6f6;background:linear-gradient(100deg,#2f5b70,#1d3348 70%);box-shadow:inset 0 1px 0 #ffffff47,0 .5cqh 1.4cqh #0006;opacity:0;transition:opacity .22s}
 #novel .who.on{opacity:1}
+#novel.mine .who{color:#f8ecd9;background:linear-gradient(100deg,#70573f,#37291f 70%)}
 #novel .say{position:absolute;left:5.4%;right:5.4%;top:47%;transform:translateY(-50%);margin:0;word-break:keep-all;color:#dbe3ec;text-shadow:0 1px 3px #000c}
 #novel.hers .say{color:#fff}
+#novel.mine .say{color:#f7ecda}
 #novel .say span{opacity:0;transition:opacity .16s}
 #novel .say span.on{opacity:1}
 #novel .say.runs span{display:inline-block;white-space:pre;transform-origin:50% 20%;animation:n-run 3.6s ease-in forwards}
@@ -78,8 +102,8 @@
 
 /* ---------- what you can answer */
 /* beside her, so that she can be looked at while one thinks about it */
-#novel .pick{position:absolute;right:max(2cqw,var(--r,0px) + 10px);top:41%;transform:translateY(-50%);width:min(35cqw,68cqh);display:grid;gap:max(8px,1.7cqh)}
-#novel .pick button{position:relative;min-height:max(46px,8.4cqh);padding:.35em 1.4em;border:0;font-size:.92em;font-weight:700;line-height:1.4;text-align:center;background:linear-gradient(90deg,#0a122400,#0b1427d6 13%,#0b1427d6 87%,#0a122400);opacity:0;transform:translateX(-2cqh);transition:opacity .35s calc(var(--i)*90ms),transform .45s calc(var(--i)*90ms) cubic-bezier(.2,.7,.2,1),color .15s}
+#novel .pick{position:absolute;right:max(2cqw,var(--r,0px) + 10px);top:43%;transform:translateY(-50%);width:min(35cqw,68cqh);display:grid;gap:max(7px,1.7cqh)}
+#novel .pick button{position:relative;min-height:max(44px,8.4cqh);padding:.35em 1.4em;border:0;font-size:.92em;font-weight:700;line-height:1.4;text-align:center;background:linear-gradient(90deg,#0a122400,#0b1427d6 13%,#0b1427d6 87%,#0a122400);opacity:0;transform:translateX(-2cqh);transition:opacity .35s calc(var(--i)*90ms),transform .45s calc(var(--i)*90ms) cubic-bezier(.2,.7,.2,1),color .15s}
 #novel .pick button::before,#novel .pick button::after{content:"";position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,#cfe4f500,#cfe4f58c 26%,#cfe4f58c 74%,#cfe4f500);transition:background .15s}
 #novel .pick button::before{top:0}#novel .pick button::after{bottom:0}
 #novel .pick.on button{opacity:1;transform:none}
@@ -87,13 +111,18 @@
 #novel .pick:not(.on) button{transition-delay:0s;opacity:0;transform:none}
 #novel .pick:not(.on) button.it{opacity:0;transition:opacity .3s .3s}
 
+#novel.cut .box{transition:none}
+
 /* ---------- what was said before; the real one; the dark */
 #novel .log{position:absolute;inset:0;overflow:auto;padding:9cqh 13cqw;background:#050913ed;opacity:0;pointer-events:none;transition:opacity .25s;font-size:.86em;scrollbar-width:none}
 #novel .log.on{opacity:1;pointer-events:auto}
 #novel .log p{margin:0 0 .9em;padding-left:5em;position:relative;color:#e6ecf2;word-break:keep-all}
 #novel .log b{position:absolute;left:0;color:#9cd0d8}
-#novel .real{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%;opacity:0}
-#novel .real.on{opacity:1}
+#novel .real{position:absolute;inset:0;visibility:hidden}
+#novel .real.on{visibility:visible}
+#novel .real img{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%;opacity:0}
+#novel .real.shake{animation:n-quake .13s linear infinite}
+@keyframes n-quake{0%{transform:scale(1.10) translate(.9%,-.7%) rotate(.5deg)}25%{transform:scale(1.12) translate(-1%,.6%) rotate(-.6deg)}50%{transform:scale(1.10) translate(.5%,1%) rotate(.3deg)}75%{transform:scale(1.13) translate(-.7%,-.9%) rotate(-.4deg)}100%{transform:scale(1.10) translate(.9%,-.7%) rotate(.5deg)}}
 #novel .dark{position:absolute;inset:0;background:#000;opacity:1;pointer-events:none;transition:opacity 1.9s}
 #novel.open .dark{opacity:0}
 #novel.shut .dark{opacity:1!important;transition:opacity 1.3s!important}
@@ -107,7 +136,6 @@
   #novel .box{width:94cqw;height:max(23cqh,168px)}
   #novel .pick{right:3cqw;width:94cqw;top:auto;bottom:calc(max(3.6cqh,var(--b,0px) + 6px) + max(23cqh,168px) + 27px);transform:none;gap:8px}
   #novel .pick button{min-height:48px;padding:.3em 1.2em}
-  #novel .place{bottom:20cqh}
   #novel .log{padding:12cqh 7cqw}
 }
-@media (prefers-reduced-motion:reduce){#novel .far,#novel .her>div,#novel .her [data-n=over]{animation:none}}
+@media (prefers-reduced-motion:reduce){#novel .far,#novel .her>div,#novel .her :is([data-n=over],[data-n^=wet]){animation:none}}

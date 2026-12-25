@@ -18,20 +18,16 @@ def grade(a,E,C):
     Y=c.mean(2,keepdims=True); c=Y+(c-Y)*1.05; w=(ss(760,1180,xx)*.075)[:,:,None]*np.array([1,.70,.42],np.float32); c=1-(1-c)*(1-w); c=1-(1-c)*(1-E[:,:,None]*np.array([1.0,.77,.53],np.float32)*.95); c=1-(1-c)*(1-C[:,:,None]*np.array([.52,.66,.92],np.float32)); o=a.copy(); o[:,:,:3]=np.clip(c,0,1)*255; return o
 def paste(b,a): al=a[:,:,3:4]/255; r=b.copy(); r[:,:,:3]=a[:,:,:3]*al+b[:,:,:3]*(1-al); r[:,:,3:4]=np.maximum(b[:,:,3:4],a[:,:,3:4]+b[:,:,3:4]*(1-al)); return r
 if __name__=='__main__':
-    out=sys.argv[1] if len(sys.argv)>1 else 'out/layers'; os.makedirs(out,exist_ok=True); U=sheet(under); O=sheet(over); w=paste(U,O); E,C=light(w); J={'w':W,'h':H,'p':{}}
-    def save(name,a,crop=True):
-        a=grade(a,E,C); al=a[:,:,3]; ys,xs=np.where(al>2); x0,x1,y0,y1=(max(0,xs.min()-3),min(al.shape[1],xs.max()+4),max(0,ys.min()-3),min(al.shape[0],ys.max()+4)); b=a[y0:y1,x0:x1]; from PIL import Image; Image.fromarray(np.clip(b,0,255).astype(np.uint8),'RGBA').save(f'{out}/{name}.webp',quality=92 if name in('under','over') else 94,alpha_quality=96,method=6,exact=False); J['p'][name]=[round(float(v)/K,1) for v in(x0,y0,x1-x0,y1-y0)]; return a
-    S={'under':save('under',U),'over':save('over',O)}
-    for k in EYES: S['e_'+k]=save('e_'+k,sheet(lambda p:eyes(p,k)))
-    for k in BROWS: S['b_'+k]=save('b_'+k,sheet(lambda p:brows(p,k)))
-    for k in MOUTHS: S['m_'+k]=save('m_'+k,sheet(lambda p:lips(p,k)))
-    S['blush']=save('blush',sheet(blush)); json.dump(J,open(f'{out}/her.json','w')); print({f:os.path.getsize(f'{out}/{f}')//1024 for f in sorted(os.listdir(out))})
-    def pose(e,b,m,bl=0):
-        r=S['under']
-        if bl: r=paste(r,S['blush'])
-        for k in('b_'+b,'e_'+e,'m_'+m,'over'): r=paste(r,S[k])
-        return r
-    B=np.zeros((int(H*K),int(W*K),3),np.float32)+np.array([46,52,74],np.float32); V=[]
-    for q in(('open','calm','shut'),('wide','up','o'),('soft','calm','smile',1),('away','sad','sad'),('happy','up','smile',1),('half','calm','a')):
-        r=pose(*q); al=r[:,:,3:4]/255; V.append((r[:,:,:3]*al+B*(1-al))[:,:,::-1])
-    cv2.imwrite('out/w3.jpg',np.clip(V[0],0,255).astype(np.uint8),[1,93]); F=[np.clip(v[130:800,360:1040],0,255).astype(np.uint8) for v in V]; cv2.imwrite('out/w3f.jpg',np.vstack([np.hstack(F[:3]),np.hstack(F[3:])]),[1,92])
+    from hair import STYLE,face_; from wrong import pall,eyes_,lips_,wet_; from PIL import Image
+    out=sys.argv[1] if len(sys.argv)>1 else 'out/layers'; os.makedirs(out,exist_ok=True); [os.remove(f'{out}/{f}') for f in os.listdir(out)]; J={'w':W,'h':H,'p':{}}; S={}
+    def save(name,f,E,C,q=94):
+        a=grade(sheet(f),E,C); al=a[:,:,3]; ys,xs=np.where(al>2); x0,x1,y0,y1=(max(0,xs.min()-3),min(al.shape[1],xs.max()+4),max(0,ys.min()-3),min(al.shape[0],ys.max()+4)); Image.fromarray(np.clip(a[y0:y1,x0:x1],0,255).astype(np.uint8),'RGBA').save(f'{out}/{name}.webp',quality=q,alpha_quality=96,method=6,exact=False); J['p'][name]=[round(float(v)/K,1) for v in(x0,y0,x1-x0,y1-y0)]; S[name]=a
+    for n,st in(('s','a'),('w','b')):   # straight, waves
+        bk,fr,fl,sh=STYLE[st]; und=lambda p:(head(p,lambda:bk(p)),torso(p,lambda:body(p)),head(p,lambda:face_(p,st))); ov=lambda p:head(p,lambda:(fr(p),fl(p))); E,C=light(paste(sheet(und),sheet(ov))); save('under_'+n,und,E,C,90); save('over_'+n,ov,E,C,90); [save(f'wet{k}_{n}',lambda p:wet_(p,k,st),E,C,90) for k in(2,3)]
+        if n=='s': common=(E,C)
+    for k in EYES: save('e_'+k,lambda p:eyes(p,k),*common)
+    for k in BROWS: save('b_'+k,lambda p:brows(p,k),*common)
+    for k in MOUTHS: save('m_'+k,lambda p:lips(p,k),*common)
+    save('blush',blush,*common)
+    for k in(1,2,3): save(f'pall{k}',lambda p:pall(p,k),*common,86); save(f'e_x{k}',lambda p:eyes_(p,k),*common,90); save(f'm_x{k}',lambda p:lips_(p,k),*common,90)
+    json.dump(J,open(f'{out}/her.json','w')); print({f:os.path.getsize(f'{out}/{f}')//1024 for f in sorted(os.listdir(out))},sum(os.path.getsize(f'{out}/{f}') for f in os.listdir(out))//1024,'KB')

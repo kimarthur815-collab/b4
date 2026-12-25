@@ -24,9 +24,9 @@ def skin(p):
         p.oval(704,566,4.4,8,'#ffffff',.55,2.6); p.oval(X,392,70,40,'#fff8f2',.35,20)
     p.inside(FACE,f)
 def nose(p):
-    p.ink(cr([(712,556),(717,574),(716,588),(706,596)]),[0,1.2,2.6,1.0],SK['line'],.50); p.fill(cr([(690,598),(700,602),(712,598),(702,606)],10,True),SK['deep'],.55,1.5); p.ink(cr([(687,596),(692,600),(697,600)]),[0,2.0,0],SK['line'],.55)
+    p.ink(cr([(712,566),(716,578),(715,589),(707,595)]),[0,1.0,2.0,.8],SK['line'],.36); p.fill(cr([(692,598),(701,601),(711,598),(702,605)],10,True),SK['deep'],.45,1.5); p.ink(cr([(690,597),(694,600),(698,600)]),[0,1.6,0],SK['line'],.42)
 # ---------- the eyes. e: how far open, 1 is as she looks at you; w: wide with surprise; s: lower lid pushed up by a smile
-def eye(p,side,e=1.0,look=(0,0),s=0.0,wide=0.0):
+def eye(p,side,e=1.0,look=(0,0),s=0.0,wide=0.0,dead=0):
     M=(lambda P:np.asarray(P,float)+[0,0]) if side>0 else flip
     ox,oy=755,488       # inner corner
     A=lambda P:M([(ox+x,oy+y) for x,y in P]); k=e+.16*wide
@@ -39,7 +39,13 @@ def eye(p,side,e=1.0,look=(0,0),s=0.0,wide=0.0):
         for a,b in (((84,23),(94,36)),((94,16),(108,27)),((70,29),(76,40))) if s<.5 else (((92,14),(106,10)),((97,18),(110,22))): p.ink(cr(A([a,((a[0]+b[0])/2+1,(a[1]+b[1])/2+2),b])),[4,2.4,0],'#33222a')
         p.ink(cr(A([(10,0),(40,8),(74,6),(98,-2)] if s<.5 else [(12,-10),(44,-20),(76,-15),(98,-2)])),[0,2.2,2.2,0],SK['line'],.5); return
     E=join(U,L); cx,cy=A([(47+look[0],-1+look[1]+2*(1-e))])[0]
+    def gone():
+        if dead==1:
+            p.fill(E,'#d9dde2'); rx,ry=21,25; p.oval(cx,cy,rx+2,ry+2,'#8d98a2',.55,4); p.oval(cx,cy,rx,ry,None,1,0,None,down(cy-ry,cy+ry,[(0,'#39424b',1),(.5,'#5d6a70',1),(1,'#9aa9a8',1)])); p.oval(cx,cy,rx,ry*.99,'#20262c',.0); p.oval(cx,cy,5.2,6.2,'#0b0c10'); p.fill(join(U,(U+[0,19])[::-1]),'#262233',.62,4)
+        else:
+            p.fill(E,'#0c090f'); p.oval(cx,cy,17,20,'#d5e2e0',.95,.8); p.oval(cx,cy,12.5,15,'#0c090f',1,1.4); p.oval(cx,cy,3.0,3.8,'#f3fbf8',1,.6); p.oval(cx,cy,24,28,'#9fb4b4',.16,5); p.fill(join(U,(U+[0,12])[::-1]),'#000000',.6,3)
     def f():
+        if dead: return gone()
         p.fill(E,'#f3eff1'); p.oval(*A([(-1,11)])[0],7,6,'#e59a9c',.8,2.2); 
         # the iris: dark above, glowing below, like deep water
         rx,ry=(27.5-2.5*wide,33.5-3*wide)
@@ -70,9 +76,9 @@ def brow(p,side,raise_=0.0,worry=1.0):
 def mouth(p,kind='shut'):
     y=646
     if kind in('shut','smile','sad'):
-        c={'shut':0,'smile':-6.5,'sad':4.5}[kind]; w=33 if kind!='smile' else 37
+        c={'shut':0,'smile':-6.5,'sad':4.5}[kind]; w=29 if kind!='smile' else 35
         p.fill(cr([(X-w*.62,y+1),(X,y+4),(X+w*.62,y+1),(X+w*.42,y+15),(X,y+19),(X-w*.42,y+15)],12,True),'#e48f8f',.42,4); p.fill(cr([(X-w*.7,y),(X-12,y-7),(X,y-4),(X+12,y-7),(X+w*.7,y),(X,y+3)],12,True),'#d98084',.40,2)
-        L=cr([(X-w,y+c),(X-w*.55,y+1.5),(X-10,y),(X,y+2.4),(X+10,y),(X+w*.55,y+1.5),(X+w,y+c)]); p.ink(L,[1.2,3.2,2.6,3.6,2.6,3.2,1.2],'#7d3b45',.95)
+        L=cr([(X-w,y+c),(X-w*.52,y+1.9+c*.10),(X-8,y+1.0),(X,y+2.0),(X+8,y+1.0),(X+w*.52,y+1.9+c*.10),(X+w,y+c)]); p.ink(L,[.8,2.6,2.5,3.1,2.5,2.6,.8],'#7d3b45',.95)
         p.oval(X+2,y+12,11,3.0,'#ffffff',.70,1.5); p.ink(cr([(X-14,y+24),(X,y+27),(X+14,y+24)]),[0,2.4,0],SK['deep'],.60)
     else:
         w,h={'a':(23,15),'o':(14,16),'e':(30,10)}[kind]

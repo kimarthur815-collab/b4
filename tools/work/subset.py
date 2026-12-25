@@ -3,7 +3,7 @@ import re,glob,subprocess,sys,os,json
 from fontTools.ttLib import TTFont
 from fontTools import subset
 R='/home/claude/b4-no-exit/'; B='fonts/node_modules/@fontsource/gothic-a1/files/gothic-a1-'; O='ui/'
-txt=''.join(open(f,encoding='utf8').read() for f in glob.glob(R+'m/*.js')+[R+'index.html']); used=set(re.findall('[가-힣ㄱ-ㅣ]',txt))
+txt=''.join(open(f,encoding='utf8').read() for f in glob.glob(R+'m/*.js')+[R+'index.html'] if not f.endswith('novel.js')); used=set(re.findall('[가-힣ㄱ-ㅣ]',txt))
 # everything recorded voices say, too
 for f in ('calls','lift'): 
     j=json.load(open(R+f'm/d/{f}.json')); used|=set(re.findall('[가-힣]',json.dumps({k:(v.get('c') if isinstance(v,dict) else '') for k,v in j.items()},ensure_ascii=False)))

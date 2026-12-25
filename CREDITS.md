@@ -82,7 +82,7 @@
 ## 비주얼노벨 장면
 
 - 사람과 거리는 직접 그렸습니다. 사람은 코드로 한 획씩, 거리는 [Blender](https://www.blender.org)로 만들어 붓질한 그림처럼 바꿨습니다.
-- 글씨: [Gowun Batang](https://fonts.google.com/specimen/Gowun+Batang), [Gowun Dodum](https://fonts.google.com/specimen/Gowun+Dodum) (SIL OFL 1.1). 쓰는 글자만 남겼습니다. 빗소리는 소리 파일 없이 게임이 만들어 냅니다.
+- 글씨: [Gowun Batang](https://fonts.google.com/specimen/Gowun+Batang), [Gowun Dodum](https://fonts.google.com/specimen/Gowun+Dodum) (SIL OFL 1.1). 쓰는 글자만 남겼습니다. 빗소리는 소리 파일 없이 게임이 만들어 내고, 비명은 위 젖은 여자 목소리입니다.
 
 ## 바깥 풍경 (CC0)
 

@@ -178,7 +178,9 @@ MOUTHS=('shut','smile','sad','a','o','e')
 def under(p,c=None):
     head(p,lambda:back_hair(p)); torso(p,lambda:body(p)); head(p,lambda:(skin(p),face_shadow(p),outline(p),nose(p)))
 def over(p): head(p,lambda:(front_hair(p),loose(p),tears(p)))
-def eyes(p,k): head(p,lambda:[eye(p,sd,**EYES[k]) for sd in(-1,1)])
+def big(p,sd,f,kx=1.13,ky=1.17):
+    x=700+sd*102; p.c.save(); p.c.translate(x,489); p.c.scale(kx,ky); p.c.translate(-x,-489); f(); p.c.restore()
+def eyes(p,k): head(p,lambda:[big(p,sd,lambda:eye(p,sd,**EYES[k])) for sd in(-1,1)])
 def brows(p,k): head(p,lambda:[brow(p,sd,*BROWS[k]) for sd in(-1,1)])
 def lips(p,k): head(p,lambda:mouth(p,k))
 def blush(p): head(p,lambda:p.inside(FACE,lambda:[(p.oval(X+s*116,562,62,28,'#f0777c',.34,14),p.oval(X+s*118,560,34,13,'#ef6a72',.20,8)) for s in(-1,1)]+[p.oval(701,584,34,10,'#ef7a7c',.16,9)]))

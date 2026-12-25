@@ -8,13 +8,12 @@ export function dev(app){
   const open_=()=>{ RUN.dev=true; RUN.ring=true; return coming??=(async()=>{ while(!app.came||!app.BO.C||!app.BO.dressed) await wait(.2); await app.hidden(); ready=true; paint(); })(); };
   const clear=()=>{ for(const b of [...HU().list]) HU().gone(b,'by hand'); };
   const play=who=>{ if(HU().scene) return; G().hold=true; app.release?.(); G().bout(who,clear); };
+  const drawn=h=>{ if(!app.novel?.ready) return say('지금은 열 수 없어'); app.novel.hair=h; play('woman'); };
   const call=who=>{ const r=HU().ask(who); if(r==='narrow') say('여긴 너무 좁아. 조금 더 걸어가자'); };
   const floor=async n=>{ const f=$('floor'), g=G(); f.className='cut on'; f.innerHTML=''; g.hold=g.dark=true; app.veil(1); g.veil=0; try{ clear(); RUN.lv=n; M.setSeed(RUN.seed,n); app.marks.fresh(); app.fresh(); g.enter(false); await wait(.05); await app.light(); }catch(e){ console.error(e); } g.dark=false; app.lift?.doors(); f.className='wake'; g.hold=false; setTimeout(()=>{ if(!g.hold){ f.innerHTML=''; f.className=''; } },1500); };
-  // nothing of it is walked through. only the list goes away: for as long as it lasts everything else is seen to over there
-  const shut=()=>{ U.on=false; box.classList.remove('on'); if(word) word.textContent='개발자'; }, drawn=async()=>{ if(!ready) return; shut(); try{ await (await import('./novel.js')).novel(app).play(); }catch(e){ console.error(e); U.on=true; U.close(); } };
   const flip=(k,get,set)=>({k,get,run:()=>{ set(!get()); paint(); },stay:true});
   const LIST=[
-    ['게임',[['리듬 게임 (기는 것)',()=>play('crawler')],['딸 찾기 (경비원)',()=>play('guard')],['무궁화 꽃 (긴 사람)',()=>play('long')],['복싱 (복서)',()=>play('boxer')],['비주얼노벨 한 장면 (젖은 여자)',{run:drawn,stay:true}]]],
+    ['게임',[['리듬 게임 (기는 것)',()=>play('crawler')],['딸 찾기 (경비원)',()=>play('guard')],['무궁화 꽃 (긴 사람)',()=>play('long')],['복싱 (복서)',()=>play('boxer')],['비주얼노벨 생머리 (젖은 여자)',()=>drawn('s')],['비주얼노벨 웨이브 (젖은 여자)',()=>drawn('w')]]],
     ['물건',[['망치',()=>G().mine(()=>app.hammer.give())],['눈부신 손전등',()=>G().mine(()=>app.burst.give())],['메두사 머리',()=>G().mine(()=>app.gorgon.give())],['글러브',()=>G().mine(()=>app.fists.give('boxer'))]]],
     ['괴물',[...KINDS.map(k=>[k.name,()=>call(k.id)]),['복서',()=>call('boxer')]]],
     ['일',[['저절로 깜빡이는 차',()=>{ if(!app.flash.start()) say('앞에 차가 보이는 데서 다시 해 보자'); }],['거울 속 사람',()=>{ app.round.soon(); say('다음 볼록거울에 서 있을 거야'); }]]],
@@ -26,7 +25,7 @@ export function dev(app){
   function show(){ if(!touch||word||!may()) return; word=document.createElement('button'); word.id='devb'; word.type='button'; word.textContent='개발자'; word.addEventListener('click',()=>{ snd.wake(); snd.click(); U.toggle(); }); $('stage').append(word); }
   U.unlock=()=>{ try{ localStorage.setItem(KEY,'1'); }catch(e){} show(); };
   U.open=()=>{ const g=G(); if(U.on||!g||app.book.mode==='first'||HU().scene||app.hide?.moving()) return false; if(app.book.on) app.book.close(); if(g.hold) return false; open_(); if(!box) build(); U.on=true; app.release?.(); app.freeMouse?.(); g.hold=g.read=true; app.phone?.wait?.(true); document.body.classList.add('reading'); paint(); box.classList.add('on'); if(word) word.textContent='닫기'; return true; };
-  U.close=()=>{ if(!U.on) return; shut(); G().hold=G().read=false; app.phone?.wait?.(false); document.body.classList.remove('reading'); app.catchMouse?.(true); };
+  U.close=()=>{ if(!U.on) return; U.on=false; box.classList.remove('on'); if(word) word.textContent='개발자'; G().hold=G().read=false; app.phone?.wait?.(false); document.body.classList.remove('reading'); app.catchMouse?.(true); };
   // on the first screen it starts the game as well, and is there as soon as one stands in the elevator
   U.toggle=()=>{ if(U.on) return U.close(); const first=app.book.mode==='first', quit=G()?.quit; if(!first&&!quit) return U.open(); if(want) return; want=true; /* in the middle of a game: out of it, and back to the list */ if(first) app.book.start?.(0); else { if(app.book.on) app.book.close(); quit(); } const t=setInterval(()=>{ if(U.open()){ want=false; clearInterval(t); } },250); };
   addEventListener('keydown',e=>{ const f1=e.key==='F1'||e.code==='F1'; if(f1?!may():!(U.on&&e.code==='Escape')) return; e.preventDefault(); e.stopImmediatePropagation(); if(!e.repeat) f1?U.toggle():U.close(); },{capture:true});

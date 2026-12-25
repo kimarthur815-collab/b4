@@ -48,8 +48,8 @@ export function statues(app,G){
     if(['line','hark','look','back'].includes(m)){ const a=(me.x-A.cx)*A.dx+(me.z-A.cz)*A.dz, b=Math.abs((me.x-A.cx)*A.dz-(me.z-A.cz)*A.dx); if(a>A.L+3||b>4.2){ U.lost=true; set('moved'); } }
     // whoever runs is heard, also between two lines
     U.heard=m!=='line'&&m!=='back'?0:v>2.3?U.heard+dt:Math.max(0,U.heard-dt*2);
-    if(m==='dark'){ if(t>.9){ out(0); G.say(TELL[0],4); U.wait=2.2; set('wait'); } }
-    else if(m==='wait'){ app.stuck=.1; if(t>U.wait) begin(); }
+    if(m==='dark'){ if(t>.9){ out(0); /* where one is comes before what one has to do */ U.tell=G.new?2.7:0; G.say(U.tell?'아까 거기가 아니야… 저 끝에 누가 서 있어':TELL[0],U.tell||4); U.wait=2.2+U.tell; set('wait'); } }
+    else if(m==='wait'){ app.stuck=.1; if(U.tell&&t>U.tell){ U.tell=0; G.say(TELL[0],4); } if(t>U.wait) begin(); }
     else if(m==='line'){ app.stuck=0; while(U.n<10&&t>=U.at[U.n]) syl(U.n++); if(near) return meet(); if(U.heard>.18){ el.className='hark'; snd.one('inhale',f.x,f.z,1.5,.7,14); set('hark'); } else if(t>U.last) look(); }
     else if(m==='hark'){ if(near) return meet(); if(t>HARK[hard()]) look(true); }
     else if(m==='look'){ U.head+=(1-U.head)*k; if(near&&v<.3&&t>.5) return meet(); if(t>SEES[hard()]+(U.round||U.turns>1?0:.25)&&moves()) caught(moves()); /* the very first time he is slow to notice */ else if(U.peer&&t>.9) come(); else if(t>U.T0){ el.className='seen off'; snd.crack(f.x,f.z,1.1); set('back'); } }
