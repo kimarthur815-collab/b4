@@ -13,7 +13,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.connect_over_cdp('http://127.0.0.1:9333'); pg=[q for c in b.contexts for q in c.pages if '810' in q.url][-1]; pg.on('pageerror',lambda e:print('[e]',str(e)[:300])); pg.on('console',lambda m:print('[c]',m.text[:300]) if m.type in('error','warning') else None); await pg.evaluate("r=>{ window.__used=0; window.__rival=r; }",eval(os.environ.get('RIVAL','None'))); print(await pg.evaluate(INIT,[who,js,float(os.environ.get('DIST','8.5'))]))
         async def shot(cut=None):
-            a=cv2.imdecode(np.frombuffer(await pg.screenshot(type='jpeg',quality=92),np.uint8),1); h,w=a.shape[:2]
+            await asyncio.sleep(float(os.environ.get('WAIT','0'))); a=cv2.imdecode(np.frombuffer(await pg.screenshot(type='jpeg',quality=92),np.uint8),1); h,w=a.shape[:2]
             if cut: a=a[:,int(w*.5-h*.46):int(w*.5+h*.46)]; V.append(cv2.resize(a,(430,round(430*a.shape[0]/a.shape[1])),interpolation=cv2.INTER_AREA))
             else: V.append(cv2.resize(a,(BIG,round(BIG*h/w)),interpolation=cv2.INTER_AREA))
         H=.62 if who=='crawler' else 1.15; U=1.45 if who=='crawler' else 1.62

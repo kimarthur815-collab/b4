@@ -7,6 +7,6 @@ async def main():
     V=[]
     async with async_playwright() as p:
         b=await p.chromium.connect_over_cdp('http://127.0.0.1:9333'); pg=[q for c in b.contexts for q in c.pages if '810' in q.url][-1]; pg.on('pageerror',lambda e:print('[e]',str(e)[:300])); print(await pg.evaluate(INIT,{}))
-        for q in [[900,False,'line',2],[60,False,'line',4],[25,True,'line',4],[30,True,'line',7],[60,True,'line',10],[60,False,'look',0],[26,False,'',0]]: print(await pg.evaluate(STEP,q)); await asyncio.sleep(.25); V.append(cv2.resize(cv2.imdecode(np.frombuffer(await pg.screenshot(type='jpeg',quality=92),np.uint8),1),(840,472),interpolation=cv2.INTER_AREA))
+        for q in [[900,False,'line',2],[60,False,'line',4],[25,True,'line',4],[30,True,'line',7],[60,True,'line',10],[60,False,'look',0],[26,False,'',0]]: print(await pg.evaluate(STEP,q)); await asyncio.sleep(.25); V.append(cv2.resize(cv2.imdecode(np.frombuffer(await pg.screenshot(type='jpeg',quality=92),np.uint8),1),(960,540),interpolation=cv2.INTER_AREA))
     V+=[np.zeros_like(V[0])]*(-len(V)%3); cv2.imwrite(sys.argv[1],np.vstack([np.hstack(V[i:i+3]) for i in range(0,len(V),3)]),[1,88])
 asyncio.run(main())

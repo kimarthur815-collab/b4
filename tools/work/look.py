@@ -9,7 +9,7 @@ async def main():
         b=await p.chromium.connect_over_cdp('http://127.0.0.1:9333'); pg=[q for c in b.contexts for q in c.pages if '810' in q.url][-1]; pg.on('pageerror',lambda e:print('[e]',str(e)[:300])); pg.on('console',lambda m:print('[c]',m.text[:300]) if m.type in('error','warning') else None)
         for it in L:
             print(it,await pg.evaluate(INIT,['guard','',9])); await pg.evaluate("it=>{ const g=window.__game,a=g.app; for(const b of [...a.HU.list]) a.HU.gone(b,'x'); window.__tt=0; a.G.mine(()=>it==='fists'?a.fists.give('boxer'):a[it].give()); }",it)
-            for t in ts: print('  ',await pg.evaluate(GO,[t])); a=cv2.imdecode(np.frombuffer(await pg.screenshot(type='jpeg',quality=92),np.uint8),1); h,w=a.shape[:2]; V.append(cv2.resize(a,(BIG,round(BIG*h/w)),interpolation=cv2.INTER_AREA))
+            for t in ts: await asyncio.sleep(.1); print('  ',await pg.evaluate(GO,[t])); await asyncio.sleep(.7); a=cv2.imdecode(np.frombuffer(await pg.screenshot(type='jpeg',quality=92),np.uint8),1); h,w=a.shape[:2]; V.append(cv2.resize(a,(BIG,round(BIG*h/w)),interpolation=cv2.INTER_AREA))
     while len(V)%C: V.append(np.zeros_like(V[0]))
     cv2.imwrite(out,np.vstack([np.hstack(V[i:i+C]) for i in range(0,len(V),C)]),[1,90])
 asyncio.run(main())
