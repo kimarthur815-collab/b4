@@ -79,6 +79,11 @@
 - 망치와 쇠파이프, 판때기, 사슬, 발 구르는 소리: Freesound [75338](https://freesound.org/s/75338/)(Neotone), [415559](https://freesound.org/s/415559/), [415578](https://freesound.org/s/415578/), [415581](https://freesound.org/s/415581/)(hullum), [262516](https://freesound.org/s/262516/)(Stereo surgeon), [100051](https://freesound.org/s/100051/)(menegass), [4832](https://freesound.org/s/4832/)(Zajo) (모두 CC0, [Sonic Pi](https://github.com/sonic-pi-net/sonic-pi)에서). 높낮이와 길이를 바꿔 썼습니다.
 - 낮은 줄 소리: Salamander Grand Piano, Alexander Holm ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)). 낮추고 잘라서 썼습니다.
 
+## 비주얼노벨 장면
+
+- 사람과 거리는 직접 그렸습니다. 사람은 코드로 한 획씩, 거리는 [Blender](https://www.blender.org)로 만들어 붓질한 그림처럼 바꿨습니다.
+- 글씨: [Gowun Batang](https://fonts.google.com/specimen/Gowun+Batang), [Gowun Dodum](https://fonts.google.com/specimen/Gowun+Dodum) (SIL OFL 1.1). 쓰는 글자만 남겼습니다. 빗소리는 소리 파일 없이 게임이 만들어 냅니다.
+
 ## 바깥 풍경 (CC0)
 
 결말의 새벽 사진은 Poly Haven의 [Learner Park](https://polyhaven.com/a/learner_park)(Greg Zaal)에서 한쪽을 잘라 썼습니다.
