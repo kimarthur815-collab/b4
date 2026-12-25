@@ -4,11 +4,11 @@
 import {add,about,qrot,qmul,qinv} from './bodies.js';
 import {chant,SR} from './chant.js';
 const LINE=['무','궁','화 ','꽃','이 ','피','었','습','니','다'], BEAT=[.34,.34,.60,.34,.64,.27,.27,.27,.27,.40], TONE=[1,1,1.10,1.24,1.10,1,1,1.10,1,.80];
-const TELL=['무궁화 꽃이야… 돌아볼 때 움직이면 끝이야. 뛰면 말이 빨라져','없어졌어… 저기 또 있어. 이번엔 고개도 돌리면 안 돼','또 저기야… 불이 꺼져도 말할 때만 가자'];
+const TELL=['무궁화 꽃이야… 돌아보기 전에 멈춰야 해. 뛰면 말이 빨라져','없어졌어… 저기 또 있어. 이번엔 고개도 돌리면 안 돼','또 저기야… 불이 꺼져도 말할 때만 가자'];
 export function statues(app,G){
   const {M,me,cam,BO,snd,$}=app, H=M.H, U={on:false,log:[]}, rand=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), ss=(a,b,x)=>{ const t=clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); }, wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)), hard=()=>app.hard?.id??1, eye=()=>[cam.x,cam.y,cam.z], speed=()=>Math.hypot(me.vx,me.vz);
-  // easy, as it is, hard: how long it takes until he really sees, how long a syllable takes him when he has heard somebody run, how far the head may turn, how long he looks into a face
-  const LOUD=1.3, SEES=[.80,.62,.46], RUSH=[.15,.12,.095], HEAD=[.060,.045,.035], STARE=[2.0,2.6,3.2], STOP=1.25;
+  // easy, as it is, hard: how long after he has begun to turn one has to have come to rest (one slides for a quarter of a second: whoever only lets go when he sees him turn is too late), how long a syllable takes him when he has heard somebody run, how far the head may turn, how long he looks into a face
+  const LOUD=1.3, SEES=[.50,.36,.26], RUSH=[.15,.12,.095], HEAD=[.060,.045,.035], STARE=[2.0,2.6,3.2], STOP=1.25;
   const V=U.voice=chant(snd); let W=null, A=null, f=null, F=null, t=0, el=null, foot=0; const note=(...a)=>{ U.log.push([+U.T.toFixed(1),...a]); if(U.log.length>60) U.log.shift(); }, set=m=>{ U.m=m; t=0; note(m); }, buzz=p=>{ try{ navigator.vibrate?.(p); }catch(e){} };
   // a wall or a pillar with a long free way in front of it, not far from here. not where he has stood already, and not under one of the round mirrors. where everything is narrow a shorter way has to do
   function lane(){ const N=app.HU.net, F=app.HU.player(), g=N.G, x0=Math.round(me.x/g)*g, z0=Math.round(me.z/g)*g, ok=(x,z)=>N.free(F,x,z)&&N.free(F,x+.5,z+.5)&&N.free(F,x-.5,z-.5)&&N.free(F,x+.5,z-.5)&&N.free(F,x-.5,z+.5);
@@ -30,9 +30,9 @@ export function statues(app,G){
   function voice(){ if(!W) return; W.at(f.x,f.z); const q=t-W.t0; if(U.m!=='line'){ if(!['look','back'].includes(U.m)){ W.cut(.06); W=null; } return; } if(q>0&&q<W.long-.05){ const e=W.heard()-q, d=Math.abs(e); if(d>.4) W.from(q); else W.pace(d<.04?1:clamp(1-(e-.04*Math.sign(e))*2.2,.55,1.3)); } }
   // he has heard somebody run
   function rush(){ const b=RUSH[hard()], s=Math.max(t+.05,U.n?0:.30); for(let n=U.n;n<10;n++){ U.at[n]=s+(n-U.n)*b; U.len[n]=b; } if(U.n<10) talk(U.n); U.last=s+(10-U.n)*b+.05; U.quick=1; el.className='quick'; if(!W) snd.one('inhale',f.x,f.z,1.5,1.1,14); note('hears you run',U.n); if(!U.heed){ U.heed=1; G.say('뛰는 소리를 들었어. 말이 빨라졌어!',2.2); } }
-  function look(long){ set('look'); U.eyes=null; U.side=Math.random()<.5?1:-1; U.T0=long?rand(2.2,3.2):rand(1.5,2.7); U.peer=U.round>1&&U.peers<2&&D()>2.4&&(U.turns===2||Math.random()<.35); el.className='seen'; dark(false); snd.crack(f.x,f.z,2.0); snd.one('bone0',f.x,f.z,1.5,.8,16); buzz(30); }
-  // who moves now? a step, and from the second round on also a turn of the head
-  function moves(){ U.eyes??=[me.ty,me.tp]; return speed()>.30?'step':U.round&&(Math.abs(me.ty-U.eyes[0])>HEAD[hard()]||Math.abs(me.tp-U.eyes[1])>HEAD[hard()])?'turn':''; }
+  function look(long){ set('look'); U.sees=U.T+SEES[hard()]+(U.round||U.turns>1?0:.12); /* the very first time he is a little slower to notice */ U.eyes=null; U.side=Math.random()<.5?1:-1; U.T0=long?rand(2.2,3.2):rand(1.5,2.7); U.peer=U.round>1&&U.peers<2&&D()>2.4&&(U.turns===2||Math.random()<.35); el.className='seen'; dark(false); snd.crack(f.x,f.z,2.0); snd.one('bone0',f.x,f.z,1.5,.8,16); buzz(30); }
+  // who moves now? a step, and from the second round on also a turn of the head. whoever has let go in time may come to rest, but nobody creeps
+  function moves(){ U.eyes??=[me.ty,me.tp]; return speed()>.06+.24*Math.exp(-7*(U.T-U.sees))?'step':U.round&&(Math.abs(me.ty-U.eyes[0])>HEAD[hard()]||Math.abs(me.tp-U.eyes[1])>HEAD[hard()])?'turn':''; }
   function caught(why){ U.lost=false; U.strikes++; U.close=D()<2.4; snd.sting(f.x,f.z); buzz([60,40,120]); row().textContent=why==='turn'?'고개 돌렸어':'움직였어'; el.className='seen'; note('caught',why,+speed().toFixed(2),U.round+1); set('moved'); }
   // ---------- how he stands: long arms up on the pillar, the face between them. only the head comes round
   const up=k=>{ const {cx,cz,dx,dz,yaw}=A, rx=Math.cos(yaw), rz=Math.sin(yaw); for(const [S,q] of [['Left',-1],['Right',1]]) f.reach(S+'Arm',S+'ForeArm',S+'Hand',f.in([cx+dx*.05+rx*q*.20,2.02,cz+dz*.05+rz*q*.20]),add(f.at(S+'Arm'),[.1,-.3,q*.6]),k); };
@@ -59,7 +59,7 @@ export function statues(app,G){
     if(m==='dark'){ if(t>.9){ out(0); /* where one is comes before what one has to do */ U.tell=G.new?2.7:0; G.say(U.tell?'아까 거기가 아니야… 저 끝에 누가 서 있어':TELL[0],U.tell||4); U.wait=2.2+U.tell; set('wait'); } }
     else if(m==='wait'){ app.stuck=.1; if(U.tell&&t>U.tell){ U.tell=0; G.say(TELL[0],4); } if(t>U.wait) begin(); }
     else if(m==='line'){ app.stuck=0; while(U.n<10&&t>=U.at[U.n]) syl(U.n++); if(near) return meet(); if(U.heard>.18&&!U.quick) rush(); if(t>U.last) look(U.quick); }
-    else if(m==='look'){ U.head+=(1-U.head)*k; if(near&&v<.3&&t>.5) return meet(); if(t>(U.quick?Math.min(.64,SEES[hard()]):SEES[hard()])+(U.round||U.turns>1?0:.25)&&moves()) caught(moves()); /* the very first time he is slow to notice */ else if(U.peer&&t>.9) come(); else if(t>U.T0){ el.className='seen off'; snd.crack(f.x,f.z,1.1); set('back'); } }
+    else if(m==='look'){ U.head+=(1-U.head)*k; if(near&&v<.3&&t>.5) return meet(); if(U.T>U.sees&&moves()) caught(moves()); else if(U.peer&&t>.9) come(); else if(t>U.T0){ el.className='seen off'; snd.crack(f.x,f.z,1.1); set('back'); } }
     else if(m==='come'){ if(moves()) caught(moves()); else { const W=U.walk; if(Math.hypot(me.x-W.x,me.z-W.z)<STOP+.06) W.there=(W.there||0)+dt; if(W.there>.4){ snd.crack(f.x,f.z,1.5); snd.one('breath',f.x,f.z,1.1,.8,4); set('stare'); } } }
     else if(m==='stare'){ U.stare+=dt; if(moves()) caught(moves()); else { if(U.stare>1.9&&!U.crk){ U.crk=1; snd.crack(f.x,f.z,1.2); } if(U.stare>1.1+STARE[hard()]) leave(); } }
     else if(m==='back'){ U.head*=1-k; if(near) return meet(); if(t>U.rest){ U.head=0; U.rest=.5; begin(); } }
