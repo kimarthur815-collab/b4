@@ -1,0 +1,7 @@
+// do the guide lamps stay on, and do they go out when the elevator goes somewhere else? does it get easier after two captures?
+(async()=>{ const g=window.__game,{app,G,me,M,HU,walk,HERE}=g, U=app.lift, dt=1/30, P=window.__P||{}, out=[]; const b=document.querySelector(`[data-set=hard] button[data-v="${P.hard}"]`); app.book.on=true; b.click(); app.book.on=false; HU.mode='off'; G.begin(); let now=0; const run=(s,f)=>{ for(let k=0;k<s*30;k++){ now+=dt; g.look(); walk(dt); G.step(dt); app.around(Math.floor(me.x/M.H),Math.floor(me.z/M.H)); if(f&&f()) return +(k*dt).toFixed(1); } return -1; };
+ run(4); G.key(); await new Promise(r=>setTimeout(r,500)); out.push(['level',app.hard.name,'lamps on',!!app.guide.on,'life',app.guide.on?.life]); const t=run(90,()=>!app.guide.on); out.push(['out after',t,'s (-1: still on after 90)']);
+ if(app.guide.on){ U.at.to=0; U.at.gone=true; const q=run(12,()=>!app.guide.on); out.push(['the doors shut in the face: lamps out after',q,'log',U.log.slice(-3).map(l=>l.join(' ')).join(' | ')]); run(4); out.push(['led to the new one',!!app.guide.on,'it is',U.at?+U.dist().toFixed(1):'-']); }
+ // mercy
+ for(let n=1;n<5;n++){ app.RUN.c=(app.RUN.cl===app.RUN.lv?app.RUN.c||0:0)+1; app.RUN.cl=app.RUN.lv; G.enter(false); out.push(['caught',n,'speed',+app.hard.speed.toFixed(2),'gap',+app.hard.gap.toFixed(2),'moves',U.moves,'elevator',+U.dist().toFixed(1),'steps',U.at?.steps]); }
+ app.RUN.lv++; app.book.ease(); out.push(['next floor','speed',app.hard.speed,'near',app.hard.near||0]); return {out}; })()

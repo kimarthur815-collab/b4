@@ -1,0 +1,1 @@
+window.__ko=()=>{ let i=0,s=0; for(;i<1500&&X.mode==='fight';i++){ const b=X.foe,d=Math.hypot(b.x-me.x,b.z-me.z); b.hp=Math.min(b.hp,4); X.P.hp=60; app.keys.KeyW=d>1.45; if(i%22===0) X.press(s%2?'l':'r'); if(i%22===4){ X.release(s%2?'l':'r'); s++; } __tick(1); } app.keys.KeyW=false; return i; }; window.__to=(m,n=2000)=>{ let i=0; for(;i<n&&X.mode!==m;i++) __tick(1); return i; }

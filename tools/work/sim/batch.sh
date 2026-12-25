@@ -1,0 +1,2 @@
+# batch.sh from to extra-json-fields : many robot runs, one line each
+cd /home/claude/work/sim; for r in $(seq $1 $2); do lv=$((r%8)); sd=$((900+r*7)); LV=$lv SEED=$sd timeout 200 python3 sim.py all.js "{\"sec\":2400,\"wall\":90,\"rs\":$r,\"hard\":$((r%3))$3}" 2>&1 | grep -v 'agent-proxy\|accounts.google\|^If a host\|^Allowed\|^Use the Read\|^Don\|  time\|^ms\|^---' | sed "s/^/r$r lv$lv seed$sd /" | cut -c1-2600; done

@@ -1,0 +1,13 @@
+# the head in the maze: gg.py out.jpg C "n:code;;…" "{'who':[['guard',3.4,0],…],'n':3}"
+import asyncio,sys,cv2,numpy as np
+from playwright.async_api import async_playwright
+INIT="""async o=>{ const g=window.__game,app=g.app,HU=app.HU,G=app.G,me=g.me; if(!app.came){ await app.beings(); app.came=true; } app.RUN.ring=true; await app.hidden(); HU.quiet=true; for(const b of [...HU.list]) HU.gone(b,'x'); G.hold=false; G.dark=false; g.set({x:6.0,z:5.2,yaw:1.2,ty:1.2,pitch:-.03,tp:-.03,vx:0,vz:0}); g.fix=1; if(!window.__lit){ await g.relight(); window.__lit=1; } g.turnTorch(!!o.torch); app.RUN.mitt=null; app.RUN.head=null; app.RUN.beam=o.n?{n:o.n}:null; if(app.seek.on) app.seek.end(); const tick=window.__tick=()=>{ const dt=1/60*(app.slow||1); if(!G.hold) g.walk(dt); G.step(dt); app.hands?.step(dt); g.settle(1/60); }; for(let i=0;i<20;i++) tick(); window.__bs=(o.who||[]).map(([w,d,s])=>{ const a=1.2+s,x=me.x+Math.sin(a)*d,z=me.z-Math.cos(a)*d,b=HU.born(w,x,z,Math.atan2(me.x-x,-(me.z-z))); if(w==='guard'){ b.mode='chase'; b.sus=1; b.lost=0; b.last=[me.x,me.z]; b.ba=[b.yaw,-.1]; } b.age=3; b.green=false; return b; }); return [app.gl.getError(),app.burst.left()]; }"""
+STEP="""([n,code])=>{ const g=window.__game,app=g.app,G=app.G,HU=app.HU,me=g.me,Q=app.burst; const err=[]; try{ for(let i=0;i<n;i++) window.__tick(); if(code) eval(code); }catch(e){ err.push(String(e.stack).slice(0,300)); } g.fix=1; window.__acc=4; const r=g.draw(G.t); return [+G.t.toFixed(2),r.err,app.glare?.toFixed(1),Q.left(),HU.list.map(b=>b.who+' '+(b.blind?'blind '+b.blind.t.toFixed(1)+(b.blind.e>0?' hears':''):b.mode)+' '+Math.hypot(b.x-me.x,b.z-me.z).toFixed(1)).join('|'),document.getElementById('say').textContent.slice(0,30),app.gl.getError(),...err]; }"""
+async def main():
+    o=eval(sys.argv[4]) if len(sys.argv)>4 else {}; L=[x.split(':',1) for x in sys.argv[3].split(';;')]; C=int(sys.argv[2]); V=[]; W=int(sys.argv[5]) if len(sys.argv)>5 else 480
+    async with async_playwright() as p:
+        b=await p.chromium.connect_over_cdp('http://127.0.0.1:9333'); pg=[q for c in b.contexts for q in c.pages if '810' in q.url][-1]; pg.on('pageerror',lambda e:print('[e]',str(e)[:300])); pg.on('console',lambda m:print('[c]',m.text[:300]) if m.type in('error','warning') else None); print(await pg.evaluate(INIT,o))
+        for n,c in L: print(await pg.evaluate(STEP,[int(n),c])); a=cv2.imdecode(np.frombuffer(await pg.screenshot(type='jpeg',quality=92),np.uint8),1); V.append(cv2.resize(a,(W,round(W*a.shape[0]/a.shape[1])),interpolation=cv2.INTER_AREA))
+    while len(V)%C: V.append(np.zeros_like(V[0]))
+    cv2.imwrite(sys.argv[1],np.vstack([np.hstack(V[i:i+C]) for i in range(0,len(V),C)]),[1,88])
+asyncio.run(main())
