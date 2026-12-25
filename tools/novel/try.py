@@ -1,9 +1,9 @@
-# plays the page in a browser to its end and takes a picture of every line: try.py out.jpg W H dpr touch hair(s|w) answers(like 312) cols [keep these lines at full size, by number]
+# plays the page in a browser to its end and takes a picture of every line: try.py out.jpg W H dpr touch answers(like 312) cols [keep these lines at full size, by number]
 import asyncio,os,sys,time,cv2,numpy as np
 from playwright.async_api import async_playwright
 SLOW="{ const st=window.setTimeout.bind(window); window.__k=1; window.setTimeout=(f,t,...a)=>st(f,(t||0)*window.__k,...a); }"
 async def main():
-    out,W,H,D,T,hair,plan,C=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),float(sys.argv[4]),sys.argv[5]=='1',sys.argv[6],[int(c)-1 for c in sys.argv[7]],int(sys.argv[8]); keep=[int(v) for v in sys.argv[9].split(',')] if len(sys.argv)>9 and sys.argv[9] else []; V=[]; bad=[]
+    out,W,H,D,T,plan,C=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),float(sys.argv[4]),sys.argv[5]=='1',[int(c)-1 for c in sys.argv[6]],int(sys.argv[7]); keep=[int(v) for v in sys.argv[8].split(',')] if len(sys.argv)>8 and sys.argv[8] else []; V=[]; bad=[]
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--autoplay-policy=no-user-gesture-required','--use-angle=swiftshader','--enable-unsafe-swiftshader']); c=await b.new_context(viewport={'width':W,'height':H},device_scale_factor=D,has_touch=T,is_mobile=T); pg=await c.new_page(); await pg.add_init_script(SLOW); pg.on('pageerror',lambda e:bad.append(str(e)[:500])); pg.on('console',lambda m:bad.append(m.text[:300]) if m.type in('error','warning') else None)
         await pg.goto('file://'+os.environ.get('PAGE','/home/claude/vn/out/novel.html')); t0=time.time()
@@ -11,7 +11,7 @@ async def main():
             d=await pg.screenshot(type='jpeg',quality=93); V.append((n,cv2.imdecode(np.frombuffer(d,np.uint8),1)))
             if len(V)-1 in keep: open(f'{out[:-4]}_{len(V)-1}.jpg','wb').write(d)
         async def tap(): await (pg.touchscreen.tap(W*.5,H*.86) if T else pg.keyboard.press('Space'))
-        await shot('start'); q=f'#go button[data-h={hair}]'; await (pg.tap(q) if T else pg.click(q)); await pg.wait_for_function("document.querySelector('#novel.open')",timeout=60000); await pg.evaluate("window.__k=.45"); last=''; wakes=0; ended=False
+        await shot('start'); q='#go button'; await (pg.tap(q) if T else pg.click(q)); await pg.wait_for_function("document.querySelector('#novel.open')",timeout=60000); await pg.evaluate("window.__k=.45"); last=''; wakes=0; ended=False
         ST="(()=>{ const n=document.querySelector('#novel'); if(!n) return null; const s=n.querySelector('.say'); return [n.className,s.textContent,!!n.querySelector('.more.on'),!!n.querySelector('.pick.on button'),!!n.querySelector('.real.on'),n.querySelector('.real.on')?[...n.querySelectorAll('.real img')].findIndex(i=>i.style.opacity==='1'):-1,JSON.stringify(__novel.state())]; })()"; seen=set()
         while time.time()-t0<240:
             s=await pg.evaluate(ST)

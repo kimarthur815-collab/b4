@@ -8,12 +8,12 @@ export function dev(app){
   const open_=()=>{ RUN.dev=true; RUN.ring=true; return coming??=(async()=>{ while(!app.came||!app.BO.C||!app.BO.dressed) await wait(.2); await app.hidden(); ready=true; paint(); })(); };
   const clear=()=>{ for(const b of [...HU().list]) HU().gone(b,'by hand'); };
   const play=who=>{ if(HU().scene) return; G().hold=true; app.release?.(); G().bout(who,clear); };
-  const drawn=h=>{ if(!app.novel?.ready) return say('지금은 열 수 없어'); app.novel.hair=h; play('woman'); };
+  const drawn=()=>app.novel?.ready?play('woman'):say('지금은 열 수 없어');
   const call=who=>{ const r=HU().ask(who); if(r==='narrow') say('여긴 너무 좁아. 조금 더 걸어가자'); };
   const floor=async n=>{ const f=$('floor'), g=G(); f.className='cut on'; f.innerHTML=''; g.hold=g.dark=true; app.veil(1); g.veil=0; try{ clear(); RUN.lv=n; M.setSeed(RUN.seed,n); app.marks.fresh(); app.fresh(); g.enter(false); await wait(.05); await app.light(); }catch(e){ console.error(e); } g.dark=false; app.lift?.doors(); f.className='wake'; g.hold=false; setTimeout(()=>{ if(!g.hold){ f.innerHTML=''; f.className=''; } },1500); };
   const flip=(k,get,set)=>({k,get,run:()=>{ set(!get()); paint(); },stay:true});
   const LIST=[
-    ['게임',[['리듬 게임 (기는 것)',()=>play('crawler')],['딸 찾기 (경비원)',()=>play('guard')],['무궁화 꽃 (긴 사람)',()=>play('long')],['복싱 (복서)',()=>play('boxer')],['비주얼노벨 생머리 (젖은 여자)',()=>drawn('s')],['비주얼노벨 웨이브 (젖은 여자)',()=>drawn('w')]]],
+    ['게임',[['리듬 게임 (기는 것)',()=>play('crawler')],['딸 찾기 (경비원)',()=>play('guard')],['무궁화 꽃 (긴 사람)',()=>play('long')],['복싱 (복서)',()=>play('boxer')],['비주얼노벨 (젖은 여자)',drawn]]],
     ['물건',[['망치',()=>G().mine(()=>app.hammer.give())],['눈부신 손전등',()=>G().mine(()=>app.burst.give())],['메두사 머리',()=>G().mine(()=>app.gorgon.give())],['글러브',()=>G().mine(()=>app.fists.give('boxer'))]]],
     ['괴물',[...KINDS.map(k=>[k.name,()=>call(k.id)]),['복서',()=>call('boxer')]]],
     ['일',[['저절로 깜빡이는 차',()=>{ if(!app.flash.start()) say('앞에 차가 보이는 데서 다시 해 보자'); }],['거울 속 사람',()=>{ app.round.soon(); say('다음 볼록거울에 서 있을 거야'); }]]],
