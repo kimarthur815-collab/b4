@@ -1,4 +1,4 @@
-# plays the page in a browser to its end and takes a picture of every line: try.py out.jpg W H dpr touch answers(like 312) cols [keep these lines at full size, by number]
+# plays the page in a browser to its end and takes a picture of every line: try.py out.jpg W H dpr touch answers(like 1232) cols [keep these lines at full size, by number]
 import asyncio,os,sys,time,cv2,numpy as np
 from playwright.async_api import async_playwright
 SLOW="{ const st=window.setTimeout.bind(window); window.__k=1; window.setTimeout=(f,t,...a)=>st(f,(t||0)*window.__k,...a); }"
@@ -26,6 +26,10 @@ async def main():
             if real:
                 if 'g' not in seen: seen.add('g'); await shot('real')
                 await asyncio.sleep(.02); continue
+            if 'leaves' in cls or 'flick' in cls and 'talks' not in cls:
+                k='leaves' if 'leaves' in cls else 'flick'
+                if len([v for v in V if v[0]==k])<(3 if k=='leaves' else 6): await shot(k)
+                await asyncio.sleep(.12); continue
             if 'wakes' in cls and wakes<3:
                 if wakes==0: await asyncio.sleep(.35)
                 wakes+=1; await shot('wake'); await asyncio.sleep(.25); continue

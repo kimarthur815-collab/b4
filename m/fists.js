@@ -26,7 +26,7 @@ export function fists(app,G){
   const reach=b=>b.who==='crawler'?1.75:1.70, target=(far=3.8)=>{ let best=null; for(const b of app.HU.list){ if(b.out||b.gate||b.hs) continue; const d=D(b); if(d>far) continue; const a=Math.abs(wrap(Math.atan2(b.x-me.x,-(b.z-me.z))-me.yaw)); if(a>1.2&&d>1.25||!M.sees([me.x,1.2,me.z],[b.x,.8,b.z],6)) continue; const s=d+a*.7; if(!best||s<best[0]) best=[s,b]; } return best?.[1]||null; };
   // what the fist looks for
   const dummy=b=>{ const f=b.f, H=b.f.F?.at?.Head!==undefined&&b.f.on?f.out(f.at('Head')):[b.x,b.mode==='sit'?.85:1.35,b.z]; return {x:b.x,z:b.z,head:[H[0],H[1]+.06,H[2]],belly:[b.x,1.0,b.z],hip:[b.x,.9,b.z],neck:H,m:[],k:{head:.13},open:0}; };
-  U.press=k=>{ if(app.playing?.()) return false; if(app.hammer?.has()) return app.hammer.use(); if(app.gorgon?.has()) return app.gorgon.use(); if(app.burst?.has()) return app.burst.use(); if(!can()||app.hands?.up>.05) return false; const h=hands[k]; if(want||h.m==='out'||h.m==='load'||h.m==='back'&&h.t<.45) return true; if(!U.on) snd.one('rip',undefined,undefined,.13,1.7); h.held=true; h.m='load'; h.t=0; want={k,t:0}; look=0; return true; };
+  U.press=k=>{ if(app.playing?.()) return false; if(app.hammer?.has()) return app.hammer.use(); if(app.gorgon?.has()) return app.gorgon.use(); if(app.burst?.has()) return app.burst.use(); if(app.letter?.has()) return app.letter.use(); if(!can()||app.hands?.up>.05) return false; const h=hands[k]; if(want||h.m==='out'||h.m==='load'||h.m==='back'&&h.t<.45) return true; if(!U.on) snd.one('rip',undefined,undefined,.13,1.7); h.held=true; h.m='load'; h.t=0; want={k,t:0}; look=0; return true; };
   function go(b){ const h=hands[want.k]; foe=b||null; h.held=false; h.t=b?.72:.30; X.foe=b?dummy(b):null; strike(h); if(b&&b.who==='crawler') h.kind=want.k==='l'?'jab':'cross'; want=null; busy=b?1.3:.85; }
   // called when one is about to grab you: if the fist is already on its way, the fist is first
   U.holds=b=>!!foe&&foe===b; U.meets=b=>{ if(b.out||!(want||busy>1.0)||!can()&&!want) return false; if(want) go(b); else if(!foe) foe=b; return !!foe; };
@@ -55,10 +55,10 @@ export function fists(app,G){
     up+=((X.rest==='down'?0:1)-up)*(1-Math.exp(-real*9)); U.seen=up>.03||hands.l.m!=='rest'||hands.r.m!=='rest'||X.calmHands; if(U.seen) X.pose(dt); wear(!!(up>.10||want||busy>0||tired>0||look>0||spent>0)); document.body.classList.toggle('mitts',!!(touch&&can()&&(seen>0||want)&&!(app.hands?.up>.02))); };
   U.leave=()=>{ wear(false); document.body.classList.remove('mitts'); app.slow=1; };
   // ---------- drawing: in front of everything that stands around
-  const mine=()=>[X.me.m.l,X.me.m.r]; const own=()=>fit&&U.seen&&!X.on&&X.me?.cx!==undefined; U.shows=()=>own()||!!app.gorgon?.shows();
-  U.draw=()=>{ let n=0; if(app.gorgon?.shows()){ n+=BO.draw([P.body,P.sheet],()=>true,0,0,[X.me]); n+=app.gorgon.draw(); } else if(own()){ n+=BO.draw([P.body,P.sheet],()=>true,0,0,[X.me]); if(X.me.mitts) n+=app.mitts.draw(P.mitt,mine()); } n+=scraps()+(app.HU?.fake?.draw()||0); return n; };
-  U.went=(V,s)=>{ app.HU?.fake?.went(V,s); if(!U.shows()) return; BO.draw([P.bodyW,P.sheetW],()=>true,0,1,[X.me]); app.gorgon?.went(V,s); if(own()&&X.me.mitts) app.mitts.went(V,s,mine()); };
-  U.done=()=>{ if(P.mitt) app.mitts.done(); app.gorgon?.done(); };
+  const mine=()=>[X.me.m.l,X.me.m.r]; const own=()=>fit&&U.seen&&!X.on&&X.me?.cx!==undefined; const held=()=>[app.gorgon,app.letter].find(o=>o?.shows()); U.shows=()=>own()||!!held();
+  U.draw=()=>{ let n=0; const o=held(); if(o){ n+=BO.draw([P.body,P.sheet],()=>true,0,0,[X.me]); n+=o.draw(); } else if(own()){ n+=BO.draw([P.body,P.sheet],()=>true,0,0,[X.me]); if(X.me.mitts) n+=app.mitts.draw(P.mitt,mine()); } n+=scraps()+(app.HU?.fake?.draw()||0); return n; };
+  U.went=(V,s)=>{ app.HU?.fake?.went(V,s); if(!U.shows()) return; BO.draw([P.bodyW,P.sheetW],()=>true,0,1,[X.me]); held()?.went(V,s); if(own()&&X.me.mitts) app.mitts.went(V,s,mine()); };
+  U.done=()=>{ if(P.mitt) app.mitts.done(); app.gorgon?.done(); app.letter?.done(); };
   // whoever looks out of the mirror wears them too
   let two=null; U.glass=f=>{ if(!U.on) return null; two??=[app.mitts.make(-1,[...RED]),app.mitts.make(1,[...RED])]; const w=X.me?.m?.l.wear||0; for(const m of two){ m.on=false; m.wear=w; app.mitts.wear(m,f); } return two; }; U.mirror=()=>{ if(!two||!U.on||!P.mitt) return 0; const f=app.mitts.front; app.mitts.front=false; for(const m of two) m.on=true; const n=app.mitts.draw(P.mitt,two); for(const m of two) m.on=false; app.mitts.front=f; return n; };
   return U; }

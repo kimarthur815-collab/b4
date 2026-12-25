@@ -14,7 +14,7 @@ export function dev(app){
   const flip=(k,get,set)=>({k,get,run:()=>{ set(!get()); paint(); },stay:true});
   const LIST=[
     ['게임',[['리듬 게임 (기는 것)',()=>play('crawler')],['딸 찾기 (경비원)',()=>play('guard')],['무궁화 꽃 (긴 사람)',()=>play('long')],['복싱 (복서)',()=>play('boxer')],['비주얼노벨 (젖은 여자)',drawn]]],
-    ['물건',[['망치',()=>G().mine(()=>app.hammer.give())],['눈부신 손전등',()=>G().mine(()=>app.burst.give())],['메두사 머리',()=>G().mine(()=>app.gorgon.give())],['글러브',()=>G().mine(()=>app.fists.give('boxer'))]]],
+    ['물건',[['망치',()=>G().mine(()=>app.hammer.give())],['눈부신 손전등',()=>G().mine(()=>app.burst.give())],['메두사 머리',()=>G().mine(()=>app.gorgon.give())],['글러브',()=>G().mine(()=>app.fists.give('boxer'))],['러브레터',()=>G().mine(()=>app.letter.give())]]],
     ['괴물',[...KINDS.map(k=>[k.name,()=>call(k.id)]),['복서',()=>call('boxer')]]],
     ['일',[['저절로 깜빡이는 차',()=>{ if(!app.flash.start()) say('앞에 차가 보이는 데서 다시 해 보자'); }],['거울 속 사람',()=>{ app.round.soon(); say('다음 볼록거울에 서 있을 거야'); }]]],
     ['층',[...[4,3,2,1].map((n,i)=>[`지하 ${n}층`,()=>floor(i)]),['지상 (끝)',()=>{ app.end.ready(); app.end.finish(); }]]],

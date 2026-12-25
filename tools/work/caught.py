@@ -12,14 +12,14 @@ async def main():
             q=await pg.evaluate("([s,k])=>{ const b=document.querySelectorAll(s)[k]; if(!b) return null; const r=b.getBoundingClientRect(); return [r.left+r.width/2,r.top+r.height/2]; }",[sel,k]); 
             if q: await (finger(*q) if T else pg.mouse.click(*q))
             return bool(q)
-        ST="()=>{ const a=window.__game.app, n=document.querySelector('#novel'), f=document.getElementById('floor'); return {hold:a.G.hold,read:a.G.read,dark:!!a.G.dark,rest:!!a.snd.rest,body:document.body.className,floor:f.className+'|'+f.textContent,say:document.getElementById('say').className==='on'?document.getElementById('say').textContent:'',scene:!!a.HU.scene,n:n&&[n.className,n.querySelector('.say').textContent,!!n.querySelector('.more.on'),!!n.querySelector('.pick.on button')],lift:!!a.lift.within?.(),gone:JSON.stringify(a.RUN.gone||{}),who:a.HU.list.map(b=>b.who).join('+'),got:[a.RUN.mitt,a.RUN.head,a.RUN.beam,a.RUN.tool]}; }"
+        ST="()=>{ const a=window.__game.app, n=document.querySelector('#novel'), f=document.getElementById('floor'); return {hold:a.G.hold,read:a.G.read,dark:!!a.G.dark,rest:!!a.snd.rest,body:document.body.className,floor:f.className+'|'+f.textContent,say:document.getElementById('say').className==='on'?document.getElementById('say').textContent:'',scene:!!a.HU.scene,n:n&&[n.className,n.querySelector('.say').textContent,!!n.querySelector('.more.on'),!!n.querySelector('.pick.on button')],lift:!!a.lift.within?.(),gone:JSON.stringify(a.RUN.gone||{}),who:a.HU.list.map(b=>b.who).join('+'),ring:!!a.RUN.ring,got:[a.RUN.mitt,a.RUN.head,a.RUN.beam,a.RUN.tool,a.RUN.note]}; }"
         for _ in range(200):
             if await pg.evaluate("w=>{ const a=window.__game?.app; return !!(a&&a.book.mode!=='first'&&!a.G.hold&&(w!=='woman'?a.beat?.ready:a.novel?.ready)); }",who): break
             await asyncio.sleep(.5)
         print('ready after',round(time.time()-t0,1)); t1=time.time()
         # she comes near, and touches
         print('caught',await pg.evaluate("w=>{ const a=window.__game.app, me=window.__game.me, HU=a.HU; HU.safe=false; HU.tame=false; HU.none=false; if(w!=='woman') a.film.has=()=>false; for(const b of [...HU.list]) HU.gone(b,'x'); const L=a.lift?.within?.(); if(L){ const o=a.lift.world(L,0,1.9); me.x=o[0]; me.z=o[1]; } const y=me.yaw,b=HU.born(w,me.x+Math.sin(y)*1.3,me.z-Math.cos(y)*1.3,y+Math.PI); b.age=3; HU.grab(b); return [!!HU.scene,HU.scene?.b.who]; }",who)); last=''; texts=[]; end=0; prev=None
-        while time.time()-t1<200:
+        while time.time()-t1<260:
             s=await pg.evaluate(ST); n=s['n']; now=(s['floor'],s['say'])
             if now!=prev and (s['floor'].split('|')[1] or s['say']): texts.append((round(time.time()-t1,1),s['floor'] if s['floor'].split('|')[1] and 'on' in s['floor'].split('|')[0] else 'say: '+s['say'])); await asyncio.sleep(.5); await shot('t'); 
             prev=now

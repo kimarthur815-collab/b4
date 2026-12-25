@@ -83,6 +83,8 @@
 
 - 사람은 ChatGPT로 그린 그림을 오려 내고 색과 선을 다듬어 움직이게 했습니다. 거리는 [Blender](https://www.blender.org)로 만들어 붓질한 그림처럼 바꿨습니다.
 - 글씨: [Gowun Batang](https://fonts.google.com/specimen/Gowun+Batang), [Gowun Dodum](https://fonts.google.com/specimen/Gowun+Dodum) (SIL OFL 1.1). 쓰는 글자만 남겼습니다. 빗소리는 소리 파일 없이 게임이 만들어 내고, 비명은 위 젖은 여자 목소리입니다.
+- 러브레터의 손글씨: [Nanum Pen Script](https://fonts.google.com/specimen/Nanum+Pen+Script) (SIL OFL 1.1). 글꼴 파일은 들어 있지 않고, 그림으로 그려 번지게 했습니다.
+- 지하로 내려가는 길은 Blender로 만들어 붓질한 그림이고, 뒷모습은 받은 그림에 머리카락을 덧그린 것입니다.
 
 ## 바깥 풍경 (CC0)
 

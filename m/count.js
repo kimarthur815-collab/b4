@@ -12,7 +12,7 @@ export function counting(app,G,o){
   Z.dare=b=>{ if(b.mode==='out'||b.out||b.mode==='rush') return; set(b,'rush'); b.c=0; b.lost=0; b.shun=0; snd.guard?.(b.x,b.z,'alert'); };
   Z.act=(b,dt)=>{ const f=b.f, hid=HID(), d=D(b), see=d<26&&sees(b,1.7), v=speed(), ox=b.x, oz=b.z, C=f.F.clips; b.t+=dt; b.c??=0; b.lost??=0; b.k0??=rand(0,9); if(!b.mode){ set(b,'spar'); b.box=rand(9,14); } else if(b.mode!=='spar'&&b.mode!=='face'&&b.mode!=='rush') set(b,'rush');
     const turn=Math.abs(bearing(b,me.x,me.z)), aware=!b.tame&&!(b.shun>G.t)&&(see&&(d<15&&turn<1.7||d<7)||d<4||hid&&d<12||v>2.6&&d<13);
-    if(b.tame){ b.mode='face'; b.v=0; b.yaw+=clamp(bearing(b,me.x,me.z),-dt*2,dt*2); if(d>28) return gone(b,'left alone'); }
+    if(b.hs){ b.mode='spar'; b.box=b.c=0; b.jab=null; } else if(b.tame){ b.mode='face'; b.v=0; b.yaw+=clamp(bearing(b,me.x,me.z),-dt*2,dt*2); if(d>28) return gone(b,'left alone'); }
     else if(b.mode==='spar'){ b.sus=clamp((b.sus||0)+(aware?dt*(b.green?1.0:2.0)*(app.hard?.see??1):-dt),0,1);
       if(b.sus>=1){ set(b,'face'); b.c=0; b.lost=0; b.jab=null; snd.guard?.(b.x,b.z,'lost'); tell(b); }
       else if(b.box>0){ b.v*=Math.exp(-dt*8); if((b.box-=dt)<=0) b.done=true; }
