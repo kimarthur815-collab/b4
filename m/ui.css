@@ -370,4 +370,4 @@ body.bout.bye #say{top:auto;bottom:max(30px,calc(var(--b) + 9cqh))!important}
 #deal button{position:absolute;opacity:0;cursor:inherit;touch-action:manipulation}
 #deal .skip{inset:0;width:100%;height:100%}
 .deal :is(#lamp,#nub,#key,#wind,#phone,#act,#say,#hint,#air){display:none!important}
-.deal #halt{opacity:0;z-index:6}
+.deal #halt{opacity:0!important;z-index:6}
