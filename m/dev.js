@@ -11,11 +11,13 @@ export function dev(app){
   const drawn=()=>app.novel?.ready?play('woman'):say('지금은 열 수 없어');
   const call=who=>{ const r=HU().ask(who); if(r==='narrow') say('여긴 너무 좁아. 조금 더 걸어가자'); };
   const floor=async n=>{ const f=$('floor'), g=G(); f.className='cut on'; f.innerHTML=''; g.hold=g.dark=true; app.veil(1); g.veil=0; try{ clear(); RUN.lv=n; M.setSeed(RUN.seed,n); app.marks.fresh(); app.fresh(); g.enter(false); await wait(.05); await app.light(); }catch(e){ console.error(e); } g.dark=false; app.lift?.doors(); f.className='wake'; g.hold=false; setTimeout(()=>{ if(!g.hold){ f.innerHTML=''; f.className=''; } },1500); };
+  /* into the elevator at once, with somebody on its roof */ const hop=who=>{ app.roof.want=who; if(!app.lift.hop()){ app.roof.want=null; say(RUN.lv%4===3?'지하 1층에서는 더 올라갈 층이 없어':'지금은 탈 엘리베이터가 없어'); } };
   const flip=(k,get,set)=>({k,get,run:()=>{ set(!get()); paint(); },stay:true});
   const LIST=[
     ['게임',[['리듬 게임 (기는 것)',()=>play('crawler')],['딸 찾기 (경비원)',()=>play('guard')],['무궁화 꽃 (긴 사람)',()=>play('long')],['복싱 (복서)',()=>play('boxer')],['비주얼노벨 (젖은 여자)',drawn],['카드 싸움 (도박꾼)',()=>app.deal.ready?play('cover'):say('지금은 열 수 없어')]]],
     ['물건',[['망치',()=>G().mine(()=>app.hammer.give())],['눈부신 손전등',()=>G().mine(()=>app.burst.give())],['메두사 머리',()=>G().mine(()=>app.gorgon.give())],['글러브',()=>G().mine(()=>app.fists.give('boxer'))],['러브레터',()=>G().mine(()=>app.letter.give())],['도박꾼의 천',()=>G().mine(()=>app.cloth.give())]]],
     ['괴물',[...KINDS.map(k=>[k.name,()=>call(k.id)]),['복서',()=>call('boxer')]]],
+    ['엘리베이터 지붕',[...KINDS.map(k=>[k.name,()=>hop(k.id)]),['복서',()=>hop('boxer')]]],
     ['일',[['저절로 깜빡이는 차',()=>{ if(!app.flash.start()) say('앞에 차가 보이는 데서 다시 해 보자'); }],['거울 속 사람',()=>{ app.round.soon(); say('다음 볼록거울에 서 있을 거야'); }]]],
     ['층',[...[4,3,2,1].map((n,i)=>[`지하 ${n}층`,()=>floor(i)]),['지상 (끝)',()=>{ app.end.ready(); app.end.finish(); }]]],
     ['켜고 끄기',[['안 붙잡힘',flip('safe',()=>!!HU().safe,v=>{ HU().safe=v; })],['괴물 세워 놓고 보기',flip('tame',()=>HU().tame,v=>HU().view(v))],['저절로 안 나옴',flip('none',()=>!!HU().none,v=>{ HU().none=v; if(v) clear(); })],['밝게',flip('bright',()=>document.body.classList.contains('bright'),v=>document.body.classList.toggle('bright',v))],['빨리 걷기',flip('fast',()=>(app.fast||1)>1,v=>{ app.fast=v?2.4:1; })]]]];

@@ -52,7 +52,7 @@ export function bodies(app,prog,ready,makeTex){
     show(a,ta,b,tb,k=0){ this.a=[a,ta]; this.b=b?[b,tb]:null; this.k=b?k:0; return this; }
     page(n,t){ const c=O.C.clips[n]; let f=c.loop?((t/c.d*c.f)%c.f+c.f)%c.f:Math.max(0,Math.min(c.f-1,t/c.d*(c.f-1))); const i=Math.floor(f); return [c.o+i,c.o+(c.loop?(i+1)%c.f:Math.min(i+1,c.f-1)),f-i]; }
     out(v){ const g=Math.PI/2-this.yaw,c=Math.cos(g),s=Math.sin(g); return [this.x+c*v[0]+s*v[2],this.y+v[1],this.z+c*v[2]-s*v[0]]; }
-    send(){ const U=this.U,g=Math.PI/2-this.yaw,c=Math.cos(g)*this.s,s=Math.sin(g)*this.s; U.set([c,0,s,this.x,0,this.s,0,this.y,-s,0,c,this.z,...this.c,0]); U.set(this.page(...this.a),768); U.set([O.C.nx,O.C.nz],772); if(this.b) U.set(this.page(...this.b),776); U[780]=this.k; up(this); const fly=this.a[0]==='pull', low=['sit'].includes(this.a[0])&&this.k<.5; [this.cx,this.cy,this.cz]=this.out([-.2,.8,0]); this.r=fly?3.6:2.0; this.top=this.y+(fly?.3:low?1.12:1.72); this.low=this.y; this.wide=.32; return this; }
+    send(){ const U=this.U,g=Math.PI/2-this.yaw,c=Math.cos(g)*this.s,s=Math.sin(g)*this.s; U.set([c,0,s,this.x,0,this.s*(this.sy||1),0,this.y,-s,0,c,this.z,...this.c,0]); U.set(this.page(...this.a),768); U.set([O.C.nx,O.C.nz],772); if(this.b) U.set(this.page(...this.b),776); U[780]=this.k; up(this); const fly=this.a[0]==='pull', low=['sit'].includes(this.a[0])&&this.k<.5; [this.cx,this.cy,this.cz]=this.out([-.2,.8,0]); this.r=fly?3.6:2.0; this.top=this.y+(fly?.3:low?1.12:1.72); this.low=this.y; this.wide=.32; return this; }
   }
   O.cover=()=>new Sheet();
   // the pages are put together from a middle shape and the ways it moves; a helper thread does the sums, so that nothing stutters

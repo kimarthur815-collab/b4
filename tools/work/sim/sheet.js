@@ -22,7 +22,7 @@
   dark=veil<.4&&!G.dark&&!U.ride?dark+dt:0; if(dark>1.6){ wrong('dark for long',veil,'veil',G.veil,'hide',!!app.hide.on); dark=0; }
   grey=app.grey>.3&&!HU.list.some(b=>b.bare)?grey+dt:0; if(grey>4){ wrong('grey for no reason'); grey=0; }
   const cl=document.body.classList; if(cl.contains('hid')&&!app.hide.on) wrong('class hid'); if(cl.contains('seized')&&!HU.scene&&!G.hold) wrong('class seized'); if(cl.contains('reading')&&!G.read) wrong('class reading'); if(app.stuck>3) wrong('stuck value',app.stuck);
-  if(HU.list.length>4) wrong('too many',HU.list.length); for(const b of HU.list) if(![b.x,b.z,b.yaw].every(Number.isFinite)) wrong('monster nan',b.who,b.mode); for(const b of HU.list) if(b.gate&&!U.ride) wrong('gate left',b.who); if(HU.quiet&&!U.ride) { wrong('quiet left'); HU.quiet=false; }
+  if(HU.list.length>4) wrong('too many',HU.list.length); for(const b of HU.list) if(![b.x,b.z,b.yaw].every(Number.isFinite)) wrong('monster nan',b.who,b.mode); for(const b of HU.list) if(b.gate&&!b.roof&&!U.ride) wrong('gate left',b.who); if(HU.quiet&&!U.ride) { wrong('quiet left'); HU.quiet=false; }
   const S=$('say').textContent; if(S!==lastSay){ lastSay=S; if(/undefined|NaN|null|\[object/.test(S)) wrong('text',S); says.add(S); }
   const A=$('act'); if(!A.hidden&&/undefined|null/.test(A.textContent)) wrong('act text',A.textContent);
   if(P.trace&&now>P.trace[0]&&now<P.trace[1]&&Math.floor(now*30)%30===0){ (window.__tr=window.__tr||[]).push([now.toFixed(0),me.x.toFixed(2)+','+me.z.toFixed(2),app.hide.on?app.hide.on.kind+(app.hide.moving()?'~':''):'',G.hold?'hold':'',app.guide.on?'lamps':'',HU.list.map(b=>b.who+':'+b.mode).join('+'),G.log.length?G.log[G.log.length-1].join(' '):'',lastSay.slice(0,20)].join(' | ')); }
