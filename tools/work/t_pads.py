@@ -12,5 +12,5 @@ async def main():
                 x=min(W-2,max(1,W*i/20)); await pg.evaluate("window.__p=[]"); await cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':H*y}]}); await cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]}); r=await pg.evaluate("window.__p"); row.append(''.join('LDUR'[d] for d in r) or '.')
             print('height',y,' '.join(row))
         await pg.evaluate("window.__p=[]"); await cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':W*.26,'y':H*.85,'id':1}]}); await cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':W*.26,'y':H*.85,'id':1},{'x':W*.74,'y':H*.85,'id':2}]}); await cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]}); print('two fingers',await pg.evaluate("window.__p"))
-        await pg.evaluate("()=>{ const g=window.__game; window.__game.app.beat.press(1); window.__tick(1); g.fix=1; window.__acc=4; g.draw(g.app.G.t); }"); await pg.screenshot(path=sys.argv[1],type='jpeg',quality=92)
+        await pg.evaluate("()=>{ const g=window.__game; window.__game.app.beat.press(1); window.__tick(1); g.fix=1; window.__acc=4; g.draw(g.app.G.t); }"); await pg.screenshot(path=sys.argv[1],type='png')
 asyncio.run(main())
