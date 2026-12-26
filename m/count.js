@@ -11,12 +11,13 @@ export function counting(app,G,o){
   const away=b=>{ set(b,'spar'); b.c=0; b.sus=0; b.shun=G.t+rand(15,22); b.box=0; b.hot=G.t+60; b.goal=null; b.done=true; };
   Z.dare=b=>{ if(b.mode==='out'||b.out||b.mode==='rush') return; set(b,'rush'); b.c=0; b.lost=0; b.shun=0; snd.guard?.(b.x,b.z,'alert'); };
   Z.act=(b,dt)=>{ const f=b.f, hid=HID(), d=D(b), see=d<26&&sees(b,1.7), v=speed(), ox=b.x, oz=b.z, C=f.F.clips; b.t+=dt; b.c??=0; b.lost??=0; b.k0??=rand(0,9); if(!b.mode){ set(b,'spar'); b.box=rand(9,14); } else if(b.mode!=='spar'&&b.mode!=='face'&&b.mode!=='rush') set(b,'rush');
-    const turn=Math.abs(bearing(b,me.x,me.z)), aware=!b.tame&&!(b.shun>G.t)&&(see&&(d<15&&turn<1.7||d<7)||d<4||hid&&d<12||v>2.6&&d<13);
+    const turn=Math.abs(bearing(b,me.x,me.z)), aware=!b.tame&&!app.cloth?.on&&!(b.shun>G.t)&&(see&&(d<15&&turn<1.7||d<7)||d<4||hid&&d<12||v>2.6&&d<13);
     if(b.tame){ b.mode='face'; b.v=0; b.yaw+=clamp(bearing(b,me.x,me.z),-dt*2,dt*2); if(d>28) return gone(b,'left alone'); }
     else if(b.mode==='spar'){ b.sus=clamp((b.sus||0)+(aware?dt*(b.green?1.0:2.0)*(app.hard?.see??1):-dt),0,1);
       if(b.sus>=1){ set(b,'face'); b.c=0; b.lost=0; b.jab=null; snd.guard?.(b.x,b.z,'lost'); tell(b); }
       else if(b.box>0){ b.v*=Math.exp(-dt*8); if((b.box-=dt)<=0) b.done=true; }
       else { if(!b.goal||b.done){ b.done=false; b.t=0; const far=b.shun>G.t, p=net.pick(player(),far?11:4,far?25:12,()=>Math.random()); if(p) aim(b,p[0],p[1],true); } if(b.goal){ const w=go(b,b.F,1.25,dt,2.4); if(w<.6||b.t>24||w===Infinity){ b.done=true; b.v=0; b.box=rand(6,10); } } } }
+    else if(b.mode==='face'&&app.cloth?.on) away(b); /* over a sheet nobody counts */
     else if(b.mode==='face'){ const still=!!hid||v<.40; b.lost=see||hid&&d<14?0:b.lost+dt; const was=Math.floor(b.c); b.c=still?b.c+dt/beat(b):Math.max(0,b.c-dt*.45); const n=Math.floor(b.c); if(still&&n>was&&n<11) call(b,n);
       // while you walk he stays a few steps off. while you stand he comes a little closer with every number
       let w=0; if(still){ if(d>3.2) w=go(b,player(),.55,dt,5); else b.v*=Math.exp(-dt*7); } else if(d>4.6) go(b,player(),Math.min(2.2,1.0+(d-4.6)*.35),dt,5); else { b.v*=Math.exp(-dt*7); if(d<3.0){ const x=b.x+(b.x-me.x)/d*.9*dt, z=b.z+(b.z-me.z)/d*.9*dt; if(net.free(b.F,x,z)){ b.x=x; b.z=z; } } } if(see||hid) b.yaw+=clamp(bearing(b,me.x,me.z),-dt*7,dt*7);

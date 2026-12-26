@@ -58,7 +58,7 @@
 
 ## 전화, 엘리베이터, 긴 사람의 목소리
 
-[Qwen3-TTS VoiceDesign](https://github.com/QwenLM/Qwen3-TTS) 음성 합성으로 만들고 전화기와 승강기 스피커 소리처럼 바꿨습니다(모델 사용 조건: Apache-2.0). 긴 사람이 외치는 "무궁화 꽃이 피었습니다"도 같은 모델로 만들고, 급하게 말하는 것은 같은 목소리로 한 번 더 말하게 했습니다(Qwen3-TTS Base). 실제 사람의 목소리가 아닙니다.
+[Qwen3-TTS VoiceDesign](https://github.com/QwenLM/Qwen3-TTS) 음성 합성으로 만들고 전화기와 승강기 스피커 소리처럼 바꿨습니다(모델 사용 조건: Apache-2.0). 도박꾼의 목소리와 라디오 중계, 긴 사람이 외치는 "무궁화 꽃이 피었습니다"도 같은 모델로 만들고, 급하게 말하는 것은 같은 목소리로 한 번 더 말하게 했습니다(Qwen3-TTS Base). 실제 사람의 목소리가 아닙니다.
 
 ## 복싱장
 
@@ -92,6 +92,6 @@
 
 ## 글꼴
 
-모두 SIL OFL 1.1입니다. 메뉴와 버튼, 자막에는 [Gothic A1](https://fonts.google.com/specimen/Gothic+A1), 첫 화면 벽의 B4에는 [Overpass](https://fonts.google.com/specimen/Overpass)를 썼습니다. 표지판과 안내문 그림에는 [Noto Sans KR](https://fonts.google.com/noto/specimen/Noto+Sans+KR), 손으로 쓴 쪽지에는 나눔손글씨 펜, 벽에 그린 조작법에는 [독도](https://fonts.google.com/specimen/Dokdo)를 썼습니다.
+모두 SIL OFL 1.1입니다. 메뉴와 버튼, 자막에는 [Gothic A1](https://fonts.google.com/specimen/Gothic+A1), 첫 화면 벽의 B4에는 [Overpass](https://fonts.google.com/specimen/Overpass)를 썼습니다. 표지판과 안내문 그림에는 [Noto Sans KR](https://fonts.google.com/noto/specimen/Noto+Sans+KR), 손으로 쓴 쪽지에는 나눔손글씨 펜, 벽에 그린 조작법에는 [독도](https://fonts.google.com/specimen/Dokdo)를 썼습니다. 카드 싸움의 픽셀 글자는 [Galmuri](https://github.com/quiple/galmuri)(Copyright (c) 2019–2025 Lee Minseo)에서 쓰는 글자만 골라 담았습니다.
 
 천 속의 남자 소리 (Freesound, CC0, FSD50K에서): 351422, 354104, 249811, 395423, 159645, 330247, 175410, 378297, 389170, 172624, 382906, 252227, 172407, 231659. 모델: Tripo로 만들고 고침.

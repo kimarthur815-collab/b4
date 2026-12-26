@@ -1,0 +1,1 @@
+const a=D.born(window.__A||'guard','a'), b=D.born(window.__B||'long','b'); a.y=b.y=0; D.set('a',a); D.set('b',b); const m=D.born('man','seat'); m.y=0; D.set('man',m); D.WIDE(); D.shot; U.debug().shot.cut=true; const yaw=D.A.yaw; for(let i=0;i<3;i++) D.lay(D.card(['crawler','boxer','back'][i]),D.spot(-.4+i*.36,1.5,.014),yaw,{});

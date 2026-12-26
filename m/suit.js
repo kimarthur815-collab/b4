@@ -135,6 +135,8 @@ export function underSheet(app,G,T){
   fond.end=(b,left)=>{ b.goal=null; b.lost=0; b.nm=null; if(b.bare){ on(b,'hunt'); b.base=b.last; dull(1); if(left){ crack(b,1.2); snd.laugh?.(b.x,b.z,1); } return; } if(!left){ on(b,'stand',.3); b.wait=0; return; } if(!BO.suited){ G.blink(); return T.gone(b,'has been left'); } for(const o of [...U.list]) if(o!==b) T.gone(o,'makes room'); note('cover','throws off his sheet'); b.bare=true; b.scorn=G.t+20; b.sheet=b.f; b.sheet.fly=true; b.f=BO.make('suit'); b.f.s=S; b.f.on=false; b.yaw=Math.atan2(me.x-b.x,-(me.z-b.z)); b.hit=b.st=b.n=0; on(b,'pull',.10); U.next=G.t+60; snd.rip?.(b.x,b.z); put(b); };
   // ---------- the grey comes at once and goes slowly. meanwhile only the own heart is near
   out.over=b=>{ if(b.sheet){ BO.drop(b.sheet); b.sheet=null; } if(b.bare){ if(app.grey>.5&&!b.tame&&!G.dark&&!U.scene) setTimeout(()=>{ if(!G.hold) G.say('색이 돌아왔어… 갔나 봐',3); },1500); dull(0); } };
+  // whoever puts his own sheet on in front of him is nobody any more, not even to him
+  out.forget=b=>{ b.deaf=G.t+9; b.goal=null; b.off=0; b.lost=9; on(b,'away'); crack(b,1); };
   out.off=()=>{ want=0; app.grey=0; snd.grey?.(0); app.stuck=0; };
   out.tick=dt=>{ if(app.grey!==want){ const s=Math.sign(want-app.grey); app.grey=clamp(app.grey+s*dt*rate,0,1); if(Math.abs(app.grey-want)<.004) app.grey=want; } const v=app.grey>.3; if(v!==!!loud){ loud=v; document.body.classList.toggle('grey',v); } if(app.grey>.6&&!G.dark&&(beat-=dt)<0){ const b=U.list.find(b=>b.bare), d=b?D(b):12; beat=clamp(.42+d*.035,.46,1.0); snd.pulse?.(1.25); } };
   return out; }

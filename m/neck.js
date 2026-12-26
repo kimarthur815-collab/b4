@@ -1,0 +1,21 @@
+// his neck. a body is made of few triangles where nobody looks, and between his collar and his chin there are only a handful of very long ones: drawn out they tear into spikes.
+// so they are cut into rings, one above the other, and every ring hangs between the two bones next to it. what sits in the collar stays with the collar
+const CUT=[0,.08,.16,.24,.32,.40,.48,.56];
+export function rings(gl,F){
+  const read=t=>{ const a=new Uint8Array(gl.getBufferParameter(t,gl.BUFFER_SIZE)); gl.getBufferSubData(t,0,a); return a; };
+  gl.bindVertexArray(F.vao); const vb=gl.getVertexAttrib(0,gl.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING), ix=new Uint16Array(read(gl.ELEMENT_ARRAY_BUFFER).buffer); gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER,vb); const raw=read(gl.ARRAY_BUFFER), n=raw.length/24, room=n+6000;
+  const B=new Uint8Array(room*24), P=new Uint16Array(B.buffer), N=new Int8Array(B.buffer), H=new Float32Array(room), W=new Float32Array(room); B.set(raw);
+  const J=b=>{ const I=F.ibm, o=F.at[b]*12; return [0,1,2].map(k=>-(I[o+k]*I[o+3]+I[o+4+k]*I[o+7]+I[o+8+k]*I[o+11])); }, a=J('Neck'), ax=J('Head').map((v,i)=>v-a[i]), L=ax[0]**2+ax[1]**2+ax[2]**2, ids=['Spine2','Neck','Neck1','Neck2','Head'].map(b=>F.at[b]), jaw=F.at.Jaw;
+  // how far up the neck a point lies (0 where it begins, 1 where the head sits on it), and how far from its middle
+  const place=i=>{ const v=[0,1,2].map(k=>F.lo[k]+P[i*12+k]/65535*F.sp[k]-a[k]), u=(v[0]*ax[0]+v[1]*ax[1]+v[2]*ax[2])/L; H[i]=u; W[i]=Math.hypot(v[0]-ax[0]*u,v[2]-ax[2]*u); };
+  const hang=(i,L_)=>{ let s=0; for(let k=0;k<4;k++){ const l=L_[k], w=!l?0:k===L_.length-1?255-s:Math.round(l[1]*255); s+=w; B[i*24+16+k]=l?l[0]:0; B[i*24+20+k]=w; } };
+  const ring=(i,u)=>{ const q=u<.08?u/.08:Math.min(4,1+(u-.08)/.16), k=Math.min(3,Math.floor(q)); hang(i,[[ids[k+1],q-k],[ids[k],1]]); };
+  for(let i=0;i<n;i++){ place(i); if(W[i]>.2||H[i]<-1.2) continue; const S={}; for(let k=0;k<4;k++){ const w=B[i*24+20+k]; if(w) S[B[i*24+16+k]]=(S[B[i*24+16+k]]||0)+w; } const of=b=>S[b]||0, neck=of(ids[1])+of(ids[2])+of(ids[3])+of(ids[4]);
+    if(H[i]<=0){ if(neck){ S[ids[0]]=of(ids[0])+neck; for(const b of ids.slice(1)) delete S[b]; const q=Object.entries(S).sort((x,y)=>y[1]-x[1]), t=q.reduce((s,x)=>s+x[1],0); hang(i,q.map(([b,w])=>[+b,w/t])); } }
+    else if(H[i]<.56&&W[i]<.05) ring(i,H[i]); else if(neck) hang(i,[[jaw,of(jaw)/Math.max(1,of(jaw)+of(ids[4]))],[ids[4],1]]); }
+  // a new point between two old ones. whoever cuts the same edge later finds the same point
+  let m=n; const made=new Map(), between=(p,q,u)=>{ if(p>q) [p,q]=[q,p]; const key=p+'_'+q+'_'+u; let i=made.get(key); if(i!==undefined) return i; i=m++; made.set(key,i); const t=(u-H[p])/(H[q]-H[p]); for(let k=0;k<6;k++) P[i*12+k]=Math.round(P[p*12+k]+(P[q*12+k]-P[p*12+k])*t); for(let k=12;k<16;k++) N[i*24+k]=Math.round(N[p*24+k]+(N[q*24+k]-N[p*24+k])*t); H[i]=u; W[i]=W[p]+(W[q]-W[p])*t; ring(i,u); return i; };
+  const [o,c]=F.lod[0], out=[]; for(let k=o;k<o+c;k+=3){ let poly=[ix[k],ix[k+1],ix[k+2]]; if(poly.some(i=>W[i]>.12||H[i]<-1.2)||!poly.some(i=>H[i]>0&&H[i]<.56)&&!(Math.min(...poly.map(i=>H[i]))<0&&Math.max(...poly.map(i=>H[i]))>.56)){ out.push(...poly); continue; }
+    for(const u of CUT){ const lo=[], hi=[]; poly.forEach((p,i)=>{ const q=poly[(i+1)%poly.length]; if(H[p]<=u) lo.push(p); if(H[p]>=u) hi.push(p); if((H[p]-u)*(H[q]-u)<0){ const r=between(p,q,u); lo.push(r); hi.push(r); } }); for(let i=1;i<lo.length-1;i++) out.push(lo[0],lo[i],lo[i+1]); poly=hi; if(poly.length<3) break; } for(let i=1;i<poly.length-1;i++) out.push(poly[0],poly[i],poly[i+1]); }
+  const vao=gl.createVertexArray(); gl.bindVertexArray(vao); const v=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,v); gl.bufferData(gl.ARRAY_BUFFER,B.subarray(0,m*24),gl.STATIC_DRAW); const at=(l,k,t,no,off)=>{ gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l,k,t,no,24,off); }; at(0,4,gl.UNSIGNED_SHORT,true,0); at(1,2,gl.UNSIGNED_SHORT,true,8); at(2,4,gl.BYTE,true,12); gl.enableVertexAttribArray(3); gl.vertexAttribIPointer(3,4,gl.UNSIGNED_BYTE,24,16); at(4,4,gl.UNSIGNED_BYTE,true,20);
+  const e=gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(out),gl.STATIC_DRAW); gl.bindVertexArray(null); return {...F,vao,lod:[[0,out.length]],plain:F,more:m-n}; }

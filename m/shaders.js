@@ -79,7 +79,7 @@ float away(vec3 p){ float d=distance(p,uCam.xyz); return OFF(128)?d/(d+3.):1.; }
 
 vec3 dusk(vec3 c, float d){ return mix(vec3(.0052,.0056,.0050)*exp(-d*.02),c,exp(-d*uTone.w))*(1.-smoothstep(45.,60.,d)*.985); }
 // when he has shown himself all colour is gone: what is near stands out hard, what is far drowns in black
-vec3 ash(vec3 c, float d){ if(uSea.z<.004) return c; float y=dot(c,vec3(.33,.57,.10))*(.70*exp(-max(d-1.8,0.)*.115)+.03); y=clamp(1.2*(y-.012),0.,1.); y=mix(y,y*y*(3.-2.*y),.55); return mix(c,vec3(1.,.993,.968)*y,uSea.z); }
+vec3 ash(vec3 c, float d){ if(uSea.z<.004) return c; float y=dot(c,vec3(.33,.57,.10))*(.70*exp(-max(d-1.8,0.)*.115)+.03); y=clamp(1.2*(y-.012),0.,1.); y=mix(y,y*y*(3.-2.*y),.55); vec3 w=vec3(1.,.993,.968)*y; /* only what is red stays red, while he deals */ if(uSea.w>.004) w=mix(w,vec3(2.5,.20,.15)*y,uSea.w*smoothstep(.46,.72,(c.r-max(c.g,c.b))/max(c.r,.02))); return mix(c,w,uSea.z); }
 #ifdef RING_
 // dust and breath hang in the light above the ring: what lies on the way to p. brighter close to the lamps
 vec3 air(vec3 c, vec3 p){ vec3 e=uCam.xyz, v=p-e; float L=max(length(v),1e-3); v/=L; v+=vec3(equal(v,vec3(0.)))*1e-5; vec3 a=(vec3(-4.3,-.05,-4.3)-e)/v, b=(vec3(4.3,5.5,4.3)-e)/v, lo=min(a,b), hi=max(a,b); float t0=max(max(lo.x,lo.z),max(lo.y,0.)), t1=min(min(hi.x,hi.z),min(hi.y,L)), s=max(t1-t0,0.), h=clamp(e.y+v.y*(t0+t1)*.5,0.,5.5); return c*exp(-L*.010)+vec3(.90,.97,1.04)*(uRh.x*ALLROWS*s*(.45+.085*h*h))+vec3(.0011,.0016,.0025)*(1.-exp(-L*.045)); }
