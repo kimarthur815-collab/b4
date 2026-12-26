@@ -1,0 +1,10 @@
+async()=>{ const g=window.__game,app=g.app,U=app.statues,add=window.__add,about=window.__about,ss=window.__ss; const W=q=>{ const A=U.A; return [A.cx+A.dx*q[0]+Math.cos(A.yaw)*q[2],q[1],A.cz+A.dz*q[0]+Math.sin(A.yaw)*q[2]]; }; window.__W=W;
+ // him, anywhere: p [away from the wall, 0, to the side], to: where he goes or looks (same numbers), ph: how far he has walked, bend 0..1, hand: where the hand is to be, k: how much of that
+ window.__free=o=>{ const f=U.f,p=W(o.p),t=W(o.to); f.on=true; f.rest(); f.x=p[0]; f.z=p[2]; f.y=0; f.yaw=Math.atan2(t[0]-p[0],-(t[2]-p[2])); f.pose('stalk',o.ph||0); if(o.bend) f.pose('bend',2.7,o.bend); f.fk(); if(o.spine){ f.spin('Spine',about([0,0,1],-o.spine*.5)); f.fk(); f.spin('Spine1',about([0,0,1],-o.spine*.5)); f.fk(); }
+  if(o.side){ for(const [b,k] of [['Spine',.4],['Spine1',.35],['Spine2',.25]]) if(f.B(b)!==undefined){ f.spin(b,about([1,0,0],o.side*k)); f.fk(); } }
+  if(o.knee){ const L={}; for(const S of ['Left','Right']) L[S]=f.at(S+'Foot').slice(); f.h[1]-=o.knee; f.fk(); for(const [S,k] of [['Left',-1],['Right',1]]) f.reach(S+'UpLeg',S+'Leg',S+'Foot',L[S],add(f.at(S+'UpLeg'),[.9,-.1,k*.12]),1); }
+  for(const [S,k] of [['Left',-1],['Right',1]]){ const h=o[S.toLowerCase()]; if(h) f.reach(S+'Arm',S+'ForeArm',S+'Hand',f.in(W(h)),add(f.at(S+'Arm'),[.0,-.4,k*.3]),o.k??1); }
+  f.look(W(o.see||o.to),1,1.0); f.jaw(.05); f.send(); return [f.out(f.at('Head')),f.out(f.at('RightHand')),f.out(f.at('LeftHand'))]; };
+ // she: p, yaw as a point she faces, clip and time, bow: how far the head hangs
+ window.__kid=o=>{ const f=window.__g,p=W(o.p),t=W(o.to); f.on=true; f.rest(); f.x=p[0]; f.z=p[2]; f.y=0; f.yaw=Math.atan2(t[0]-p[0],-(t[2]-p[2])); f.pose(o.clip||'look',o.t||0); if(o.mix) f.pose(...o.mix); f.fk(); if(o.bow){ f.spin('Neck',about([0,0,1],-o.bow*.45)); f.fk(); f.spin('Head',about([0,0,1],-o.bow*.55)); f.fk(); } if(o.see) f.look(W(o.see),o.sk??1,1.1); for(const [S,k] of [['Left',-1],['Right',1]]){ const h=o[S.toLowerCase()]; if(h) f.reach(S+'Arm',S+'ForeArm',S+'Hand',f.in(W(h)),add(f.at(S+'Arm'),[.1,-.3,k*.2]),o.k??1); } f.send(); return f.out(f.at('Head')); };
+ return 'ok'; }

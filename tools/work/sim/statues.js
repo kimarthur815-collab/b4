@@ -1,5 +1,6 @@
 // red light, green light with the tall one: bots of several kinds in many mazes, without pictures. how long it lasts, who wins, why one loses, and whether anything goes wrong
 (async()=>{ const g=window.__game,{app,G,me,M,HU,walk}=g,P=window.__P||{}; if(!app.BO.C||!app.BO.dressed) await g.later(); app.came=true; app.RUN.ring=true; HU.quiet=true; for(const b of [...HU.list]) HU.gone(b,'x');
+ let shows=[]; if(P.film){ app.RUN.dev=true; app.film.load=async()=>({}); app.film.show=async w=>{ shows.push(w); return true; }; } /* with what he remembers: only counted here */
  app.light=async()=>{}; const U=app.statues,K=app.keys,dt=1/60,out=[],bad=[]; const rnd=(a,b)=>a+Math.random()*(b-a);
  // stop: at which syllable the feet stop; wait: how long the hand needs after he has turned round or fallen silent; run: how often one runs
  const KIND={careful:{stop:8,hush:.55,wait:.25},plain:{stop:10,hush:9,wait:.22},late:{stop:99,hush:9,wait:.30},slow:{stop:99,hush:9,wait:.48},runner:{stop:99,hush:9,wait:.28,run:1},dash:{stop:99,hush:9,wait:.28,run:1,ear:.30},looks:{stop:9,hush:.7,wait:.25,turn:1},creep:{stop:9,hush:.7,wait:.25,creep:.18},...P.kinds};
@@ -11,4 +12,4 @@
    K.KeyW=K.ShiftLeft=false; if(res===undefined&&!err) bad.push([who,q,'never ends',U.m,U.round,U.log.slice(-6).map(l=>l.join(' ')).join(' ; ')]); R.push({r:res===true?'win':res===false?'lose':'?',t:T1-T0,rounds,peers,round:U.round+1,why:U.log.filter(l=>l[1]==='caught').map(l=>l[2]+' in '+l[4])[0],spots:U.spots.length,near:Math.min(...U.spots.flatMap((a,i)=>U.spots.slice(i+1).map(b=>Math.hypot(a[0]-b[0],a[1]-b[1]))))}); U.end(); G.hold=false; await 0; }
   const s=a=>[...a].sort((x,y)=>x-y), md=a=>a.length?+s(a)[a.length>>1].toFixed(1):null, W=R.filter(r=>r.r==='win'), L=R.filter(r=>r.r==='lose'), why={}; for(const l of L) why[l.why]=(why[l.why]||0)+1; out.push({hard,who,n:R.length,none:R.filter(r=>r.r==='none').length,win:W.length,lose:L.length,time:md(W.map(r=>r.t)),min:md(s(W.map(r=>r.t)).slice(0,1)),max:md(s(W.map(r=>r.t)).slice(-1)),rounds:[0,1,2].map(i=>md(W.map(r=>r.rounds[i]))),peers:md(W.map(r=>r.peers)),loseT:md(L.map(r=>r.t)),why,same:R.filter(r=>r.near<5).length}); }
  function HERE_(x,z){ return app.HERE.rects.some(r=>x>r[0]+.05&&x<r[2]-.05&&z>r[1]+.05&&z<r[3]-.05); }
- return {out:[...out,...bad.slice(0,20)]}; })()
+ return {out:[...out,...(P.film?[['films',shows.length,['long1','long2','long3'].map(k=>shows.filter(q=>q===k).length).join('/')]]:[]),...bad.slice(0,20)]}; })()

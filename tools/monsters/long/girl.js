@@ -1,0 +1,1 @@
+async()=>{ const g=window.__game,app=g.app; await app.guest('girl'); if(!window.__g){ window.__g=app.BO.make('girl'); window.__g.s=1.08; } const f=window.__g; return [Object.keys(f.F.clips),f.F.bones,Object.keys(f.F)]; }
