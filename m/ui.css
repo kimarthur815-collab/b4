@@ -353,14 +353,10 @@ body.bout.bye #say{top:auto;bottom:max(30px,calc(var(--b) + 9cqh))!important}
 .bright #view{filter:url(#lift)}
 /* in the middle of somebody's game there is no elevator to call */
 .play #key,.play #wind,.play :is(#gaze,#burst,#toss,#letter,#drape,#fistR){visibility:hidden}
-/* four arrows for two thumbs: every column of the screen can be hit, the signs only say which is which */
-#pads{display:none;position:fixed;left:0;right:0;bottom:0;height:64%;z-index:3;grid-template-columns:calc(14% + var(--l)) 1fr 1fr calc(14% + var(--r))}
-#pads button{display:grid;place-items:end center;padding-bottom:max(14px,var(--b) + 6px);color:#ece9dfa6}
-#pads button:nth-child(1){padding-left:var(--l)} #pads button:nth-child(4){padding-right:var(--r)} #pads button:nth-child(2){place-items:end start;padding-left:2%} #pads button:nth-child(3){place-items:end end;padding-right:2%}
-#pads svg{width:clamp(44px,17cqh,74px);height:auto;filter:drop-shadow(0 0 5px #000a);transition:transform .08s,color .08s}
-#pads[hidden]{display:none!important} #pads .lit{color:var(--lit)} #pads .lit svg{transform:scale(.88)}
-@media (pointer:coarse){.beat #pads{display:grid}}
-:is(.reading,.seized) #pads{display:none!important}
+/* on a phone one presses the arrows on the floor themselves: whatever finger comes down on the screen belongs to the nearest of them */
+#pads{display:none;position:fixed;left:0;right:0;bottom:0;height:76%;z-index:3;touch-action:none}
+@media (pointer:coarse){.beat #pads{display:block}}
+#pads[hidden],:is(.reading,.seized) #pads{display:none!important}
 .beat #lamp{visibility:hidden}
 
 /* ---------- his game: everything one sees of it is drawn on one page of big points, the buttons only lie over it */

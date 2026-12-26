@@ -1,5 +1,5 @@
 # deal.py : his lines and the radio's, the best take of each (best.json from pick.py) -> m/d/deal.json
-# his go through dread.py. the radio's go through a small old loudspeaker, with the crowd of m/d/hall.json behind them
+# his run slower, like a tape, so that throat and pitch go down together, and then through dread.py. the radio's go through a small old loudspeaker, with the crowd of m/d/hall.json behind them
 import json,base64,subprocess,sys,os,numpy as np,soundfile as sf,scipy.signal as sg
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE); from dread import dread; D=os.path.join(HERE,'..','..','m','d'); T=sys.argv[1] if len(sys.argv)>1 else '/home/claude/tts'; rnd=np.random.default_rng(7)
 def load(p,sr):
@@ -13,9 +13,9 @@ def mp3(x,sr,kb,name):
 def part(k,sr):
     H=json.load(open(os.path.join(D,'hall.json'))); open('/tmp/h.bin','wb').write(base64.b64decode(H[k])); subprocess.run(['ffmpeg','-y','-v','error','-i','/tmp/h.bin','-ac','1','-ar',str(sr),'/tmp/h.wav'],check=True); return sf.read('/tmp/h.wav')[0]
 O={}; n=0
-SLOW={'m1':1.14,'m14':1.16,'m2b':1.0,'m2':1.06,'m17':1.06}
+TAPE={'m14':(8,7)} # one word that nobody understands any more when it is that low
 for k,p in json.load(open(f'{T}/p2/best.json')).items():
-    sr=24000; x=trim(load(os.path.join(T,p),sr),sr,lead=.05); x=dread(x,sr,SLOW.get(k,1.06),low=-9.); x=loud(trim(x,sr,lead=.10,tail=.45),-16); x=np.tanh(x*1.15)/1.05; O[k]=mp3(x,sr,56,k); n+=len(x)/sr; print(k,round(len(x)/sr,2),'s',len(O[k]))
+    sr=24000; x=trim(load(os.path.join(T,p),sr),sr,lead=.05); x=sg.resample_poly(x,*TAPE.get(k,(9,7))); x=dread(x,sr,1.0,low=-7.,whisper=-60. if k in TAPE else -18.,throat=.90,deep=.5); x=x+.58*sg.sosfilt(sg.butter(2,260,'lp',fs=sr,output='sos'),x); x=loud(trim(x,sr,lead=.10,tail=.45),-16); x=np.tanh(x*1.15)/1.05; O[k]=mp3(x,sr,56,k); n+=len(x)/sr; print(k,round(len(x)/sr,2),'s',len(O[k]))
 sr=16000; crowd,roar=part('crowd',sr),part('roar_',sr); at=0; bp=sg.butter(4,[430,3100],'bp',fs=sr,output='sos'); pk=sg.iirpeak(1450,1.3,fs=sr)
 for k,p in json.load(open(f'{T}/o9/best.json')).items():
     x=loud(trim(load(os.path.join(T,p),sr),sr,tail=.3),-16); a=int(.35*sr); m=len(x)+a+int(.45*sr); y=np.zeros(m); y[a:a+len(x)]=x
