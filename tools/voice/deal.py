@@ -1,7 +1,7 @@
 # deal.py : his lines and the radio's, the best take of each (best.json from pick.py) -> m/d/deal.json
-# his are only trimmed and made equally loud. the radio's go through a small old loudspeaker, with the crowd of m/d/hall.json behind them
+# his go through dread.py. the radio's go through a small old loudspeaker, with the crowd of m/d/hall.json behind them
 import json,base64,subprocess,sys,os,numpy as np,soundfile as sf,scipy.signal as sg
-HERE=os.path.dirname(os.path.abspath(__file__)); D=os.path.join(HERE,'..','..','m','d'); T=sys.argv[1] if len(sys.argv)>1 else '/home/claude/tts'; rnd=np.random.default_rng(7)
+HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE); from dread import dread; D=os.path.join(HERE,'..','..','m','d'); T=sys.argv[1] if len(sys.argv)>1 else '/home/claude/tts'; rnd=np.random.default_rng(7)
 def load(p,sr):
     x,s=sf.read(p); x=x if x.ndim==1 else x.mean(1); return sg.resample_poly(x,sr,s) if s!=sr else x
 def trim(x,sr,a=.012,lead=.03,tail=.12):
@@ -13,8 +13,9 @@ def mp3(x,sr,kb,name):
 def part(k,sr):
     H=json.load(open(os.path.join(D,'hall.json'))); open('/tmp/h.bin','wb').write(base64.b64decode(H[k])); subprocess.run(['ffmpeg','-y','-v','error','-i','/tmp/h.bin','-ac','1','-ar',str(sr),'/tmp/h.wav'],check=True); return sf.read('/tmp/h.wav')[0]
 O={}; n=0
-for k,p in json.load(open(f'{T}/o8/best.json')).items():
-    sr=24000; x=trim(load(os.path.join(T,p),sr),sr); x=sg.sosfilt(sg.butter(2,85,'hp',fs=sr,output='sos'),x); x=loud(x,-17); x=np.tanh(x*1.15)/1.05; O[k]=mp3(x,sr,48,k); n+=len(x)/sr; print(k,round(len(x)/sr,2),'s',len(O[k]))
+SLOW={'m1':1.14,'m14':1.16,'m2b':1.0,'m2':1.06,'m17':1.06}
+for k,p in json.load(open(f'{T}/p1/best.json')).items():
+    sr=24000; x=trim(load(os.path.join(T,p),sr),sr,lead=.05); x=dread(x,sr,SLOW.get(k,1.06)); x=loud(trim(x,sr,lead=.10,tail=.45),-16); x=np.tanh(x*1.15)/1.05; O[k]=mp3(x,sr,56,k); n+=len(x)/sr; print(k,round(len(x)/sr,2),'s',len(O[k]))
 sr=16000; crowd,roar=part('crowd',sr),part('roar_',sr); at=0; bp=sg.butter(4,[430,3100],'bp',fs=sr,output='sos'); pk=sg.iirpeak(1450,1.3,fs=sr)
 for k,p in json.load(open(f'{T}/o9/best.json')).items():
     x=loud(trim(load(os.path.join(T,p),sr),sr,tail=.3),-16); a=int(.35*sr); m=len(x)+a+int(.45*sr); y=np.zeros(m); y[a:a+len(x)]=x

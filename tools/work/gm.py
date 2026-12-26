@@ -21,7 +21,7 @@ async def main():
             if r: break
             await asyncio.sleep(.25)
         print('sheet off',r,round(time.time()-t1,1)); seen=set(); last=''; q0=time.time(); frames=[]; result=None
-        ST="()=>{ const a=window.__game.app,U=a.deal,H=U.H,D=U.debug(),f=document.getElementById('floor'); return {on:U.on,T:U.T,mode:H?.mode,text:H?.text,who:H?.who,done:H?.done(),opts:(H?.opts||[]).map(o=>[o.n,!!o.off,!!o.side,!!o.go]),turn:D.g?.turn,over:D.g?.over,a:D.g?.sides.a.team.map(f=>f.who+f.hp).join(' '),b:D.g?.sides.b.team.map(f=>f.who+f.hp).join(' '),floor:f.className+'|'+f.textContent,say:document.getElementById('say').className==='on'?document.getElementById('say').textContent:'',scene:!!a.HU.scene,hold:a.G.hold,dark:!!a.G.dark,view:a.G.view?.of||null,cloth:a.RUN.cloth,gone:JSON.stringify(a.RUN.gone||{}),grey:a.grey,pixel:a.pixel,big:document.getElementById('view').className,frames:a.time()}; }"
+        ST="()=>{ const a=window.__game.app,U=a.deal,H=U.H,D=U.debug(),f=document.getElementById('floor'); return {on:U.on,T:U.T,mode:H?.mode,text:H?.text,who:H?.who,done:H?.done(),more:!!(H?.more&&H?.done()),opts:(H?.opts||[]).map(o=>[o.n,!!o.off,!!o.side,!!o.go]),turn:D.g?.turn,over:D.g?.over,a:D.g?.sides.a.team.map(f=>f.who+f.hp).join(' '),b:D.g?.sides.b.team.map(f=>f.who+f.hp).join(' '),floor:f.className+'|'+f.textContent,say:document.getElementById('say').className==='on'?document.getElementById('say').textContent:'',scene:!!a.HU.scene,hold:a.G.hold,dark:!!a.G.dark,view:a.G.view?.of||null,cloth:a.RUN.cloth,gone:JSON.stringify(a.RUN.gone||{}),grey:a.grey,pixel:a.pixel,big:document.getElementById('view').className,frames:a.time()}; }"
         started=False; ended=0
         while time.time()-t1<lim:
             s=await pg.evaluate(ST)
@@ -39,6 +39,10 @@ async def main():
                         if s['mode']=='pick' and T: await asyncio.sleep(.5); await shot('pick'); await tap(r[0],r[1])
                         elif k not in seen: seen.add(k); 
                         print(f"{time.time()-t1:6.1f}s       -> {r[2]}"); await asyncio.sleep(.25)
+                elif s['more']:
+                    await asyncio.sleep(.5)
+                    if 'more' not in seen: seen.add('more'); await shot('a touch goes on')
+                    await tap(W*.4,H*.3); await asyncio.sleep(.2)
                 elif s['done'] and s['turn'] and s['turn']%3==0 and ('t%d'%s['turn']) not in seen: seen.add('t%d'%s['turn']); await shot('turn%d'%s['turn'])
             elif started and not ended: ended=time.time(); print(f'{time.time()-t1:6.1f}s it is over after',round(ended-tb,1),'s;',s['a'],'/',s['b'],s['over']); result=s['over']
             if s['say'] and s['say'] not in seen: seen.add(s['say']); print(f'{time.time()-t1:6.1f}s say:',s['say'])
