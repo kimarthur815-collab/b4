@@ -1,0 +1,16 @@
+{
+  "name": "B4",
+  "short_name": "B4",
+  "lang": "ko",
+  "start_url": "../../",
+  "scope": "../../",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#070807",
+  "theme_color": "#070807",
+  "icons": [
+    { "src": "icon180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon512m.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

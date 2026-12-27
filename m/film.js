@@ -17,7 +17,9 @@ export function film(app,G){
     const say=t=>{ hint.textContent=t; hint.classList.add('on'); }, run=async()=>{ try{ await vid.play(); s?.go(vid.currentTime); t0=Math.max(t0,performance.now()-vid.currentTime*1000); }catch(e){ if(!F.on) return; /* a phone that saves its battery only plays what was asked for with a finger */ if(e.name==='NotAllowedError'&&!asks){ asks=true; say('누르면 영화가 나온다'); setTimeout(()=>asks&&end('no'),7000); } else if(e.name!=='AbortError') end('no'); } };
     addEventListener('keydown',key,{capture:true}); addEventListener('pointerdown',key,{capture:true}); document.addEventListener('visibilitychange',sight); vid.onended=()=>end('end'); vid.onerror=()=>end('no'); vid.src=o.url; box.classList.add('on'); let why='no'; const turn=ts=>{ if(!F.on) return; requestAnimationFrame(turn); if(ts-last>58){ last=ts; if(!vid.paused) wear(); } if(!asks&&!vid.paused){ const t=vid.currentTime; if(t>1.2&&n<0){ n=0; if(!F.told) say('누르면 건너뛰기'); F.told=true; } if(t>4.6&&n===0){ n=1; hint.classList.remove('on'); } } };
     try{ run(); requestAnimationFrame(turn); why=await Promise.race([over,new Promise(r=>setTimeout(()=>r('long'),60000))]); }finally{ F.on=false; removeEventListener('keydown',key,{capture:true}); removeEventListener('pointerdown',key,{capture:true}); document.removeEventListener('visibilitychange',sight); hint.classList.remove('on'); box.classList.remove('on'); s?.halt(why==='end'?.03:.07); vid.onended=vid.onerror=null; setTimeout(()=>{ if(F.on) return; vid.pause(); vid.removeAttribute('src'); vid.load(); },260); } F.last=why; return why==='end'; };
-  F.stop=()=>{};
+  F.stop=()=>{}; let cut=false;
+  // all he remembers, one piece after the other. a press goes on to the next one; whoever leaves the game altogether sees none of the rest
+  F.all=async base=>{ let seen=false; cut=false; for(const n of [1,2,3]) if(!cut&&F.has(base+n)) seen=await F.show(base+n)||seen; return seen; }; F.leave=()=>{ cut=true; F.stop(); };
   // he has been beaten: his film is not needed any more
   F.drop=who=>{ got[who]?.then(o=>URL.revokeObjectURL(o.url)).catch(()=>{}); delete got[who]; };
   return F;

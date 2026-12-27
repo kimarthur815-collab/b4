@@ -20,7 +20,7 @@ void main(){ vec4 t=texture(tHa,vU), b=texture(tHn,vU); vec3 a=t.rgb*t.rgb*mix(v
   float in_=smoothstep(-.0004,.0006,c.x), rim=smoothstep(-.0060,-.0004,c.x)*(1.-in_), deep=smoothstep(0.,.0035,c.x); vec3 o3=vec3(c.y*uDye.w,c.zw), out_=vec3(dot(uM[0].xyz,o3),dot(uM[1].xyz,o3),dot(uM[2].xyz,o3)); out_/=max(length(out_),1e-5);
   // the leather curls up at the edge; behind it the old yellow stuffing
   N=normalize(N-out_*rim*.75+(vec3(f,e,n)-.5)*(in_*1.25+rim*.35)); a=mix(a,mix(a*.35,vec3(.40,.33,.24),smoothstep(-.0016,-.0003,c.x)),rim); a=mix(a,mix(vec3(.24,.17,.09),vec3(.60,.50,.33),clamp(e*.85+f*.30-.05,0.,1.))*(.30+.70*deep),in_); ro=mix(ro,.97,in_); ao*=mix(1.,.30+.70*deep*(.5+.5*e),in_); }
- vec3 ex=dFdx(N), ey=dFdy(N); ro=min(sqrt(sqrt(ro*ro*ro*ro+.010+min(.55*(dot(ex,ex)+dot(ey,ey)),.18))),1.); float g=1.-ro, nv=max(dot(N,V),.04), F=(.045+.955*pow(1.-nv,5.))*mix(.35,1.,ao); vec3 E=whole(vE)*ao*clamp(1.+(N.y-G.y)*.6,.4,1.5), c;
+ vec3 ex=dFdx(N), ey=dFdy(N); ro=min(sqrt(sqrt(ro*ro*ro*ro+.010+min(.55*(dot(ex,ex)+dot(ey,ey)),.18))),1.); float g=1.-ro, nv=max(dot(N,V),.04), F=(.045+.955*pow(max(1.-nv,0.),5.))*mix(.35,1.,ao); vec3 E=whole(vE)*ao*clamp(1.+(N.y-G.y)*.6,.4,1.5), c;
 #ifdef RING_
  vec3 r=rig(vP,N,G); c=a*(E+r*mix(.45,1.,ao)); vec3 q=env(vP,reflect(-V,N),g,clamp(dot(r,vec3(.33))*3.+.10,0.,1.),0);
 #else

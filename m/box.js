@@ -106,13 +106,13 @@ export function boxing(app,G){
   function quiet(b,dt){ const f=b.f, go=b.go||0, g=b.give||0, low=b.who==='long'; f.x=b.x; f.z=b.z; f.y=0; f.yaw=b.yaw; b.ph=(b.ph||0)+dt*(low?.9:1); upright(f); if(go>.01) f.pose(low?'stalk':'patrol',.5*low+b.ph,go); if(low&&g>0) f.pose('bend',2.2,.62*ss(0,.8,g)); f.fk();
     if(g>0){ const sy=Math.sin(b.yaw),cy=Math.cos(b.yaw),k=ss(.15,1,g),h=low?1.36:1.35; for(const [S,q] of [['Left',-1],['Right',1]]) f.reach(S+'Arm',S+'ForeArm',S+'Hand',f.in([b.x+sy*(b.k.hold??b.k.ms*.44)+cy*q*.115,h+.015*Math.sin(X.t*1.6),b.z-cy*(b.k.hold??b.k.ms*.44)+sy*q*.115]),add(f.at(S+'Arm'),[-.10,-.6,q*.35]),k); }
     f.look([cam.x,cam.y-.02,cam.z],.95,1.1,.05*Math.sin(X.t*.8)); if(g>0){ f.spin('Head',about([0,0,1],-.30*ss(.5,1,g)*ss(0,.5,b.nod||0)*(1-ss(1.0,1.6,b.nod||0)))); f.fk(); } f.send(); const w=[Math.sin(b.yaw)*.94,.34,-Math.cos(b.yaw)*.94]; for(const m of b.m) app.mitts.wear(m,f,w,.75*ss(.3,1,g)); where(b); }
-  // the champion has to go down three times. ten are counted over him: three here, and then a piece of what he remembers goes on with the counting. at eight he is up again; the third time it goes to ten
+  // the champion has to go down three times. ten are counted over him. at eight he is up again; the third time it goes to ten, and then comes what he remembers
   const NUM=['하나','둘','셋','넷','다섯','여섯','일곱','여덟','아홉','열'], EACH=.82;
   function ten(n){ const b=X.foe; let e=$('count'); if(!e){ e=document.createElement('p'); e.id='count'; e.setAttribute('role','status'); document.body.append(e); } e.textContent=NUM[n-1]; e.style.setProperty('--n',n/10); e.className=''; void e.offsetWidth; e.className=n>9?'go ten':'go'; snd.count?.(n,b.x,b.z); note('counts',n); }
-  function resume(b){ X.slow=1; b.n=b.last?10:7; if(b.last){ X.mode='ko'; X.T=4; snd.bell(3); } else { X.mode='again'; X.T=0; b.up_=null; } }
-  function recall(b){ const k='box'+b.fell; b.told=true; if(!G.tale?.('boxer')||!app.film?.has(k)){ X.mode='on'; X.T=0; return; } X.mode='film'; snd.stands(0,0); (async()=>{ G.dark=true; try{ await app.film.show(k); }catch(e){} if(!X.on||X.foe!==b) return; G.dark=false; app.release?.(); resume(b); })(); }
+  function resume(b){ X.slow=1; b.n=b.last?10:7; if(b.last){ snd.bell(3); recall(b); } else { X.mode='again'; X.T=0; b.up_=null; } }
+  function recall(b){ const on=()=>{ X.mode='ko'; X.T=4; }; if(!G.tale?.('boxer')||!app.film?.has('box1')) return on(); X.mode='film'; (async()=>{ await new Promise(r=>setTimeout(r,900)); if(!X.on||X.foe!==b) return; snd.stands(0,0); G.dark=true; try{ await app.film.all('box'); }catch(e){} if(!X.on||X.foe!==b) return; G.dark=false; app.release?.(); on(); })(); }
   function count(b,dt,T){
-    if(X.mode==='ko'){ const at=1.45+EACH*b.n; if(b.n<3){ if(T>at) ten(++b.n); } else if(T>at+.05) recall(b); }
+    if(X.mode==='ko'){ const at=1.45+EACH*b.n; if(b.n<3){ if(T>at) ten(++b.n); } else if(T>at+.05){ b.told=true; X.mode='on'; X.T=0; } }
     else if(X.mode==='on'){ const to=b.last?10:7, at=.1+EACH*(b.n-3); if(T>at){ if(b.n<to) ten(++b.n); else resume(b); } }
     else { if(b.n===7&&T>.4){ ten(b.n=8); b.rag=null; b.up_=climb(b.f,upright,1.75); }
       if(b.up_){ b.up_.step(dt); b.f.send(); for(const m of b.m) app.mitts.wear(m,b.f); where(b); if(b.up_.done){ b.x=b.f.x; b.z=b.f.z; b.yaw=b.f.yaw; b.up_=null; Object.assign(b,{act:null,combo:0,dizzy:0,open:0,hits:0,vx:0,vz:0,sp:{},mode:'move',up:1,raise:0}); ten(b.n=9); b.at=T; } }
