@@ -3,7 +3,9 @@ export function gear(app,G){
   const {M,me,HERE,$,snd,RUN}=app, LIFE=300, RUN_S=8, U={bat:1,warn:0,wind:1,tired:false}; let shown=-1, save=0, puff=0, hushed=true, wv=-1, told=0; try{ told=+localStorage.getItem('b4-wind')||0; }catch(e){} try{ const v=JSON.parse(localStorage.getItem('b4-bat')); if(v&&v.seed===RUN.seed) U.bat=Math.max(.1,Math.min(1,v.b)); }catch(e){}
   const keep=()=>{ try{ localStorage.setItem('b4-bat',JSON.stringify({seed:RUN.seed,b:+U.bat.toFixed(3)})); }catch(e){} };
   U.full=()=>{ U.bat=1; keep(); };
-  U.step=dt=>{ U.puff(dt); if(app.torch()){ U.bat-=dt/(LIFE*(app.hard?.bat??1)); if(U.bat<.16&&!U.warn){ U.warn=1; G.say('손전등이 깜빡거려… 벽에 걸린 비상조명등에 건전지가 있을 텐데',4.6); } if(U.bat<=0){ U.bat=0; app.lampOff(); snd.click(); G.say('꺼졌어… 건전지가 다 됐나 봐',3); keep(); } } else if(U.bat<.05) U.bat=Math.min(.05,U.bat+dt*.0016); if(U.bat>.3) U.warn=0;
+  // hangs one of the holders where one can see it? then it is pointed out, and one's eyes go there
+  const sight=()=>{ let best=null; const far=Math.hypot(me.vx,me.vz)>.45?1.3:1.8; for(const t of HERE.items) if(t.k==='ebox'){ const nx=Math.sin(t.d[3]), nz=Math.cos(t.d[3]), x=t.x+nx*.12, z=t.z+nz*.12, dx=x-me.x, dz=z-me.z, d=Math.hypot(dx,dz), a=Math.abs(Math.atan2(dx*Math.cos(me.yaw)+dz*Math.sin(me.yaw),dx*Math.sin(me.yaw)-dz*Math.cos(me.yaw))); if(d<.7||d>10.5||a>far||-(dx*nx+dz*nz)/d<.2||!(d<4.5||M.floorLight(x+nx*.5,z+nz*.5)>.012)||!M.sees([me.x,1.55,me.z],[x,1.24,z],12)) continue; const s=d+a*2.2; if(!best||s<best.s) best={s,x,z}; } return best; }, there=(a,b,s)=>{ const q=sight(); G.say(q?a:b,s); if(q) app.HU?.look(q.x,1.24,q.z); };
+  U.step=dt=>{ U.puff(dt); if(app.torch()){ U.bat-=dt/(LIFE*(app.hard?.bat??1)); if(U.bat<.16&&!U.warn){ U.warn=1; there('손전등이 깜빡거려… 저기 비상조명등에 건전지가 있을 거야','손전등이 깜빡거려… 벽에 걸린 비상조명등에 건전지가 있을 텐데',4.6); } if(U.bat<=0){ U.bat=0; app.lampOff(); snd.click(); there('꺼졌어… 저기 비상조명등에서 건전지를 꺼내자','꺼졌어… 건전지가 다 됐나 봐',3.4); keep(); } } else if(U.bat<.05) U.bat=Math.min(.05,U.bat+dt*.0016); if(U.bat>.3) U.warn=0;
     // the light goes yellow and shaky before it dies
     const b=U.bat, t=G.t, shake=b<.16?(Math.sin(t*31)+Math.sin(t*47+1)+Math.sin(t*7.3)>1.15+b*8?.35:1):1; app.dim=(b>.22?1:.34+.66*b/.22)*shake; if((save-=dt)<0){ save=6; keep(); } const v=Math.round(b*50)/50; if(v!==shown){ shown=v; const e=$('lamp'); e.style.setProperty('--bat',v); e.classList.toggle('weak',v<.18); } };
   // running costs breath: eight seconds at full speed. who runs until nothing is left has to walk for a while, and is heard
@@ -13,7 +15,7 @@ export function gear(app,G){
     const e=$('wind'); if(e){ const v=Math.round(U.wind*100)/100; if(v!==wv){ wv=v; e.style.setProperty('--w',v); } const c=(on||U.wind<.995?'on ':'')+(U.tired?'out':U.wind<.3?'low':''); if(e.className!==c) e.className=c; } };
   U.rest=()=>{ U.wind=1; U.tired=false; };
   // may it be switched on?
-  U.can=()=>{ if(U.bat>.012) return true; G.say('안 켜져… 벽에 걸린 비상조명등부터 찾자. 건전지가 있을 거야',3.8); return false; };
+  U.can=()=>{ if(U.bat>.012) return true; there('안 켜져… 저기 비상조명등에 건전지가 있을 거야','안 켜져… 벽에 걸린 비상조명등부터 찾자. 건전지가 있을 거야',3.8); return false; };
   U.find=()=>{ const fx=Math.sin(me.yaw),fz=-Math.cos(me.yaw); let best=null; for(const t of HERE.items) if(t.k==='ebox'){ const dx=t.x-me.x,dz=t.z-me.z,d=Math.hypot(dx,dz); if(d<1.45&&(dx*fx+dz*fz)/d>.45&&(!best||d<best.d)) best={t,d}; } return best; };
   U.take=b=>{ const i=Math.round(b.t.x/M.H-.001),j=Math.round(b.t.z/M.H-.001); let k=null; for(const [a,c] of [[Math.round(b.t.x/M.H),Math.round(b.t.z/M.H)],[Math.floor(b.t.x/M.H),Math.floor(b.t.z/M.H)]]) if(!k&&!M.TAKEN.has(a+','+c)&&M.things(a,c).some(q=>q.k==='ebox'&&Math.hypot(q.x-b.t.x,q.z-b.t.z)<.05)) k=[a,c]; if(!k) return; M.TAKEN.add(k.join()); app.redo([k],0); U.bat=Math.min(1,U.bat+.62); U.warn=0; keep(); snd.take?.(); try{ navigator.vibrate?.(25); }catch(e){} G.say(`됐다. 이제 좀 밝네 (${Math.round(U.bat*100)}%)`,2.6); G.log.push([+G.t.toFixed(1),'battery',...k]); };
   return U; }
