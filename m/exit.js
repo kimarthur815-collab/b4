@@ -44,7 +44,9 @@ export function exit(app,G){
   G.keepers.push(()=>U.at?[key(U.at.i,U.at.j),key(U.at.ci,U.at.cj)]:[]);
   U.call=()=>{ const L=U.at; if(!L) return false; app.lift.point(L,0); return true; };
   // ---------- the parts that move: slats that go up into the box one after the other, the bar at the bottom, the handle
-  function lay(){ const L=U.at; if(!L) return; const T=[], h=U.k*TOP, add=(k,a,b,y,o={})=>{ const [x,z]=out_(L,a,b), q=app.thing({k,x,y,z,yaw:L.yaw,s:1,far:62,...o}); if(q) T.push(q); }; for(let y=h,n=0;y<TOP+.02;y+=SEG,n++) add('slat',(A0+A1)/2,M.TH+.055,y); add('slatb',(A0+A1)/2,M.TH+.055,h); add('crw'+((Math.round(ang/30)%12)+12)%12,CR,M.TH+.235,1.18); U.show=T; }
+  function lay(){ const L=U.at; if(!L) return; const T=[], h=U.k*TOP, add=(k,a,b,y,o={})=>{ const [x,z]=out_(L,a,b), q=app.thing({k,x,y,z,yaw:L.yaw,s:1,far:62,...o}); if(q) T.push(q); }; for(let y=h,n=0;y<TOP+.02;y+=SEG,n++) add('slat',(A0+A1)/2,M.TH+.055,y); add('slatb',(A0+A1)/2,M.TH+.055,h); add('crw',CR,M.TH+.235,1.18,{uv:[((ang/359.8)%1+1)%1,0]}); U.show=T; }
+  // the hand on the handle, round and round with it. before and after it comes from below and goes back there
+  let held=0; function hand(L,on,dt){ const Y=app.use; held=Math.max(0,Math.min(1,held+(on?dt/.24:-dt/.30))); if(!held||!Y?.ready()) return; const {ss,mix}=Y, k=ss(0,1,held), g=ang*.0174533, [x,z]=out_(L,CR+Math.cos(g)*.205,M.TH+.235+.088), P=[x,1.18+Math.sin(g)*.205,z], q=out_(L,0,-1), A=[q[0]-L.x,0,q[1]-L.z]; Y.grasp('r',mix(Y.at([.32,-.56,.28]),P,k),mix(Y.dir([-.2,.2,.9]),A,k),Y.at([.36,-.72,.06]),{pose:'open',to:'torch',k:ss(.55,.95,held)}); }
   U.find=()=>{ const L=U.at; if(!L||gone||U.k>=1||G.hold||app.HU?.scene) return null; const [a,b]=in_(L,me.x,me.z); return Math.abs(a-CR)<.8&&b>.2&&b<1.45&&(U.hold||-(Math.sin(me.yaw)*L.n-Math.cos(me.yaw)*L.c)>.2)?L:null; };
   U.offer=()=>{ const L=U.find(); if(!L) return null; const p=out_(L,CR,.3); return {text:'꾹 눌러서 셔터 올리기',id:'crank',at:[p[0],1.2,p[1]],turn:1,run:()=>{ setTimeout(()=>{ if(!U.hold&&turns<.6&&!G.hold) G.think('press','꾹 누르고 있어야 돌아가',null,{max:2,gap:5,now:true,s:2}); },420); }}; }; G.more.push(U.offer);
   // it has to be held. a finger on the button, or the key
@@ -56,7 +58,7 @@ export function exit(app,G){
   // the last steps go by themselves: out from under it and up the drive, and the sky comes nearer until there is nothing but light
   function stroll(dt){ const W=U.walk, L=U.at; W.t+=dt; const k=ss(0,W.T,W.t)*.55+W.t/W.T*.45, b=W.b-4.7*k, a=W.a+(-.42-W.a)*ss(0,1.6,W.t), y=-b, up=y<1.3?0:y<3.3?(y-1.3)*.085:.17+(y-3.3)*.17, [x,z]=out_(L,a,b), q=1-Math.exp(-dt*(W.t<.5?7:3)); me.x=x; me.z=z; me.eye=1.6+up+.020*Math.sin(W.t*8.6); me.ty=W.yaw; me.yaw+=wrap(W.yaw-me.yaw)*q; me.pitch+=(.02+.15*ss(.5,2.6,W.t)-me.pitch)*q; me.tp=me.pitch; lit+=(1-lit)*(1-Math.exp(-dt*.7)); if((W.s=(W.s||0)-dt)<0&&W.t<W.T-.3){ W.s=.62; snd.step?.(0,.8); } snd.street?.(1+W.t*.4); if(W.t>=W.T&&!W.end){ W.end=true; W.done?.(); } }
   U.step=dt=>{ const L=U.at; if(!L) return; if(U.walk) return stroll(dt); t+=dt; if(G.hold||app.HU?.scene||app.lift?.ride){ U.hold=false; av=0; return; }
-    const w=U.hold&&U.find(); if(U.hold&&!w) U.hold=false; av+=((w?1:0)-av)*(1-Math.exp(-dt*(w?4:14)));
+    const w=U.hold&&U.find(); if(U.hold&&!w) U.hold=false; app.look?.(); hand(L,!!w,dt); av+=((w?1:0)-av)*(1-Math.exp(-dt*(w?4:14)));
     if(w){ // both hands on it: the head cannot turn round
       app.stuck=Math.max(app.stuck||0,.12); const [X,Z]=out_(L,CR-.24,.2), [px,pz]=out_(L,CR-.17,1.04), q=1-Math.exp(-dt*7), p=1-Math.exp(-dt*4); me.ty=me.ty+wrap(Math.atan2(X-me.x,-(Z-me.z))-me.ty)*q; me.tp+=(-.46+.012*Math.sin(ang*.01745)-me.tp)*q; me.x+=(px-me.x)*p; me.z+=(pz-me.z)*p; turns+=dt;
       if(!U.come){ U.come=1; note('begins to wind'); app.HU?.behind?.(Math.atan2(L.n,-L.c)); setTimeout(()=>{ if(!G.hold) G.think('blind','돌리는 동안은 뒤가 안 보여…',null,{now:true,s:2.6}); },1500); }

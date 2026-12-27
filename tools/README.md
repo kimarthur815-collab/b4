@@ -7,7 +7,7 @@
 | `carpark/` | 주차장 물건, 자동차, 바닥 칠과 얼룩, 표지판 |
 | `maze/` | 끝없는 미로용 표면과 물건, 소리 묶기 |
 | `title/` | 첫 화면 그림(게임 엔진으로 찍어서 만듦), 글꼴 줄이기, 첫 벽의 조작 그림 |
-| `hand/` | 도발하고 천을 잡는 손: MakeHuman의 몸을 굽히고 피부와 소매를 입히기 |
+| `hand/` | 도발하고 천을 잡는 손: MakeHuman의 몸을 굽히고 피부와 소매를 입히기. 물건을 쓰는 손의 자세(주먹, 집기, 짚기)는 `poses3.py`~`poses5.py`가 손가락 마디를 굽혀 찾고 `pv.py`로 보면서 고른 것이 `pose_*.json`, `holds2.py`가 네 자세를 한 그물로 구워 `holds.json`으로 묶고, `less.mjs`가 눈에 안 보이는 만큼(피부 0.2mm, 소매 0.45mm)만 점을 줄여 `m/d/holds.json`으로 |
 | `me/` | 거울에 비치는 내 몸: 자세 잡기(stage1), 후드티 만들기(stage2)와 떨어뜨리기(stage3, `cloth.c`), 줄이기와 색 입히기(stage4, 5), 묶기(stage6). `prints.py`는 엘리베이터에 늘어나는 손자국 그림 |
 | `monsters/` | 괴물 줄이기, 색 입히기, 움직임 묶기. `eyes.py`는 눈꺼풀을 그릴 자리를 찾으려고 얼굴을 앞에서 그려 봄. `cloth/`는 덮개의 천 계산, `sound/`는 목소리 자르기. `long/`는 긴 사람의 이야기 영화(폴더를 `/home/claude/film/tall`에 두면 경로가 맞는다): `stage1.js`, `pose.js`, `free.js`로 게임 안에 무대를 세운 다음 `film2.py a`, `film2.py b`가 둘째 조각, `film3.py`와 `post3.py`가 셋째 조각을 한 장씩 찍고 벽에 비치는 그림자를 계산해서 얹는다. `him_back.py`, `umbrella.py`, `film1.py`는 비 오는 거리, `boot.py`는 장화, `snd.py`와 `say.mjs`는 소리. 잇는 것은 `work/film/join.py` |
 | `ring/` | 복싱장과 글러브, 주먹 움직임, 관중 소리. `arena/`는 경기장 빛 계산과 관중 그림, `glove/`는 글러브 모양과 가죽(`glove.c`), `move/`는 사람이 실제로 한 복싱 움직임을 괴물 뼈대에 옮기기, `sound/`는 관중·타격 소리, `film/`은 생전 이야기 영화: 장면마다 파일 하나(`g1`~`g4` 경비원, `l1`~`l3` 긴 사람, 마지막 장면은 `gshot.py`가 게임에서 찍음), 글씨 카드 `card.py`, 음악과 영사기 소리 `music.py`, 옛날 필름처럼 바꿔 잇기 `join.py` |

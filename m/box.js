@@ -100,7 +100,7 @@ export function boxing(app,G){
   const ropes=(p,r)=>{ const L=2.92; if(p[1]>1.7||p[1]<.25) { if(p[1]>=.25) return; } for(const i of [0,2]) if(Math.abs(p[i])>L-r) p[i]+=(Math.sign(p[i])*(L-r)-p[i])*.30; };
   function down(){ X.mode='down'; X.T=0; P.down=true; P.fall={y:0,r:0,p:0,vy:0}; X.slow=.45; snd.howl('roar_',.9); X.loud=.95; note('down'); for(const h of [hands.l,hands.r]){ h.held=false; h.m='rest'; } setTimeout(()=>snd.bell(3),1500); }
   // ---------- he has had his fight. he gets up once more, says what he has to say, and the lights go out one by one. when they come back, nobody is there
-  const WORDS={boxer:'이번 판은 진짜였다',guard:'오늘은 끝까지 뛰었다',long:'도망 안 간 건 네가 처음이야'}, LOOKS={l:t=>[[-.150,-.120+.012*Math.sin(t*1.7),.400],[-.35+1.0*Math.sin(t*1.25),.30,-.9],[-.42,-.70,.10]],r:t=>[[.150,-.115+.012*Math.sin(t*1.7+1),.395],[.35+1.0*Math.sin(t*1.25+.4),.30,-.9],[.42,-.70,.10]]};
+  const WORDS={boxer:'이번 판은 진짜였다',guard:'오늘은 끝까지 뛰었다',long:'도망 안 간 건 네가 처음이야'}, /* won: up with the fists, and knocked together */ KNOCK=s=>t=>{ const h=Math.pow(Math.max(0,Math.sin(t*4.4)),3); return [[s*(.205-.088*h),-.135+.010*Math.sin(t*1.7),.400],[s*.90,.25,.30],[s*.46,-.68,.04]]; }, LOOKS={l:KNOCK(-1),r:KNOCK(1)};
   X.LOOKS=LOOKS; const upright=f=>{ if(f.F.clips.look) f.pose('look',.6); else f.pose('stalk',.5); };
   const turnTo=(b,k)=>{ b.yaw+=wrap(Math.atan2(me.x-b.x,-(me.z-b.z))-b.yaw)*k; };
   function quiet(b,dt){ const f=b.f, go=b.go||0, g=b.give||0, low=b.who==='long'; f.x=b.x; f.z=b.z; f.y=0; f.yaw=b.yaw; b.ph=(b.ph||0)+dt*(low?.9:1); upright(f); if(go>.01) f.pose(low?'stalk':'patrol',.5*low+b.ph,go); if(low&&g>0) f.pose('bend',2.2,.62*ss(0,.8,g)); f.fk();
