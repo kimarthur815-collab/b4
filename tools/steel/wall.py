@@ -107,7 +107,30 @@ def floor(k=1.6):
     p.up(d,1.5,2.0); b=np.array((.060,.058,.055),np.float32); p.c[:]=b; top=np.clip(-d/3,0,1); w1,w2,w3=wrap(60),wrap(9),wrap(3,2); put(p,top*np.clip(.35+w1*.5+(w2-.5)*.7,0,1),(.125,.118,.106),.8); low=(d>0)*np.clip(1-d/9,0,1); put(p,np.clip(low*.55+(d>0)*(.25+w2*.6),0,1),(.105,.092,.072),.75)
     # grit that no broom gets out
     gr=np.clip((w3-.60)*7,0,1)*(d>-1); put(p,gr,(.24,.21,.165),.55); p.z+=gr*.25; return p
-JOB={'L':(left,(806,1191)),'R':(right,(806,1191)),'K':(back,(780,445)),'sl':(lambda:side(208),(181,1191)),'sr':(lambda:side(209),(181,1191)),'keys':(keys,(394,1181)),'skirt':(skirt,(780,65)),'rule':(rule,(400,280)),'proof':(proof,(163,231)),'tile':(floor,(340,340))}
+# one leaf of a fire door. only what has happened to the paint: the paint itself has another colour on every door. the hinges are on the left
+def door(k=1.):
+    p=Panel(1000,2040,k,211); r=p.r; p.c[:]=.80; p.z+=(p.noise(300,3)-.5)*2.6+(p.noise(2.2,2)-.5)*.16; w,h=1000,2040; e=np.minimum(np.minimum(p.X,w-p.X),np.minimum(p.Y,h-p.Y))
+    for _ in range(9): bump(p,r.random()*w,h-140-r.gamma(2,150),r.normal(0,.14),50+r.gamma(2,60),14+r.random()*24,1.0+r.random()*2.2)
+    for _ in range(26): ding(p,r.random()*w,h-r.random()*1600,4+r.random()*11,.5+r.random()*1.2)
+    p.c*=(.90+.20*p.noise(260,4)[...,None])*(.97+.06*p.noise(12,3,.6,(1,30))[...,None])
+    # hands: a dark halo round the handle and along the edge one pulls at
+    d=np.hypot((p.X-915)/120,(p.Y-1040)/230); put(p,np.clip(np.exp(-d*d)*(.35+.9*p.noise(40,4)),0,.85),(.20,.175,.140),.80); put(p,np.clip(np.exp(-(1000-p.X)/38)*np.exp(-((p.Y-960)/420)**2)*(.3+p.noise(30,3)),0,.8),(.20,.175,.14),.65)
+    for x,y,a,q in ((800,900,-1.4,.30),(700,1180,-1.8,.22),(420,980,-1.2,.20)): palm(p,x,y,a,q)
+    drag(p,560,1260,.5,190,.30); drag(p,760,760,2.6,150,.24)
+    # keys that missed the lock, trolleys, shoes
+    for _ in range(46): a=r.random()*6.28; q=18+r.gamma(2,16); score(p,925+np.cos(a)*q,1130+np.sin(a)*q*1.1,r.normal(1.2,.7),10+r.gamma(2,9),.5,.5,False)
+    for _ in range(38): score(p,r.random()*w,h-60-r.gamma(2,260),r.normal(0,.16),70+r.gamma(2,100),.5+r.random()*.7,.35+.45*r.random(),r.random()<.55)
+    for _ in range(26): score(p,r.random()*w,r.random()*h,r.random()*3.14,20+r.gamma(2,34),.5,.25+.35*r.random(),r.random()<.55,r.normal(0,5))
+    for _ in range(30): scuff(p,r.random()*w,h-250-r.gamma(2,46)+r.normal(0,40),r.normal(0,.4),50+r.gamma(2,44),3+r.random()*9,.4+.45*r.random())
+    # water, dirt, and where the paint has come off: first along the edges, most of all below
+    st=np.clip((p.noise(8,4,.6,(1,50))-.58)*3,0,1)*np.clip(p.noise(220,2)*2-.7,0,1); put(p,st,(.27,.24,.19),.50); f=np.clip((p.Y-(h-560))/560,0,1); put(p,np.clip(f**1.7*(.35+.8*p.noise(110,4)),0,.85),(.19,.165,.125),.72)
+    n=p.noise(5,4)*.45+p.noise(38,4)*.55; ch=np.clip((n+.40*np.exp(-e/9)+.22*np.exp(-(1000-p.X)/14)+.16*np.clip((p.Y-(h-90))/90,0,1)-.93)*9,0,1); put(p,p.blur(ch,2.6),(.30,.19,.11),.55); p.z-=ch*.35; rs=np.clip(p.noise(9,4)*1.6-.45,0,1)[...,None]; m=ch[...,None]; p.c=p.c*(1-m)+(np.array((.20,.185,.165),np.float32)*(1-rs)+np.array((.115,.050,.022),np.float32)*rs)*m
+    run=np.zeros_like(p.X); acc=np.zeros(p.W,np.float32); keep=np.exp(-1/(46*p.k)); src=ch*rs[...,0]
+    for y in range(p.H): acc=np.maximum(acc*keep,src[y]); run[y]=acc
+    put(p,p.blur(run,.8)*np.clip(p.noise(6,3,.6,(1,30))*1.6-.3,0,1),(.24,.135,.070),.45); return finish(p,.8)
+def shut_(k=2.4):
+    p=paper(300,90,k,212,(.60,.055,.030)); C=(.74,.73,.69); p.fill(np.abs(p.rr(150,45,288,78,4))-.9,C); tx(p,'방화문',62,45,30,C,'Black',.30); p.fill(p.rr(116,45,1.4,56),C); tx(p,'이 문은 항상',207,31,17,C,'Bold',.30); tx(p,'닫아 두십시오',207,58,17,C,'Bold',.30); old(p,.55); q=np.clip(((p.X-150)+(p.Y-45)*1.2-(150+45-34)+16*(p.noise(18,3)-.5))/2,0,1); put(p,q,(.40,.385,.345)); return p
+JOB={'door':(door,(600,1224)),'shut':(shut_,(360,108)),'L':(left,(806,1191)),'R':(right,(806,1191)),'K':(back,(780,445)),'sl':(lambda:side(208),(181,1191)),'sr':(lambda:side(209),(181,1191)),'keys':(keys,(394,1181)),'skirt':(skirt,(780,65)),'rule':(rule,(400,280)),'proof':(proof,(163,231)),'tile':(floor,(340,340))}
 if __name__=='__main__':
     import time
     for n in (sys.argv[1:] or JOB):

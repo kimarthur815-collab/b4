@@ -44,6 +44,8 @@ export function sound(M){
   S.learn=async j=>{ if(!ac) return; for(const k in j){ if(buf[k]) continue; const s=atob(j[k]),u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); try{ buf[k]=await ac.decodeAudioData(u.buffer); }catch(e){} } };
   // snakes: breath pushed through narrow throats, several at once and never quite steady
   S.hiss=(vol=1)=>{ if(!ac||!S.wh) return; const t=T(), to=gain(.17*vol,bus); to.connect(gain(.5,echo)); for(let i=0;i<4;i++){ const at=t+.02+i*.045+Math.random()*.06, len=.75+Math.random()*.55, n=48, c=new Float32Array(n); let v=0; for(let j=0;j<n;j++){ const x=j/(n-1); v+=(Math.random()-v)*.45; c[j]=Math.min(1,x/.07)*(1-x)**1.5*(.55+.9*v); } c[0]=c[n-1]=0; const p=ac.createStereoPanner(); p.pan.value=(i-1.5)*.35; p.connect(to); const g=gain(0,p); g.gain.setValueCurveAtTime(c,at,len); play(S.wh,filt('highpass',2200,.5,filt('bandpass',[3600,5200,7000,8800][i],1.1,g)),.8+.3*Math.random(),at,true).stop(at+len+.05); } };
+  // dry hinges. how fast the door goes: slowly it groans, quickly it squeals. says how long until the next
+  S.hinge=(x,z,w,loud)=>{ if(!ac) return .5; S.one(Math.random()<.55?'creak':'creak2',x,z,(loud?.80:.36)*(.45+.55*Math.min(1,w/1.6)),.56+.28*Math.min(1,w/2)+.12*(Math.random()-.5),loud?12:6); return .34+.35*Math.random(); };
   S.one=(k,x,z,vol=1,rate=1,reach=5,lp=0)=>{ if(!ac||!buf[k]) return; const to=place(x,z,vol,reach); play(buf[k],lp?filt('lowpass',lp,.5,to):to,rate); };
   S.relay=(x,z,v)=>S.one('click',x,z,v*rand(.8,1.1),rand(1.75,2.15),4,5200); S.click=()=>S.one('click',undefined,undefined,.5,1.5);
   const noiseB=()=>nb||(nb=noise(3,true));

@@ -2,7 +2,7 @@
 import json,base64,io,sys,time,numpy as np,cv2; sys.argv=[sys.argv[0]]+sys.argv[1:]
 import astc_encoder as ae; from PIL import Image
 R='/home/claude/b4/m/'; O='/home/claude/work/things/out/'; b64=lambda b:base64.b64encode(b).decode()
-P6={'L':(2,2,806,1191),'R':(812,2,806,1191),'keys':(1622,2,394,1181),'K':(2,1197,780,445),'sl':(2,1801,1191,181),'proof':(1200,1801,163,231),'skirt':(2,1650,780,65),'door':(786,1197,1224,600)}
+P6={'L':(2,2,806,1191),'R':(812,2,806,1191),'keys':(1622,2,394,1181),'K':(2,1197,780,445),'sl':(2,1801,1191,181),'proof':(1200,1801,163,231),'skirt':(2,1650,780,65),'door':(786,1197,1224,600),'shut':(1370,1801,360,108)}
 P5={'rule':(1644,1130,400,280),'tile':(818,1107,340,340)}
 LIE={'sl','door'} # these lie on their side
 def bare(c):
@@ -10,7 +10,7 @@ def bare(c):
 def lay(A,N,k,r,metal):
     try: q=np.load(O+f'cab_{k}.npz')
     except FileNotFoundError: return print('no',k)
-    x,y,w,h=r; c=q['c']; n=q['n'].astype(np.float32); m=q['m'] if 'm' in q.files else bare(c) if metal and k not in('proof',) else np.zeros(c.shape[:2],np.uint8)
+    x,y,w,h=r; c=q['c']; n=q['n'].astype(np.float32); m=q['m'] if 'm' in q.files else bare(c) if metal and k not in('proof','door','shut') else np.zeros(c.shape[:2],np.uint8)
     if k in LIE: c=c.transpose(1,0,2); n=n.transpose(1,0,2); n=np.dstack([-n[...,1],-n[...,0],n[...,2]]); m=m.T
     assert c.shape[:2]==(h,w),(k,c.shape,(h,w)); p=2; B=lambda a: cv2.copyMakeBorder(np.ascontiguousarray(a),p,p,p,p,cv2.BORDER_REPLICATE if k!='tile' else cv2.BORDER_WRAP); A[y-p:y+h+p,x-p:x+w+p,:3]=B(c)
     if metal: A[y-p:y+h+p,x-p:x+w+p,3]=B(m)

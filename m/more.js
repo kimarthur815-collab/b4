@@ -1,5 +1,5 @@
 // things that are built here instead of being loaded: lockers, the boxes with emergency torches, the elevator. metres, y up, the front looks along +z
-import {steel,knob} from './steel.js'; import {pipes} from './pipes.js'; import {cabin} from './cabin.js'; import {cab} from './cab.js'; import {alive_} from './alive.js'; import {litter} from './litter.js';
+import {steel,knob} from './steel.js'; import {pipes} from './pipes.js'; import {cabin} from './cabin.js'; import {cab} from './cab.js'; import {alive_} from './alive.js'; import {litter} from './litter.js'; import {door_} from './doors.js'; import {cars_} from './cars.js';
 const S=1024; // the sheet of prints: number plates above, everything else below
 // what the boards under the ceiling show: an arrow and the word for elevator, set by hand for lamps in rows of twenty
 const G16=[`.......##....... .......##....... ......####...... .....##..##..... ....##....##.... ..###......###.. ................ ################ ################ ................ .....######..... ...###....###... ...##......##... ...###....###... .....######..... ................`,`.#########..##.. .#########..##.. ........##..##.. ........##..#### .......##...#### ......##....##.. ....###.....##.. ..###.......##.. ............##.. ................ .....######..... ...###....###... ...##......##... ...###....###... .....######..... ................`,`.............##. .########....##. .########....##. .......##....##. .......##....##. .......##....##. ......##.....##. ......##.....##. .....##......##. .....##......##. ....##.......##. ...##........##. ..##.........##. .##..........##. .............##. .............##.`].map(s=>s.split(' '));
@@ -86,4 +86,4 @@ export function more(){ const L=[], A=(...a)=>L.push(make(...a));
   A('sgm',({box,quad})=>{ box([0,0,.004],[.66,.206,.008],[.30,.30,.29],{k:3,sp:.2,gl:.4}); quad([-.325,-.0975,.0085],[.325,-.0975,.0085],[.325,.0975,.0085],[-.325,.0975,.0085],[0,0,1],[1,1,1],{uv:ruv(PRINT.room),k:8,sp:.04,gl:.45}); });
   // painted floor numbers for the pillars
   A('labu',({quad})=>quad([-.28,-.14,0],[.28,-.14,0],[.28,.14,0],[-.28,.14,0],[0,0,1],[1,1,1],{uv:ruv(PRINT.floor),k:8,sp:.03,gl:.3}));
-  steel(A); pipes(A); cabin(A); cab(A); alive_(A); litter(A); return L; }
+  steel(A); door_(A); cars_(A); pipes(A); cabin(A); cab(A); alive_(A); litter(A); return L; }
