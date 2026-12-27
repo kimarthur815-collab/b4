@@ -2,7 +2,7 @@
 import sys,os,subprocess; from PIL import Image
 I,R=sys.argv[1:3]; O=R+'/m/d/card/'; os.makedirs(O,exist_ok=True)
 for n in ('long','cover','crawler','guard','woman','boxer','hands'):
-    i=Image.open(f'{I}/{n}.png'); i.save(O+n+'.webp',quality=58,alpha_quality=70,method=6); print(n,i.size,os.path.getsize(O+n+'.webp')//1024,'KB')
+    i=Image.open(f'{I}/{n}.png'); i.save(O+n+'.webp',quality=58,alpha_quality=100,method=6); print(n,i.size,os.path.getsize(O+n+'.webp')//1024,'KB')
 Image.open(f'{I}/sheet.png').convert('RGB').save(O+'sheet.webp',quality=46,method=6)
 # the two typefaces, only with the letters that are needed: npm pack @fontsource/song-myung @fontsource/source-serif-4, unpacked beside this file
 import re
