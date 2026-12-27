@@ -9,7 +9,7 @@ export function counting(app,G,o){
   // a number: a heavy fist on concrete, and the word stands before your eyes for a moment
   let el=null; const call=Z.call=(b,n)=>{ el??=document.getElementById('count'); if(!el){ el=document.createElement('p'); el.id='count'; el.setAttribute('role','status'); app.$('stage').append(el); } el.textContent=NUM[n-1]; el.style.setProperty('--n',n/10); el.className=''; void el.offsetWidth; el.className=n>9?'go ten':'go'; snd.count?.(n,b.x,b.z); if(n>5) G.shiver=Math.max(G.shiver||0,.10+.05*(n-5)); if(n===3) G.think('count','…세고 있어. 멈추면 안 돼',null,{max:3,gap:40,now:true,s:2.6}); try{ if(n>7) navigator.vibrate?.(n>9?[80,40,160]:40); }catch(e){} note('boxer','counts',n); };
   const away=b=>{ set(b,'spar'); b.c=0; b.sus=0; b.shun=G.t+rand(15,22); b.box=0; b.hot=G.t+60; b.goal=null; b.done=true; };
-  Z.dare=b=>{ if(b.mode==='out'||b.out||b.mode==='rush') return; set(b,'rush'); b.c=0; b.lost=0; b.shun=0; snd.guard?.(b.x,b.z,'alert'); };
+  Z.dare=b=>{ if(b.mode==='out'||b.out||b.mode==='rush') return; set(b,'rush'); b.c=0; b.lost=0; b.shun=0; snd.guard?.(b.x,b.z,'alert'); U.spotted?.(b); };
   Z.act=(b,dt)=>{ const f=b.f, hid=HID(), d=D(b), see=d<26&&sees(b,1.7), v=speed(), ox=b.x, oz=b.z, C=f.F.clips; b.t+=dt; b.c??=0; b.lost??=0; b.k0??=rand(0,9); if(!b.mode){ set(b,'spar'); b.box=rand(9,14); } else if(b.mode!=='spar'&&b.mode!=='face'&&b.mode!=='rush') set(b,'rush');
     const turn=Math.abs(bearing(b,me.x,me.z)), aware=!b.tame&&!app.cloth?.on&&!(b.shun>G.t)&&(see&&(d<15&&turn<1.7||d<7)||d<4||hid&&d<12||v>2.6&&d<13);
     if(b.tame){ b.mode='face'; b.v=0; b.yaw+=clamp(bearing(b,me.x,me.z),-dt*2,dt*2); if(d>28) return gone(b,'left alone'); }
@@ -21,7 +21,7 @@ export function counting(app,G,o){
     else if(b.mode==='face'){ const still=!!hid||v<.40; b.lost=see||hid&&d<14?0:b.lost+dt; const was=Math.floor(b.c); b.c=still?b.c+dt/beat(b):Math.max(0,b.c-dt*.45); const n=Math.floor(b.c); if(still&&n>was&&n<11) call(b,n);
       // while you walk he stays a few steps off. while you stand he comes a little closer with every number
       let w=0; if(still){ if(d>3.2) w=go(b,player(),.55,dt,5); else b.v*=Math.exp(-dt*7); } else if(d>4.6) go(b,player(),Math.min(2.2,1.0+(d-4.6)*.35),dt,5); else { b.v*=Math.exp(-dt*7); if(d<3.0){ const x=b.x+(b.x-me.x)/d*.9*dt, z=b.z+(b.z-me.z)/d*.9*dt; if(net.free(b.F,x,z)){ b.x=x; b.z=z; } } } if(see||hid) b.yaw+=clamp(bearing(b,me.x,me.z),-dt*7,dt*7);
-      if(n>=10){ set(b,'rush'); b.c=0; b.lost=0; snd.guard?.(b.x,b.z,'alert'); G.shiver=Math.max(G.shiver||0,.8); } else if(b.lost>4.5||d>25) away(b); }
+      if(n>=10){ set(b,'rush'); b.c=0; b.lost=0; snd.guard?.(b.x,b.z,'alert'); U.spotted?.(b); G.shiver=Math.max(G.shiver||0,.8); } else if(b.lost>4.5||d>25) away(b); }
     else { const sp=b.t<2.4?5.3:Math.max(3.2,5.3-(b.t-2.4)*.8) /* a heavy man is soon out of breath */, w=go(b,player(),sp,dt,7); b.lost=see||hid?0:b.lost+dt; if(hid){ if(w<.75||d<1.5) return pull(b); } else if(see&&d<1.2||d<.85) return grab(b); if(b.lost>3.2&&!(b.scorn>G.t)||b.t>13){ away(b); snd.guard?.(b.x,b.z,'lost'); } }
     // how he stands and goes
     const fight=b.mode==='face'||b.mode==='spar'&&b.box>0, run=ss(2.4,3.6,b.v), go_=ss(.06,.5,b.v), k=1-Math.exp(-dt*5); b.up=(b.up||0)+((fight?1:0)-(b.up||0))*k; b.ph+=dt*b.v/(S*C.patrol.s); b.pr=(b.pr||0)+dt*b.v/(S*C.run.s); f.pose('look',G.t+b.k0); if(go_>0) f.pose('patrol',b.ph,go_*(1-b.up)); if(run>0) f.pose('run',b.pr,run); if(b.up>.01) f.pose('b-stance',G.t+b.k0,b.up*(1-run));

@@ -18,6 +18,8 @@ export function nav(app){
   // metres to the goal along the way; Infinity if there is none
   N.dist=(F,x,z)=>{ const n=join(F,x,z); return n<0?Infinity:F.D[n]/5*G; };
   N.free=(F,x,z)=>{ const n=node(F,x,z); return n>=0&&!F.B[n]; };
+  // the same distance, but of this very place, not of the nearest one that can be reached
+  N.here=(F,x,z)=>{ const n=node(F,x,z); return n<0||F.B[n]||F.D[n]===FAR?Infinity:F.D[n]/5*G; };
   N.near=(F,x,z)=>{ const n=open(F,x,z); return n<0?null:[X(F,n),Z(F,n)]; };
   N.clear=(F,x0,z0,x1,z1)=>{ const d=Math.hypot(x1-x0,z1-z0),n=Math.ceil(d/.14); for(let k=0;k<=n;k++){ const m=node(F,x0+(x1-x0)*k/n,z0+(z1-z0)*k/n); if(m<0||F.B[m]) return false; } return true; };
   // the same with room for shoulders; what is close to the start does not count

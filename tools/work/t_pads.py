@@ -4,7 +4,7 @@ from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.connect_over_cdp('http://127.0.0.1:9333'); pg=[q for c in b.contexts for q in c.pages if '810' in q.url][-1]; cdp=await pg.context.new_cdp_session(pg)
-        W,H=await pg.evaluate("[innerWidth,innerHeight]"); await pg.evaluate("()=>{ const Q=window.__game.app.beat; if(!window.__was){ window.__was=Q.press; Q.press=d=>{ window.__p.push(d); return window.__was(d); }; } window.__p=[]; }")
+        W,H=await pg.evaluate("[innerWidth,innerHeight]"); await pg.evaluate("()=>{ const Q=window.__game.app.beat; if(!window.__was){ window.__was=Q.press; Q.press=(d,ts)=>{ window.__p.push(d); return window.__was(d,ts); }; } window.__p=[]; }")
         print('size',W,H,await pg.evaluate("()=>{ const q=document.getElementById('pads'),r=q.getBoundingClientRect(),s=getComputedStyle(q); return [q.hidden,s.display,Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height),q.children.length]; }"))
         for y in (.55,.86):
             row=[]

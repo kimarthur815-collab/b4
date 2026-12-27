@@ -60,6 +60,10 @@
 
 [Qwen3-TTS VoiceDesign](https://github.com/QwenLM/Qwen3-TTS) 음성 합성으로 만들고 전화기와 승강기 스피커 소리처럼 바꿨습니다(모델 사용 조건: Apache-2.0). 도박꾼의 목소리(그 위에 같은 말을 하는 낮은 목소리와 속삭임을 겹쳤습니다)와 라디오 중계, 긴 사람이 외치는 "무궁화 꽃이 피었습니다"도 같은 모델로 만들고, 급하게 말하는 것은 같은 목소리로 한 번 더 말하게 했습니다(Qwen3-TTS Base). 실제 사람의 목소리가 아닙니다.
 
+## 들켰을 때 나는 바이올린과 피아노, 리듬 게임에서 틀린 소리
+
+[VSCO 2: Community Edition](https://github.com/sgossner/VSCO-2-CE)(Versilian Studios, CC0)의 바이올린, 비올라, 콘트라베이스, 업라이트 피아노 녹음을 겹치고 높낮이를 바꿔 만들었습니다.
+
 ## 복싱장
 
 - 관중의 함성과 박수, 숨소리: Freesound [221567](https://freesound.org/s/221567/), [221568](https://freesound.org/s/221568/)(AlaskaRobotics), [25292](https://freesound.org/s/25292/), [235593](https://freesound.org/s/235593/) (모두 CC0, [ESC-50](https://github.com/karolpiczak/ESC-50)에서). 중얼거리는 소리는 위 괴물 목소리를 겹쳐 만들었습니다.
