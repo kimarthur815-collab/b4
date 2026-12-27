@@ -53,13 +53,19 @@
 
 복서는 이 저장소 주인이 [Tripo](https://www.tripo3d.ai)로 직접 만든 모델에 움직임을 입힌 것입니다. 긴 사람, 기는 것, 경비원, 젖은 여자는 [Tripo](https://www.tripo3d.ai)로 모델과 기본 움직임을 만든 다음 면 수를 줄이고 색을 다시 칠했습니다. 덮개는 천을 계산해서 만들었습니다. 아직 만드는 중인 복서도 Tripo로 모델과 뼈대를 만들고 색을 다시 칠했고, 움직임은 아래의 CMU 기록에서 옮겼습니다. 메두사 머리는 ChatGPT로 그린 그림을 Tripo로 입체로 만들고 다시 손질한 것입니다. 노란 비옷 입은 아이도 Tripo로 만들고 색을 다시 칠했습니다. 휴대폰을 든 손도 Tripo로 만들고 손질했습니다.
 
-도발하거나 천을 잡을 때 나오는 손은 [MakeHuman](https://static.makehumancommunity.org/)의 몸과 피부(CC0)를 굽히고 소매를 만들어 붙인 것입니다.
+도발하거나 천을 잡을 때 나오는 손, 손전등을 든 손은 [MakeHuman](https://static.makehumancommunity.org/)의 몸과 피부(CC0)를 굽히고 소매를 만들어 붙인 것입니다.
 
 엘리베이터 거울에 비치는 내 몸도 MakeHuman의 몸, 피부, 눈, 청바지, 신발(CC0)입니다. 후드티는 천을 계산해서 만들어 입혔습니다.
 
 ## 전화, 엘리베이터, 긴 사람의 목소리
 
 [Qwen3-TTS VoiceDesign](https://github.com/QwenLM/Qwen3-TTS) 음성 합성으로 만들고 전화기와 승강기 스피커 소리처럼 바꿨습니다(모델 사용 조건: Apache-2.0). 도박꾼의 목소리(그 위에 같은 말을 하는 낮은 목소리와 속삭임을 겹쳤습니다)와 라디오 중계, 긴 사람이 외치는 "무궁화 꽃이 피었습니다"도 같은 모델로 만들고, 급하게 말하는 것은 같은 목소리로 한 번 더 말하게 했습니다(Qwen3-TTS Base). 실제 사람의 목소리가 아닙니다.
+
+비주얼노벨에서 젖은 여자의 목소리와 내 웅얼거림은 [Supertonic 3](https://github.com/supertone-inc/supertonic)(Supertone Inc.) 음성 합성으로 만들고 숨소리를 섞었습니다. 코드는 MIT, 모델은 OpenRAIL-M 조건이고, [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)로 돌렸습니다.
+
+## 셔터 너머 바깥
+
+경사로, 옹벽, 건물, 나무, 하늘은 직접 만들어 [Blender](https://www.blender.org)로 그렸습니다(`tools/out/`). 콘크리트 표면은 위의 Poly Haven 사진입니다.
 
 ## 들켰을 때 나는 바이올린과 피아노, 리듬 게임에서 틀린 소리
 

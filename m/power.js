@@ -19,18 +19,18 @@ export function power(app,G){
   U.keep=()=>U.list.map(p=>key(p.i,p.j)); G.keepers.push(U.keep);
   // ---------- where to: the nearest one that is still off
   U.next=()=>{ const net=app.HU.net, P=app.HU.player(); let best=null; for(const p of U.list){ if(p.on) continue; const q=out_(p,0,.8), d=P.ok?net.dist(P,q[0],q[1]):Infinity, w=d<Infinity?d:200+Math.hypot(q[0]-me.x,q[1]-me.z); if(!best||w<best[0]) best=[w,p]; } return best?.[1]||null; };
-  U.call=()=>{ const p=U.next(); if(!p) return false; app.lift.point(p,0,U.told?`배전반 ${U.left()}개만 더 켜면 돼`:'전기가 나가서 엘리베이터가 안 와. 배전반부터 켜야 해'); U.told=true; note('leads to',p.k); return true; };
+  U.call=()=>{ const p=U.next(); if(!p) return false; app.lift.point(p,0); note('leads to',p.k); return true; };
   // ---------- the lever
   U.find=()=>{ if(U.busy||!U.here()||app.lift?.ride) return null; const fx=Math.sin(me.yaw), fz=-Math.cos(me.yaw); for(const p of U.list){ if(p.on) continue; const [a,b]=in_(p,me.x,me.z); if(Math.abs(a)<.85&&b>.15&&b<1.5&&-(fx*p.n+fz*p.c)>.35) return p; } return null; };
   U.offer=()=>{ const p=U.find(); return p?{text:'배전반 켜기',id:'brk',at:[p.x,1.35,p.z],run:()=>U.pull(p)}:null; }; G.more.push(U.offer);
   U.pull=p=>{ if(U.busy||p.on) return; U.busy={p,t:0,n:0}; app.release?.(); snd.one('latch',p.x,p.z,1.1,.8); snd.one('creak',p.x,p.z,.7,1.25); note('opens',p.k); };
-  const SAY=['불이 들어왔어! 배전반은 두 개 남았어','좋아. 이제 하나만 더 켜면 돼','됐다! 엘리베이터가 다시 움직여'];
+  const SAY=['두 개 남았어','하나 남았어','됐다! 이제 엘리베이터가 올 거야'];
   U.step=dt=>{ const B=U.busy; if(!B) return; if(G.hold||app.HU?.scene){ /* somebody has got hold of one before the lever was up */ if(!B.n) U.busy=null; return; } const p=B.p; B.t+=dt;
     // while one's hands are on it one stands with one's back to everything
     if(B.t<1.45){ app.stuck=Math.max(app.stuck||0,.12); const [X,Z]=out_(p,.05,.2), w=1-Math.exp(-dt*7); me.ty=me.ty+wrap(Math.atan2(X-me.x,-(Z-me.z))-me.ty)*w; me.tp+=(-.17-me.tp)*w; /* not with one's nose against the metal */ const [x,z]=out_(p,.06,.80), v=1-Math.exp(-dt*4.5), a=me.x+(x-me.x)*v, b=me.z+(z-me.z)*v; if(M.free(a-.24,b-.24,a+.24,b+.24)){ me.x=a; me.z=b; } }
     if(B.n===0&&B.t>.95){ B.n=1; p.on=true; RUN.pw=(RUN.pw||0)|1<<p.k; app.save(); hang(p); app.redo([[p.i,p.j]],0); snd.trip(p.x,p.z,1.15); snd.one('plate',p.x,p.z,.9,1.5,12); buzz([30,30,90]); app.lurch0=-.012; G.shiver=Math.max(G.shiver||0,.5); app.HU?.noise(me.x,me.z,26); }
     if(B.n===1&&B.t>1.35){ B.n=2; for(const [i,j] of wake(p,2.3)){ const l=M.lamp(i,j); if(l&&l.lit) setTimeout(()=>snd.relay(l.x,l.z,.9),Math.random()*260); } }
-    if(B.n===2&&B.t>2.05){ B.n=3; for(const [i,j] of wake(p,FAR)){ const l=M.lamp(i,j); if(l&&l.lit&&Math.random()<.5) setTimeout(()=>snd.relay(l.x,l.z,.7),Math.random()*500); } const n=U.left(); G.say(SAY[2-n],3.4); note('on',p.k,'left',n); if(n) app.HU?.alarm?.(...out_(p,0,1.1),4.5); }
+    if(B.n===2&&B.t>2.05){ B.n=3; for(const [i,j] of wake(p,FAR)){ const l=M.lamp(i,j); if(l&&l.lit&&Math.random()<.5) setTimeout(()=>snd.relay(l.x,l.z,.7),Math.random()*500); } const n=U.left(); G.say(SAY[2-n],2.2); note('on',p.k,'left',n); if(n) app.HU?.alarm?.(...out_(p,0,1.1),4.5); }
     if(B.n===3&&B.t>4.2){ U.busy=null; if(!U.left()&&!app.lift.at&&!app.lift.ride){ const L=app.lift.place(6,12); if(L){ snd.ding(L.x,L.z); app.lift.point(L,0); } } } };
   // by hand: straight before it
   U.hop=()=>{ const L=U.next(); if(!L) return false; const p=out_(L,0,1.15); Object.assign(me,{x:p[0],z:p[1],vx:0,vz:0}); me.yaw=me.ty=Math.atan2(-L.n,L.c); me.pitch=me.tp=0; app.around(cell(me.x),cell(me.z)); return true; };

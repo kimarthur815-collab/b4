@@ -6,20 +6,20 @@ export const HATCH={a:.34,b0:-1.50,b1:-.86,T:2.32}; // the hole in the ceiling: 
 export function roof(app,G){
   const {M,me,cam,snd,RUN,BO}=app, U={on:null,log:[],lid:{L:null,k:0,y:0,v:0,s:1}}, T=HATCH.T, MID=(HATCH.b0+HATCH.b1)/2, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rand=(a,b)=>a+Math.random()*(b-a), ss=(a,b,x)=>{ const t=clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); }, buzz=p=>{ try{ navigator.vibrate?.(p); }catch(e){} };
   const note=(...a)=>{ U.log.push([+G.t.toFixed(1),...a]); if(U.log.length>40) U.log.shift(); }, at=(L,a,b)=>app.lift.world(L,a,b), own=(L,x,z)=>app.lift.local(L,x,z), stale=()=>app.lift.redraw();
-  let who=[], T0=0, step=0, rides=0;
+  let who=[], T0=0, step=0;
   const HU=()=>app.HU, inside=L=>{ const [a,b]=own(L,me.x,me.z); return Math.abs(a)<.86&&b<.12&&b>-1.75; };
   // the lid lies loosely on its frame: it jumps when somebody treads near it
   const jump=(L,v)=>{ if(U.lid.L!==L) Object.assign(U.lid,{L,k:0,y:0,v:0}); U.lid.v=Math.max(U.lid.v,v); };
   U.cover=L=>U.lid.L===L?[U.lid.s*U.lid.k*.78,T+.001+U.lid.y+(U.lid.k>0?.012:0)]:[0,T+.001];
   // ---------- on the way up
-  U.board=n=>{ const w=U.want; U.want=null; who=!HU()||!BO.C||!BO.dressed?[]:w?[w]:HU().mode==='auto'&&!HU().none?HU().trail(n).slice(0,2):[]; if(who.length) rides++; step=0; return who.length>0; };
+  U.board=n=>{ const w=U.want; U.want=null; who=!HU()||!BO.C||!BO.dressed?[]:w?[w]:HU().mode==='auto'&&!HU().none?HU().trail(n).slice(0,2):[]; step=0; return who.length>0; };
   function land(L,v){ const [x,z]=at(L,rand(-.3,.3),rand(-1.0,-.5)); snd.one('thud',x,z,2.0*v,.46,14); snd.one('slam',x,z,1.1*v,.56,14,700); snd.one('plate',x,z,1.5*v,.50,14,1500); snd.liftJolt(1.1*v); app.lurch0=-.036*v; U.dim=.42*v; jump(L,.55*v); buzz([70,30,110]); }
   // how each of them goes about up there
   const GAIT={crawler:[.17,10,(x,z,k)=>{ snd.slap?.(x,z,.42); if(k%2) snd.one('plate',x,z,.34,rand(1.3,1.7),8,3200); }],guard:[.55,4,(x,z)=>{ snd.boot?.(x,z,.75); snd.one('plate',x,z,.8,.72,10,1500); }],woman:[.62,4,(x,z)=>{ snd.wet?.(x,z,1.3); snd.one('plate',x,z,.42,.85,8,1300); }],boxer:[.24,9,(x,z)=>{ snd.one('thud',x,z,.75,rand(.82,1),10,1500); snd.one('plate',x,z,.34,1.0,8,1500); }],cover:[.8,3,(x,z,k)=>{ snd.drag?.(x,z,1.5); if(k===2) snd.chuckle?.(x,z,.9); }],long:[.9,3,(x,z)=>{ snd.one('thud',x,z,1.3,.55,12,900); snd.crack?.(x,z,.7); }]};
   U.ride=(R,t,dt)=>{ const L=R.L, w=who[0]; if(!w) return true; U.dim=Math.max(0,(U.dim||0)-dt); app.veil(U.dim>0&&Math.sin(t*83)+Math.sin(t*57)>-.3?.42:1);
-    if(step===0){ step=1; land(L,1); note('lands on the roof',...who); } if(step===1&&t>.75){ step=2; G.say(rides>1?'또 지붕에 탔어…':'방금… 지붕에 뭐가 떨어졌어',2.4); } if(step===2&&t>1.15){ step=3; if(who[1]) land(L,.75); T0=t+.35; U.n=0; }
+    if(step===0){ step=1; land(L,1); note('lands on the roof',...who); } if(step===1&&t>.75){ step=2; G.think('land','지붕에 뭐가 떨어졌어',null,{now:true,s:2}); } if(step===2&&t>1.15){ step=3; if(who[1]) land(L,.75); T0=t+.35; U.n=0; }
     if(step===3){ const [every,n,f]=GAIT[w]; if(t>T0+U.n*every){ const k=U.n++/Math.max(1,n-1), [x,z]=at(L,.34*Math.sin(U.n*2.1),-.30+(MID+.30)*k); f(x,z,U.n-1); if(k>.7) jump(L,.12); } if(U.n>=n){ step=4; T0=t+.40; } }
-    if(step===4&&t>T0){ step=5; const [x,z]=at(L,0,MID); HU().cry({who:w,x,z},.62); G.say(who[1]?'하나가 아니야… 둘이 탔어':rides>1?'아까 그 녀석이야…':'누가 타고 있어…!',2.6); T0=t+.75; U.n=0; }
+    if(step===4&&t>T0){ step=5; const [x,z]=at(L,0,MID); HU().cry({who:w,x,z},.62); G.think('rider','누가 타고 있어…!',null,{now:true,s:2}); T0=t+.75; U.n=0; }
     if(step===5&&t>T0+[0,.24,.62,9][U.n]){ const [x,z]=at(L,0,MID); U.n++; snd.knock?.(x,z); jump(L,U.n===3?.62:.40); app.lurch0=-.007; U.dim=.09; buzz(40); if(U.n>2){ step=6; T0=t+.55; } }
     if(step===6&&t>T0){ app.veil(1); return true; } return false; };
   // ---------- the doors are open
@@ -41,13 +41,16 @@ export function roof(app,G){
   // a bundle that squeezes itself through
   function lump(D,y,w,h){ const b=D.b,f=b.f,[X,Z]=at(D.L,0,MID); f.x=X; f.z=Z; f.y=y; f.s=w; f.sy=h/w; f.yaw=b.yaw; f.show('sit',.6+D.t*.3); f.send(); b.x=X; b.z=Z; b.tall=1.05; }
   const seen=(D,y)=>{ const [x,z]=at(D.L,0,MID); return app.inView(x,y,z,.05)&&M.sees([cam.x,cam.y,cam.z],[x,Math.min(y,2.0),z],24); };
+  // up there it opens: one looks. not in the middle of running away
+  const eyes=(L,x,z,y)=>{ if(Math.hypot(me.vx,me.vz)>2.4&&!inside(L)||app.hide?.on) return; const d=Math.hypot(x-me.x,z-me.z); if(d<8&&(inside(L)||M.sees([cam.x,cam.y,cam.z],[x,1.9,z],12))) HU().look(x,y,z,-.3,{high:1.05,wide:true,near:true,ride:true,stay:inside(L),hold:1.3,till:G.t+2.2}); };
   U.step=dt=>{ const l=U.lid; if(l.L&&(l.v||l.y)){ l.v-=dt*6.5; l.y+=l.v*dt; if(l.y<=0){ if(l.v<-.25){ const [x,z]=at(l.L,0,MID); snd.one('plate',x,z,Math.min(1,-l.v*1.3),rand(.8,.95),9,2600); } l.y=0; l.v=l.v<-.3?-l.v*.32:0; } stale(); }
     const D=U.on; if(!D||G.hold||G.view) return; const H=HU(), L=D.L, [x,z]=at(L,0,MID); if(D.b&&!H.list.includes(D.b)){ U.on=null; return; } if(H.scene) return; D.t+=dt; const go=m=>{ D.m=m; D.t=0; };
-    if(D.m==='wait'){ const i=inside(L); if(!i) D.out+=dt; if(!D.r&&D.t>(i?2.0:.2)){ D.r=1; snd.knock?.(x,z); jump(L,.5); if(i){ U.dim=.1; G.say('위에서 뚜껑을 열고 있어! 빨리 나가자',2.6); } } if(D.out>.7||D.t>4.8) go('lid'); return; }
-    if(D.m==='lid'){ if(!D.l){ D.l=1; if(l.L!==L) Object.assign(l,{L,y:0,v:0}); l.s=Math.random()<.5?1:-1; snd.one('drag2',x,z,1.7,1.25,12); snd.one('plate',x,z,1.5,.78,14); snd.one('creak',x,z,1.0,.8,12); if(D.who!=='cover') H.cry({who:D.who,x,z},.8); else snd.chuckle?.(x,z,1); if(inside(L)) app.lurch0=-.01; note('opens the hatch',D.who); } l.k=ss(0,.5,D.t); stale(); if(D.t>.55){ snd.one('plate',x,z,1.1,.6,12); const b=D.b=H.born(D.who,x,z,Math.atan2(me.x-x,-(me.z-z))); b.gate=1; b.roof=1; b.age=1; b.green=false; go('hang'); D.see=0; } return; }
+    if(D.m==='wait'){ /* whoever stays in the cabin is given time: he only knocks, then he tries the lid, and only then he opens it */ const i=inside(L); if(!i) D.out+=dt; if(D.r<1&&D.t>(i?3.2:.2)){ D.r=1; snd.knock?.(x,z); jump(L,.42); U.dim=.1; }
+      if(i&&D.r<2&&D.t>6.0){ D.r=2; snd.knock?.(x,z); snd.one('creak2',x,z,.9,.8,10); jump(L,.62); app.lurch0=-.007; U.dim=.12; buzz(40); G.think('hatch','뚜껑이 열려! 빨리 나가!',null,{max:3,gap:5,now:true,s:2.4}); } if(i&&D.r<3&&D.t>9.2){ D.r=3; const f=GAIT[D.who]; f?.[2](x,z,2); snd.one('drag2',x,z,.8,1.4,10); jump(L,.5); } if(D.out>.7||D.t>12) go('lid'); return; }
+    if(D.m==='lid'){ if(!D.l){ D.l=1; if(l.L!==L) Object.assign(l,{L,y:0,v:0}); l.s=Math.random()<.5?1:-1; snd.one('drag2',x,z,1.7,1.25,12); snd.one('plate',x,z,1.5,.78,14); snd.one('creak',x,z,1.0,.8,12); if(D.who!=='cover') H.cry({who:D.who,x,z},.8); else snd.chuckle?.(x,z,1); if(inside(L)) app.lurch0=-.01; note('opens the hatch',D.who); eyes(L,x,z,2.12); } l.k=ss(0,.5,D.t); stale(); if(D.t>.55){ snd.one('plate',x,z,1.1,.6,12); const b=D.b=H.born(D.who,x,z,Math.atan2(me.x-x,-(me.z-z))); b.gate=1; b.roof=1; b.age=1; b.green=false; go('hang'); D.see=0; } return; }
     const b=D.b, f=b.f; if(b.gate) b.yaw=D.who==='cover'?b.yaw:(D.yaw??b.yaw);
-    if(D.m==='hang'){ const w=D.who, y=w==='woman'?1.95:1.75; if(D.t>.5&&seen(D,y)) D.see+=dt; const on=D.see>(w==='woman'?1.3:1.0)||D.t>(inside(L)?2.2:3.4);
-      if(w==='cover'&&inside(L)){ /* seen from right below it is only a rag: it comes down at once */ lump(D,T+.35,.46,1.05); if(D.t>.5){ go('come'); D.y0=T+.2; } return; }
+    if(D.m==='hang'){ const w=D.who, y=w==='woman'?1.95:1.75; if(D.t>.5&&seen(D,y)) D.see+=dt; const on=D.see>(inside(L)?2.8:w==='woman'?1.3:1.0)||D.t>(inside(L)?4.2:3.4); if(!D.eyes&&D.t>.35){ D.eyes=1; if(D.see<.2) eyes(L,x,z,w==='woman'?1.9:1.85); }
+      if(w==='cover'&&inside(L)){ /* seen from right below it is only a rag: it comes down at once */ lump(D,T+.35,.46,1.05); if(D.t>1.6){ go('come'); D.y0=T+.2; } return; }
       if(w==='cover') lump(D,T+.35-.78*ss(0,1.3,D.t)+.02*Math.sin(D.t*9)*(1-ss(.8,1.4,D.t)),.46,1.05+.10*Math.sin(D.t*5)); else if(w==='woman'){ sink(D,T+.10-.52*ss(0,1.6,D.t),D.t); if((D.wet=(D.wet??.3)-dt)<0){ D.wet=rand(.35,.6); snd.wet?.(x,z,.9); } } else hang(D,ss(0,1.0,D.t),D.t);
       if(D.t-dt<.25&&D.t>=.25) snd.crack?.(x,z,1.1); if(D.t-dt<.8&&D.t>=.8&&w!=='cover') snd.crack?.(x,z,.8); if(on&&D.t>1.35){ go('come'); D.y0=f.y; } return; }
     if(D.m==='come'){ const w=D.who;
@@ -58,5 +61,5 @@ export function roof(app,G){
     if(D.m==='down') return;
     // down here. the doors wait until he is out as well
     if(D.m==='out'){ const o=own(L,b.x,b.z)[1]; if(o>.45){ U.on=null; note('is out',D.who); } else if(D.t>9&&!H.shows(b)){ H.gone(b,'stays in the cabin'); U.on=null; } } };
-  function landed(D){ const b=D.b, H=HU(); D.m='out'; D.t=0; { const [a,c]=own(D.L,b.x,b.z), q=at(D.L,clamp(a,-.40,.40),c>-.1?c:clamp(c,-1.22,-.5)); b.x=q[0]; b.z=q[1]; } /* away from the walls, or he finds no way out */ D.up=0; b.roof=0; b.age=Math.max(b.age,1); H.follow(b); note('comes after you',b.who); if(!G.think('roof1','따라왔어…! 아래층에 있던 녀석이야',null,{max:2,gap:20,now:true,s:3})) G.think('roof2','저 녀석은 한을 풀어 줘야 떨어지나 봐',null,{max:2,gap:20,now:true,s:3.4}); if(inside(D.L)&&b.who!=='cover') H.grab(b); }
+  function landed(D){ const b=D.b, H=HU(); D.m='out'; D.t=0; { const [a,c]=own(D.L,b.x,b.z), q=at(D.L,clamp(a,-.40,.40),c>-.1?c:clamp(c,-1.22,-.5)); b.x=q[0]; b.z=q[1]; } /* away from the walls, or he finds no way out */ D.up=0; b.roof=0; b.age=Math.max(b.age,1); H.follow(b); note('comes after you',b.who); if(!G.think('roof1','아래층에서 따라왔어…!',null,{now:true,s:2.2})) G.think('roof2','한을 풀어 줘야 떨어지나 봐',null,{now:true,s:2.6}); if(inside(D.L)&&b.who!=='cover') H.grab(b); }
   return U; }

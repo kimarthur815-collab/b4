@@ -44,7 +44,7 @@
   const L=U.at, inn=L&&U.within()===L&&L.to===1; if(inn){ app.stick.y=0; if(!L.ask) L.ask=now+rnd(.3,3.2); if(now>L.ask&&offer&&/문 닫기/.test(offer)){ A.click(); L.ask=now+3; inc('close doors'); } continue; }
   const danger=HU.list.some(b=>!b.tame&&(b.mode==='chase'||b.mode==='rush'||b.bare&&b.mode==='hunt')&&Math.hypot(b.x-me.x,b.z-me.z)<15); if((danger||Math.random()<(P.hide?.06:.002))&&offer&&/숨기/.test(offer)&&Math.random()<.25){ A.click(); hideT=rnd(6,20); inc('hides'); continue; }
   if(now>press&&!app.guide.on){ press=now+rnd(3,9); G.key(); }
-  const o=app.guide.on; if(o&&o!==cur){ cur=o; way=o.P.map(p=>[p.x,p.z]); at=0; }
+  const o=app.guide.on; if(o&&o!==cur){ cur=o; way=(o.W||o.P).map(p=>[p.x,p.z]); at=0; }
   let q=null; if(L){ const f=U.world(L,0,.7); if(Math.hypot(f[0]-me.x,f[1]-me.z)<1&&L.to===1) q=U.world(L,0,-1.1); else if(way){ while(at<way.length&&Math.hypot(way[at][0]-me.x,way[at][1]-me.z)<1.5) at++; q=at<way.length?way[at]:f; } } if(!q){ if(!goal||Math.hypot(goal[0]-me.x,goal[1]-me.z)<1.2){ const p=net.pick(HU.player(),5,16,()=>Math.random()); goal=p&&[p[0],p[1]]; } q=goal; }
   if(P.hide&&(danger||Math.floor(now/40)%3===1)){ let b=null; for(const t of HERE.items) if(/^(kiri10|kiri86|milano|shvan|cover|locker)$/.test(t.k)){ const D=Math.hypot(t.x-me.x,t.z-me.z); if(D>11||b&&D>b[0]+3) continue; for(let k=0;k<8;k++){ const x=t.x+Math.sin(k*.785)*1.35,z=t.z-Math.cos(k*.785)*1.35,Fp=HU.player(); if(!net.free(Fp,x,z)) continue; const d=net.dist(Fp,x,z); if(d<14&&(!b||d<b[0])) b=[d,x,z,t]; } } if(b) q=Math.hypot(b[1]-me.x,b[2]-me.z)<.7?[b[3].x,b[3].z]:[b[1],b[2]]; }
   window.__q=q;

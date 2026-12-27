@@ -1,0 +1,12 @@
+// what floats in the beam of the torch: motes that drift through the air wherever one goes, and the glow that leaks out around its glass
+import {HEAD} from './shaders.js';
+const N=460, BOX='vec3(3.2,2.3,3.2)';
+const VS=HEAD+`layout(location=0) in vec4 iA; uniform vec2 uGrip; out vec2 vQ; flat out vec3 vC; flat out float vK; // is the torch in the hand, how bright it is
+void main(){ vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.; vQ=q; vK=0.; vec3 p; float r, D; if(iA.w<0.){ /* around the glass */ p=uTor.xyz+uTdir.xyz*(iA.w<-1.5?.10:.006); D=distance(p,uCam.xyz); r=(iA.w<-1.5?.085:.040); vK=iA.w<-1.5?1.:2.; vC=vec3(1.,.96,.86)*uGrip.x*uGrip.y*(iA.w<-1.5?.10:1.0); r=r/D*uPix.z; }
+ else { float t=uCam.w, s=iA.w; vec3 d=vec3(sin(t*.21+s*40.)*.11+t*.014*(s-.5),sin(t*.33+s*70.)*.06-t*.010*(.4+s),cos(t*.17+s*55.)*.11+t*.014*(fract(s*7.)-.5)), mid=uCam.xyz+uTdir.xyz*1.5; p=mid+(fract(iA.xyz+(d-mid)/${BOX})-.5)*${BOX}; vec3 l=p-uTor.xyz; float d1=length(l), big=.0012+.0024*s*s; D=distance(p,uCam.xyz); float px=big/D*uPix.z, blur=1.+7.*max(.75-D,0.); r=max(px,.85)*blur; float a=px/r; vec3 k=pool(l/d1); vC=k*uTor.w*uTone.x*(.26/(d1*d1*.6+.32))*a*(.55+.45*sin(t*(.8+2.6*fract(s*13.))+s*90.))*smoothstep(.16,.40,D)*(1.-smoothstep(2.2,3.1,D)); vC=1.-exp(-vC*2.2); }
+ vec4 c=uVP*vec4(p,1.); c.xy+=q*r*2.*uPix.xy*c.w; gl_Position=c.w>.05&&max(vC.r,vC.g)>.004&&uTor.w>.02?c:vec4(2.,2.,2.,1.); }`;
+const FS=HEAD+`in vec2 vQ; flat in vec3 vC; flat in float vK; out vec4 o; void main(){ float r=length(vQ), g=max(1.-r,0.); g=vK>.5?g*g*g:smoothstep(0.,.75,g); vec3 c=vC*g; o=vec4(mix(c,vec3(dot(c,vec3(.33,.57,.10))*.4),uSea.z),0.); }`;
+export function dust(app){
+  const {gl,P}=app; let va=null; const loc=(p,n)=>p[n]??(p[n]=gl.getUniformLocation(p,n));
+  function build(){ const {prog,ready}=app.kit, A=new Float32Array((N+2)*4); A.set([0,0,0,-2,0,0,0,-1]); for(let i=2;i<N+2;i++) A.set([Math.random(),Math.random(),Math.random(),Math.random()],i*4); P.dust=ready(prog(VS,FS)); va=gl.createVertexArray(); gl.bindVertexArray(va); const b=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,A,gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,4,gl.FLOAT,false,16,0); gl.vertexAttribDivisor(0,1); gl.bindVertexArray(null); }
+  return {draw:light=>{ if(light<.03) return 0; if(!va) build(); gl.useProgram(P.dust); gl.uniform2f(loc(P.dust,'uGrip'),app.grip?.shows()?app.grip.k:0,light); gl.bindVertexArray(va); gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,N+2); gl.bindVertexArray(null); return 1; }}; }

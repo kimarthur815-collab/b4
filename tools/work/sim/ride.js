@@ -8,7 +8,7 @@
   if(L&&U.within()===L&&L.to===1){ app.stick.y=0; if(!L.ask){ L.ask=t+rnd(.6,1.8); } if(t>L.ask){ U.go(); L.ask=t+3; } continue; }
   if(t>press&&!G.hold&&!app.guide.on){ press=t+4; G.next=0; const say=document.getElementById('say').textContent; U.call(); lamps.push(app.guide.on?app.guide.on.P.length+'/'+app.guide.on.S.map(s=>s.k).join(''):'none:'+document.getElementById('say').textContent); }
   // follows the lamps, one after the other
-  const o=app.guide.on; if(o&&o!==cur){ cur=o; way=o.P.map(p=>[p.x,p.z]); at=0; }
+  const o=app.guide.on; if(o&&o!==cur){ cur=o; way=(o.W||o.P).map(p=>[p.x,p.z]); at=0; }
   if(L||pw||xt){ const T=L||pw||xt, q=xt?(X.k<1?U.world(T,1.35,1.0):U.world(T,-.4,-1.2)):U.world(T,0,L?.7:.55), inn=!!L&&Math.hypot(q[0]-me.x,q[1]-me.z)<1.0; if(way) while(at<way.length&&Math.hypot(way[at][0]-me.x,way[at][1]-me.z)<1.5) at++; const goal=inn?U.world(T,0,-1.1):xt&&(X.k>=1||way&&Math.hypot(q[0]-me.x,q[1]-me.z)<5)?q:way&&at<way.length?way[at]:way?q:null; if(!goal){ app.stick.y=0; } else { if(Math.floor(t*30)%12===0||goal!==was){ net.fill(F,goal[0],goal[1]); was=goal; } const p=inn||xt&&(X.k>=1||Math.hypot(goal[0]-me.x,goal[1]-me.z)<.9)?goal:net.next(F,me.x,me.z,14)||goal; let d=(Math.atan2(p[0]-me.x,-(p[1]-me.z))-(me.ty-(app.side||0)))%6.2831853; if(d>Math.PI) d-=6.2831853; if(d<-Math.PI) d+=6.2831853; me.ty+=Math.max(-.25,Math.min(.25,d)); app.stick.y=-1; } } else app.stick.y=0;
   if((stuckT+=dt)>12){ stuckT=0; const m=Math.hypot(me.x-last[0],me.z-last[1]); if(m<1&&!U.within()) ev.push('STUCK at '+me.x.toFixed(1)+' '+me.z.toFixed(1)+' '+(U.at?U.dist().toFixed(1):'no lift')); last=[me.x,me.z]; } }
  function rnd(a,b){ return a+Math.random()*(b-a); }

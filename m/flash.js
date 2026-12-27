@@ -14,11 +14,11 @@ export function flash(app,G){
   U.start=()=>{ const c=find(); return !!c&&begin(c); };
   U.step=dt=>{ const o=U.on; if(!o){ if(G.t<next||(look-=dt)>0) return; look=.4; if(quiet()&&U.start()) next=G.t+rand(230,360); return; }
     if(G.hold){ stop(); return; } o.t+=dt; const n=Math.floor(o.t/BEAT), p=o.t-n*BEAT, lit=p<LIT&&n<=LAST&&!o.end;
-    if(lit!==o.lit){ o.lit=lit; snd.relay(o.c.cx,o.c.cz,lit?1.25:.9); if(lit){ o.n=n; if(n===1&&G.think('blinks','저 차… 혼자 깜빡거려',null,{max:3,gap:30,s:2.4})) app.HU.look(o.c.cx,.95,o.c.cz,-.4,{stay:1,hold:1.2}); const at=n>1&&o.lost<1?spot(o,n):null; if(at){ const near=n>=LAST; o.w={x:at[0],z:at[1],yaw:Math.atan2(me.x-at[0],-(me.z-at[1])),n:2,t:9,q:{p:[cam.x,cam.y,cam.z]},tilt:n<4?0:(n&1?.24:-.20),stride:n>3&&!near?(n&1?.22:.72):0,reach:near?.92:n===LAST-1?.45:0}; f.on=true; f.dark=1+(near?1.3:n>5?.8:.3); if(near){ snd.gasp?.(at[0],at[1]); app.jolt=null; try{ navigator.vibrate?.(140); }catch(e){} } } else f.on=false; }
+    if(lit!==o.lit){ o.lit=lit; snd.relay(o.c.cx,o.c.cz,lit?1.25:.9); if(lit){ o.n=n; if(n===1&&G.think('blinks','저 차… 혼자 깜빡거려',null,{max:3,told:1,gap:30,s:2.2})) app.HU.look(o.c.cx,.95,o.c.cz,-.4,{stay:1,hold:1.2}); const at=n>1&&o.lost<1?spot(o,n):null; if(at){ const near=n>=LAST; o.w={x:at[0],z:at[1],yaw:Math.atan2(me.x-at[0],-(me.z-at[1])),n:2,t:9,q:{p:[cam.x,cam.y,cam.z]},tilt:n<4?0:(n&1?.24:-.20),stride:n>3&&!near?(n&1?.22:.72):0,reach:near?.92:n===LAST-1?.45:0}; f.on=true; f.dark=1+(near?1.3:n>5?.8:.3); if(near){ snd.gasp?.(at[0],at[1]); app.jolt=null; try{ navigator.vibrate?.(140); }catch(e){} } } else f.on=false; }
       else { f.on=false; if(o.n>=LAST){ o.end=o.t; G.veil=0; } } }
     // whoever leaves is not followed: the lights blink on for a while, that is all
     const d=Math.hypot(o.c.cx-me.x,o.c.cz-me.z); if(o.n<6&&(d>17||!M.sees([me.x,1.6,me.z],[o.c.cx,1.35,o.c.cz],18))) o.lost+=dt; if(o.lost>=1&&!o.end&&o.n>1) o.end=o.t;
     // bulbs take a moment to glow and a moment to fade
     o.k+=((lit?1:0)-o.k)*(1-Math.exp(-dt*(lit?26:15))); car.glow(o.k<.004?0:o.k*2.1/Math.max(.17,app.sag??1)); if(f.on) app.self.stands(f,o.w);
-    if(o.end&&o.t-o.end>(o.lost>=1?.2:.95)){ const all=o.lost<1; note(all?'gone':'left alone'); stop(); if(!all) next=G.t+rand(60,100); else { next=G.t+rand(230,360); G.think('flash2','…없어졌어',null,{max:2,gap:30,now:true,s:2.4}); app.HU.next=Math.min(app.HU.next,G.t+rand(16,26)); } } };
+    if(o.end&&o.t-o.end>(o.lost>=1?.2:.95)){ const all=o.lost<1; note(all?'gone':'left alone'); stop(); if(!all) next=G.t+rand(60,100); else { next=G.t+rand(230,360); app.HU.next=Math.min(app.HU.next,G.t+rand(16,26)); } } };
   return U; }

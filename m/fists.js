@@ -41,12 +41,12 @@ export function fists(app,G){
   // ---------- every frame of the maze
   U.step=dt=>{ const was=app.slow||1, real=dt/was; if(X.on) return wear(false); if(bits.length) crumbs(dt); if(!fit){ if(!left()||!BO.ready||G.dark) { app.slow=1; return; } dress(); }
     X.t+=dt; busy=Math.max(0,busy-real); look=Math.max(0,look-real); let threat=null; if(can()) for(const b of app.HU.list){ if(b.out||b.gate||b.tame&&D(b)>4) continue; const d=D(b); if(d<8.5&&(!threat||d<D(threat))&&M.sees([me.x,1.5,me.z],[b.x,1.2,b.z],8)) threat=b; } seen=threat?1.6:Math.max(0,seen-real); const d=threat?D(threat):99, comes=threat&&app.HU.after(threat)&&threat.who!=='long';
-    if(threat&&d<8&&!(threat.tame)) G.think('punch',touch?'가까이 오면 주먹 버튼으로 치자!':'가까이 오면 클릭해서 치자!',null,{max:3,gap:30,now:true,s:2.6});
+    if(threat&&d<8&&!(threat.tame)) G.think('punch',touch?'가까이 오면 주먹 버튼으로 치자!':'가까이 오면 클릭해서 치자!',null,{now:true,s:2.4});
     // time stretches when one of them is almost there, and when a blow has landed
     near+=((comes&&d<3.3&&d>.9&&!want&&busy<=0?1:0)-near)*(1-Math.exp(-real*14)); let sp=1-(1-[.45,.58,.80][hard()])*near; if(slow>0){ slow-=real; sp=Math.min(sp,.24+.76*ss(.30,0,slow)); } if(still>0){ still-=real; sp=.05; } app.slow=sp;
     // the blow
     if(want){ want.t+=real; const b=target(), k=b?D(b):99; if(want.t>.14&&b&&k<reach(b)) go(b); else if(want.t>(b?1.0:.22)) go(null); }
-    const free=can()&&!(app.hands?.up>.02)&&!(app.hands?.take>0); X.calmHands=null; X.rest=free&&!(spent>0)&&(want||busy>0||tired>0||look>0)?'rest':'down'; if(spent>0){ spent-=real; if(spent<=0){ fit=false; wear(false); X.me.mitts=.044; RUN.mitt=null; app.save(); app.slow=1; app.shift=null; app.jolt=null; document.body.classList.remove('mitts'); G.think('burst','글러브가 터져 버렸어…',null,{max:99,gap:3,now:true,s:3}); return; } }
+    const free=can()&&!(app.hands?.up>.02)&&!(app.hands?.take>0); X.calmHands=null; X.rest=free&&!(spent>0)&&(want||busy>0||tired>0||look>0)?'rest':'down'; if(spent>0){ spent-=real; if(spent<=0){ fit=false; wear(false); X.me.mitts=.044; RUN.mitt=null; app.save(); app.slow=1; app.shift=null; app.jolt=null; document.body.classList.remove('mitts'); G.think('burst','글러브가 터져 버렸어…',null,{now:true,s:2.2}); return; } }
     if(tired>0&&(tired-=real)<=0&&!threat) look=1.3; if(look>0&&!threat&&free&&!want&&busy<=0) X.calmHands=X.LOOKS;
     // what has just been given is looked at from both sides, and knocked together twice
     const v=G.view?.of==='fists'?G.view:null; if(v&&v.t>0&&v.t<v.T-.6){ const q=ss(2.75,3.05,v.t)*(1-ss(4.3,4.7,v.t)), h=q*(.5-.5*Math.cos((v.t-3.05)*9.6)); X.rest='rest'; X.calmHands=q>.05?Object.fromEntries([['l',-1],['r',1]].map(([k,s])=>[k,[[s*(.205-.085*h),-.150,.400],[s*.90,.25,.30],[s*.46,-.68,.04]]])):X.LOOKS; if(h>.93&&!v.tap){ v.tap=1; snd.punch('block',undefined,undefined,.7,.9); } else if(h<.3) v.tap=0; }
@@ -57,9 +57,9 @@ export function fists(app,G){
     up+=((X.rest==='down'?0:1)-up)*(1-Math.exp(-real*9)); U.seen=up>.03||hands.l.m!=='rest'||hands.r.m!=='rest'||X.calmHands; if(U.seen) X.pose(dt); wear(!!(up>.10||want||busy>0||tired>0||look>0||spent>0)); document.body.classList.toggle('mitts',!!(touch&&can()&&(seen>0||want)&&!(app.hands?.up>.02))); };
   U.leave=()=>{ wear(false); document.body.classList.remove('mitts'); app.slow=1; };
   // ---------- drawing: in front of everything that stands around
-  const mine=()=>[X.me.m.l,X.me.m.r]; const own=()=>fit&&U.seen&&!X.on&&X.me?.cx!==undefined; const held=()=>[app.gorgon,app.letter,app.hammer,app.burst,app.cloth].find(o=>o?.shows()); U.shows=()=>own()||!!held();
-  U.draw=()=>{ let n=0; const o=held(); if(o){ n+=BO.draw([P.body,P.sheet],()=>true,0,0,[X.me]); n+=o.draw(1); } else if(own()){ n+=BO.draw([P.body,P.sheet],()=>true,0,0,[X.me]); if(X.me.mitts) n+=app.mitts.draw(P.mitt,mine()); } n+=scraps()+(app.HU?.fake?.draw()||0); return n; };
-  U.went=(V,s)=>{ app.HU?.fake?.went(V,s); if(!U.shows()) return; BO.draw([P.bodyW,P.sheetW],()=>true,0,1,[X.me]); held()?.went(V,s); if(own()&&X.me.mitts) app.mitts.went(V,s,mine()); };
+  const mine=()=>[X.me.m.l,X.me.m.r]; const own=()=>fit&&U.seen&&!X.on&&X.me?.cx!==undefined; const held=()=>[app.gorgon,app.letter,app.hammer,app.burst,app.cloth,app.grip].find(o=>o?.shows()); U.shows=()=>own()||!!held();
+  U.draw=()=>{ let n=0; const o=held(); if(o){ if(!o.own) n+=BO.draw([P.body,P.sheet],()=>true,0,0,[X.me]); n+=o.draw(1); } else if(own()){ n+=BO.draw([P.body,P.sheet],()=>true,0,0,[X.me]); if(X.me.mitts) n+=app.mitts.draw(P.mitt,mine()); } n+=scraps()+(app.HU?.fake?.draw()||0); return n; };
+  U.went=(V,s)=>{ app.HU?.fake?.went(V,s); if(!U.shows()) return; const o=held(); if(!o?.own) BO.draw([P.bodyW,P.sheetW],()=>true,0,1,[X.me]); o?.went(V,s); if(own()&&X.me.mitts) app.mitts.went(V,s,mine()); };
   U.done=()=>{ if(P.mitt) app.mitts.done(); app.gorgon?.done(); };
   // whoever looks out of the mirror wears them too
   let two=null; U.glass=f=>{ if(!U.on) return null; two??=[app.mitts.make(-1,[...RED]),app.mitts.make(1,[...RED])]; const w=X.me?.m?.l.wear||0; for(const m of two){ m.on=false; m.wear=w; app.mitts.wear(m,f); } return two; }; U.mirror=()=>{ if(!two||!U.on||!P.mitt) return 0; const f=app.mitts.front; app.mitts.front=false; for(const m of two) m.on=true; const n=app.mitts.draw(P.mitt,two); for(const m of two) m.on=false; app.mitts.front=f; return n; };
