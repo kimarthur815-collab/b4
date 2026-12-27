@@ -16,6 +16,7 @@
 [Poly Haven](https://polyhaven.com)의 모델과 표면 사진입니다.
 
 - 물건: covered_car, WetFloorSign_01, cardboard_box_01, hand_truck, korean_fire_extinguisher_01, metal_trash_can, old_tyre, plastic_crate_01, power_box_01, security_camera_01, trashbag, utility_box_01, wheelchair_01, wooden_ladder
+- 소화전, 비상벨, 셔터 손잡이, 문틀, 형광등, 환기관은 직접 만들고 겉면도 직접 그렸습니다(`tools/steel/`). 글씨는 Noto Sans CJK KR (SIL OFL 1.1)입니다.
 - 표면: concrete_floor_worn_001, concrete_wall_006, concrete_wall_008, concrete_wall_009, garage_floor, painted_plaster_wall, decrepit_wallpaper, dirty_carpet, ceiling_interior
 
 ## 소리 (CC0)

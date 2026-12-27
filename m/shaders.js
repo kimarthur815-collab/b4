@@ -79,7 +79,7 @@ float away(vec3 p){ float D=1./gl_FragCoord.w; return clamp(D/(D+1.)+(fract(52.9
 float away(vec3 p){ float d=distance(p,uCam.xyz); return OFF(128)?d/(d+3.):1.; }
 #endif
 
-vec3 dusk(vec3 c, float d){ return mix(vec3(.0052,.0056,.0050)*exp(-d*.02),c,exp(-d*uTone.w))*(1.-smoothstep(45.,60.,d)*.985); }
+vec3 dusk(vec3 c, float d){ return mix(vec3(.0034,.0038,.0036)*exp(-d*.03),c,exp(-d*uTone.w))*(1.-smoothstep(45.,60.,d)*.985); }
 // when he has shown himself all colour is gone: what is near stands out hard, what is far drowns in black
 vec3 ash(vec3 c, float d){ if(uSea.z<.004) return c; float y=dot(c,vec3(.33,.57,.10))*(.70*exp(-max(d-1.8,0.)*.115)+.03); y=clamp(1.2*(y-.012),0.,1.); y=mix(y,y*y*(3.-2.*y),.55); vec3 w=vec3(1.,.993,.968)*y; /* only what is red stays red, while he deals */ if(uSea.w>.004) w=mix(w,vec3(2.5,.20,.15)*y,uSea.w*smoothstep(.46,.72,(c.r-max(c.g,c.b))/max(c.r,.02))); return mix(c,w,uSea.z); }
 #ifdef RING_

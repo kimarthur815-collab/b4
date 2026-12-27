@@ -27,7 +27,7 @@ export function power(app,G){
   const SAY=['불이 들어왔어! 배전반은 두 개 남았어','좋아. 이제 하나만 더 켜면 돼','됐다! 엘리베이터가 다시 움직여'];
   U.step=dt=>{ const B=U.busy; if(!B) return; if(G.hold||app.HU?.scene){ /* somebody has got hold of one before the lever was up */ if(!B.n) U.busy=null; return; } const p=B.p; B.t+=dt;
     // while one's hands are on it one stands with one's back to everything
-    if(B.t<1.45){ app.stuck=Math.max(app.stuck||0,.12); const [X,Z]=out_(p,.05,.2), w=1-Math.exp(-dt*7); me.ty=me.ty+wrap(Math.atan2(X-me.x,-(Z-me.z))-me.ty)*w; me.tp+=(-.17-me.tp)*w; }
+    if(B.t<1.45){ app.stuck=Math.max(app.stuck||0,.12); const [X,Z]=out_(p,.05,.2), w=1-Math.exp(-dt*7); me.ty=me.ty+wrap(Math.atan2(X-me.x,-(Z-me.z))-me.ty)*w; me.tp+=(-.17-me.tp)*w; /* not with one's nose against the metal */ const [x,z]=out_(p,.06,.80), v=1-Math.exp(-dt*4.5), a=me.x+(x-me.x)*v, b=me.z+(z-me.z)*v; if(M.free(a-.24,b-.24,a+.24,b+.24)){ me.x=a; me.z=b; } }
     if(B.n===0&&B.t>.95){ B.n=1; p.on=true; RUN.pw=(RUN.pw||0)|1<<p.k; app.save(); hang(p); app.redo([[p.i,p.j]],0); snd.trip(p.x,p.z,1.15); snd.one('plate',p.x,p.z,.9,1.5,12); buzz([30,30,90]); app.lurch0=-.012; G.shiver=Math.max(G.shiver||0,.5); app.HU?.noise(me.x,me.z,26); }
     if(B.n===1&&B.t>1.35){ B.n=2; for(const [i,j] of wake(p,2.3)){ const l=M.lamp(i,j); if(l&&l.lit) setTimeout(()=>snd.relay(l.x,l.z,.9),Math.random()*260); } }
     if(B.n===2&&B.t>2.05){ B.n=3; for(const [i,j] of wake(p,FAR)){ const l=M.lamp(i,j); if(l&&l.lit&&Math.random()<.5) setTimeout(()=>snd.relay(l.x,l.z,.7),Math.random()*500); } const n=U.left(); G.say(SAY[2-n],3.4); note('on',p.k,'left',n); if(n) app.HU?.alarm?.(...out_(p,0,1.1),4.5); }

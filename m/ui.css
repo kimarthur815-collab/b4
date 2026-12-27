@@ -174,7 +174,7 @@ button:focus{outline:0}
 #act.turn{min-width:226px;height:58px;font-size:19px;background:linear-gradient(90deg,#e3aa17 calc(var(--p,0)*100%),#b98a14 0)}
 #act.turn:active{background:linear-gradient(90deg,var(--lit) calc(var(--p,0)*100%),#c2931d 0)}
 /* breath for running */
-#wind{position:fixed;left:0;right:0;bottom:max(14px,var(--b) + 6px);margin:0 auto;width:min(260px,32cqw);height:5px;opacity:.5;transition:opacity .4s;pointer-events:none;box-shadow:0 0 0 1px #0007}
+#wind{position:fixed;left:0;right:0;bottom:max(14px,var(--b) + 6px);margin:0 auto;width:min(260px,32cqw);height:5px;opacity:0;transition:opacity .4s;pointer-events:none;box-shadow:0 0 0 1px #0007}
 #wind i{display:block;height:100%;background:#0b0c0b80;box-shadow:inset 0 0 0 9px #ece9df38}
 #wind b{display:block;height:100%;background:var(--ink);transform:scaleX(var(--w,1));transform-origin:50% 50%;transition:background .25s}
 #wind.on{opacity:1}
