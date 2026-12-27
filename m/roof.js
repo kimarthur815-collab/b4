@@ -2,7 +2,7 @@
 // and when the doors have opened and one is out, the hatch opens too
 import {about,arc,sub} from './bodies.js';
 import {fall} from './fall.js';
-export const HATCH={a:.34,b0:-1.50,b1:-.86,T:2.32}; // the hole in the ceiling: half its width, from where to where, how high
+export const HATCH={a:.34,b0:-1.50,b1:-.86,T:2.32,up:.060}; // the hole in the ceiling: half its width, from where to where, how high, how thick the roof is
 export function roof(app,G){
   const {M,me,cam,snd,RUN,BO}=app, U={on:null,log:[],lid:{L:null,k:0,y:0,v:0,s:1}}, T=HATCH.T, MID=(HATCH.b0+HATCH.b1)/2, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rand=(a,b)=>a+Math.random()*(b-a), ss=(a,b,x)=>{ const t=clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); }, buzz=p=>{ try{ navigator.vibrate?.(p); }catch(e){} };
   const note=(...a)=>{ U.log.push([+G.t.toFixed(1),...a]); if(U.log.length>40) U.log.shift(); }, at=(L,a,b)=>app.lift.world(L,a,b), own=(L,x,z)=>app.lift.local(L,x,z), stale=()=>app.lift.redraw();
@@ -10,7 +10,7 @@ export function roof(app,G){
   const HU=()=>app.HU, inside=L=>{ const [a,b]=own(L,me.x,me.z); return Math.abs(a)<.86&&b<.12&&b>-1.75; };
   // the lid lies loosely on its frame: it jumps when somebody treads near it
   const jump=(L,v)=>{ if(U.lid.L!==L) Object.assign(U.lid,{L,k:0,y:0,v:0}); U.lid.v=Math.max(U.lid.v,v); };
-  U.cover=L=>U.lid.L===L?[U.lid.s*U.lid.k*.78,T+.001+U.lid.y+(U.lid.k>0?.012:0)]:[0,T+.001];
+  U.cover=L=>U.lid.L===L?[U.lid.s*U.lid.k*.78,T+HATCH.up+.001+U.lid.y+(U.lid.k>0?.012:0)]:[0,T+HATCH.up+.001];
   // ---------- on the way up
   U.board=n=>{ const w=U.want; U.want=null; who=!HU()||!BO.C||!BO.dressed?[]:w?[w]:HU().mode==='auto'&&!HU().none?HU().trail(n).slice(0,2):[]; step=0; return who.length>0; };
   function land(L,v){ const [x,z]=at(L,rand(-.3,.3),rand(-1.0,-.5)); snd.one('thud',x,z,2.0*v,.46,14); snd.one('slam',x,z,1.1*v,.56,14,700); snd.one('plate',x,z,1.5*v,.50,14,1500); snd.liftJolt(1.1*v); app.lurch0=-.036*v; U.dim=.42*v; jump(L,.55*v); buzz([70,30,110]); }
