@@ -16,7 +16,7 @@
 [Poly Haven](https://polyhaven.com)의 모델과 표면 사진입니다.
 
 - 물건: covered_car, WetFloorSign_01, cardboard_box_01, hand_truck, korean_fire_extinguisher_01, metal_trash_can, old_tyre, plastic_crate_01, power_box_01, security_camera_01, trashbag, utility_box_01, wheelchair_01, wooden_ladder
-- 소화전, 비상벨, 셔터 손잡이, 문틀, 형광등, 환기관, 배관, 엘리베이터 천장과 통로는 직접 만들고 겉면도 직접 그렸습니다(`tools/steel/`). 글씨는 Noto Sans CJK KR (SIL OFL 1.1)입니다.
+- 소화전, 비상벨, 셔터 손잡이, 문틀, 형광등, 환기관, 배관, 엘리베이터 안과 천장과 통로, 차 안의 좌석, 환풍기, 바닥에 떨어진 종이는 직접 만들고 겉면도 직접 그렸습니다(`tools/steel/`). 글씨는 Noto Sans CJK KR, 차 안에 손으로 쓴 카드는 Nanum Pen Script (SIL OFL 1.1)입니다. 카드와 전단지의 전화번호는 실제로 없는 번호입니다.
 - 표면: concrete_floor_worn_001, concrete_wall_006, concrete_wall_008, concrete_wall_009, garage_floor, painted_plaster_wall, decrepit_wallpaper, dirty_carpet, ceiling_interior
 
 ## 소리 (CC0)
@@ -61,7 +61,7 @@
 
 [Qwen3-TTS VoiceDesign](https://github.com/QwenLM/Qwen3-TTS) 음성 합성으로 만들고 전화기와 승강기 스피커 소리처럼 바꿨습니다(모델 사용 조건: Apache-2.0). 도박꾼의 목소리(그 위에 같은 말을 하는 낮은 목소리와 속삭임을 겹쳤습니다)와 라디오 중계, 긴 사람이 외치는 "무궁화 꽃이 피었습니다"도 같은 모델로 만들고, 급하게 말하는 것은 같은 목소리로 한 번 더 말하게 했습니다(Qwen3-TTS Base). 실제 사람의 목소리가 아닙니다.
 
-비주얼노벨에서 젖은 여자의 목소리와 내 웅얼거림은 [Supertonic 3](https://github.com/supertone-inc/supertonic)(Supertone Inc.) 음성 합성으로 만들고 숨소리를 섞었습니다. 코드는 MIT, 모델은 OpenRAIL-M 조건이고, [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)로 돌렸습니다.
+비주얼노벨에서 젖은 여자의 목소리와 내 웅얼거림은 [Supertonic 3](https://github.com/supertone-inc/supertonic)(Supertone Inc.) 음성 합성으로 만들었습니다. 여자의 목소리는 들어 있는 목소리 몇 가지를 섞어 새로 만든 것이고, 높이와 떨림, 숨소리를 고쳤습니다(`tools/voice/soft/`). 코드는 MIT, 모델은 OpenRAIL-M 조건이고, [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)로 돌렸습니다.
 
 ## 셔터 너머 바깥
 
