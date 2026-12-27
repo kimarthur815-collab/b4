@@ -1,0 +1,2 @@
+// every model: points, triangles of each step, and how many points one triangle needs
+(async()=>{ const g=window.__game,{app,MO}=g; const out=[]; let n=0,t=0; const L=[]; for(const k in MO){ const m=MO[k]; if(k.endsWith('-')) continue; const T=m.lod.map(l=>l[1]/3); L.push([k,m.n,T,m.n/T.reduce((a,b)=>a+b,0),!!m.l]); n+=m.n; t+=T.reduce((a,b)=>a+b,0); } out.push(['models',L.length,'points',n,'triangles',t]); L.sort((a,b)=>b[1]-a[1]); for(const [k,p,T,r,file] of L.slice(0,70)) out.push([k,file?'file':'code',p,T.join('/'),r.toFixed(2)]); return {out}; })()

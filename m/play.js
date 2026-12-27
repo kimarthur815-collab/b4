@@ -37,7 +37,7 @@ export function game(app,MK){
   const KNOWN='b4-won'; G.won={}; try{ G.won=JSON.parse(localStorage.getItem(KNOWN))||{}; }catch(e){}
   // one thing at a time: whoever takes a new one lets go of the old one
   G.mine=give=>{ for(const o of [app.fists,app.gorgon,app.burst,app.hammer,app.letter,app.cloth]) o?.drop(); RUN.mitt=RUN.head=RUN.beam=RUN.tool=RUN.note=RUN.cloth=null; give(); };
-  // it is looked at once: held up, turned round, put away. for that long nobody comes. of: whose it is, how: what one thinks one can do with it
+  // it is held up once, the way it is going to be used, and put away. for that long nobody comes. of: whose it is, how: what one thinks one can do with it
   G.view=null; G.admire=(of,name,T,how)=>{ G.view={of,name,T,how,t:-.9}; }; const put=()=>{ if(G.view) G.view.t=Math.max(G.view.t,G.view.T-.6); }, seen=()=>{ if(G.view?.said&&!G.view.off) say(''); G.view=null; $('found').className=''; document.body.classList.remove('found'); };
   function viewing(dt){ const v=G.view; if(!v||G.hold||G.dark) return; const e=$('found'); v.t+=dt; app.stuck=Math.max(app.stuck||0,.12); me.tp+=(-.05-me.tp)*(1-Math.exp(-dt*4)); if(v.t>.35&&!v.on){ v.on=1; e.textContent=v.name; e.className='on'; document.body.classList.add('found'); } if(v.t>1.2&&!v.said){ v.said=1; say(v.how,99); } if(v.t>v.T-.6&&!v.off){ v.off=1; e.className=''; say(''); } if(v.t>v.T){ seen(); app.HU.later(v.T+1); } }
   // the pieces of what he remembers. nobody who has beaten him needs to see them again, unless he is only looking at how it is made

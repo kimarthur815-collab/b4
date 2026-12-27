@@ -1,0 +1,3 @@
+async o=>{ // where are the things of these names near the start of a floor? {lv, names, max}
+ const g=window.__game,{app,G,me,M,HU}=g,H=M.H; if(!app.hold.ready||!app.BO?.C||!app.BO.dressed) await g.later(); if(window.__sd!==(o.lv||0)){ window.__sd=o.lv||0; app.RUN.seed=48213; app.RUN.lv=o.lv||0; M.setSeed(48213,o.lv||0); app.marks.fresh(); app.fresh(); G.hold=false; G.enter(true); app.lift.doors(); } const out=[]; const R=o.r||13; for(let j=-R;j<R;j++) for(let i=-R;i<R;i++){ const C=app.cellAt(i,j); for(const t of C?.items||[]) if(o.names.includes(t.m.name)) out.push([t.m.name,+t.x.toFixed(2),+t.z.toFixed(2),[...t.d].map(v=>+v.toFixed(2)).slice(0,4)]); }
+ out.sort((p,q)=>Math.hypot(p[1],p[2])-Math.hypot(q[1],q[2])); return out.slice(0,o.max||14); }

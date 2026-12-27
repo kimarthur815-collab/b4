@@ -1,0 +1,5 @@
+// how far can every half open door be opened?
+(async()=>{ const g=window.__game,{app,G,me,M,HU,HERE,BO}=g, H=M.H, P=window.__P||{}, out=[]; if(!BO.C||!BO.dressed) await g.later(); HU.mode='off'; HU.next=1e9;
+ for(const lv of P.lv||[0,1,2]) for(const seed of P.seeds||[48213,7,991]){ app.RUN.seed=seed; app.RUN.lv=lv; M.setSeed(seed,lv); app.marks.fresh(); app.fresh(); G.hold=false; G.enter(true); const L=[]; for(let j=-12;j<12;j++) for(let i=-12;i<12;i++) for(const o of [0,1]){ const l=M.leaf(o,i,j); if(l&&!l.solid) L.push([l,i,j]); } const hist={}; const bad=[];
+  for(const [l,i,j] of L){ me.x=(i+.5)*H; me.z=(j+.5)*H; app.around(i,j); app.doors.step(1/30); app.doors.step(.6); const d=app.doors.near().find(d=>d.id===l.door.id); if(!d){ hist.none=(hist.none||0)+1; continue; } app.doors.room?.(d); const k=(Math.floor(d.hi*10)/10).toFixed(1); hist[k]=(hist[k]||0)+1; if(d.hi<1.36) bad.push([d.id,+d.a.toFixed(2),+d.lo.toFixed(2),+d.hi.toFixed(2)]); }
+  out.push([lv,seed,'half open',L.length,JSON.stringify(hist),JSON.stringify(bad.slice(0,6))]); } return {out}; })()
