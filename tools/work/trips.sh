@@ -1,0 +1,3 @@
+# trips.sh LV seed seed ... : ride.js on each of these mazes from that floor on, two at a time. shows what went wrong
+lv=$1; shift; F='agent-proxy|rejected|If a host|Allowed|Use the Read|accounts.google'; n=0; mkdir -p /tmp/trips; for s in "$@"; do (SEED=$s LV=$lv timeout 580 python3 /home/claude/work/sim/sim.py /home/claude/work/sim/ride.js '{"sec":900}' 2>&1 | grep -v -E "$F" > /tmp/trips/$lv-$s.txt) & n=$((n+1)); [ $((n%2)) = 0 ] && wait; done; wait
+for s in "$@"; do echo "== $s: $(grep -a ended /tmp/trips/$lv-$s.txt | cut -c1-420) $(grep -a -o 'no place[^|]*' /tmp/trips/$lv-$s.txt | head -1) $(grep -a '^\[' /tmp/trips/$lv-$s.txt | head -2)"; done

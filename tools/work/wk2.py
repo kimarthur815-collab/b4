@@ -20,6 +20,10 @@ try:
     for what in sys.argv[5].split(','):
         k,_,who=what.partition(':')
         if k=='walk': J("const g=__game; g.HU.none=true; g.G.key()"); time.sleep(6); shot('walk')
+        if k=='floor': # floor:1 a narrow passage, floor:2 a switchboard put on, floor:3 the shutter
+            J("const g=__game,{app,G,me,M,HU}=g,n=%s; HU.none=true; app.RUN.lv=n; app.RUN.pw=0; M.setSeed(app.RUN.seed,n); app.marks.fresh(); app.fresh(); G.hold=false; G.enter(true); app.lift.doors(); if(n===2) app.power.hop(); if(n===3) app.exit.hop(); if(n===1){ const H=M.H; for(let r=3;r<9;r++) for(let i=-r;i<=r;i++) if(M.slim(i,r)){ const q=M.lane(i,r); Object.assign(me,{x:q.x,z:q.z}); me.yaw=me.ty=q.v?0:Math.PI/2; r=99; break; } app.around(Math.floor(me.x/H),Math.floor(me.z/H)); }"%who); time.sleep(5); shot('floor_'+who)
+            if who=='2': J("__game.app.power.offer()?.run()"); time.sleep(6); shot('floor_2on')
+            if who=='3': J("const g=__game,X=g.app.exit,q=g.app.lift.world(X.at,1.35,1.1); Object.assign(g.me,{x:q[0],z:q[1]}); X.k=.55; setInterval(()=>{ if(X.find()) X.hold=true; },30);"); time.sleep(6); shot('floor_3on'); print('shutter',J("const X=__game.app.exit; return [X.k,X.hold,X.ready,X.log.map(l=>l.join(' '))]"))
         if k=='card': J("__game.app.card.show('%s')"%who); time.sleep(2.2); shot('card_'+who); time.sleep(3)
         if k=='hands': J("__game.app.card.hands(%s)"%who); time.sleep(2.4); shot('hands_'+who); time.sleep(4)
         if k=='game':

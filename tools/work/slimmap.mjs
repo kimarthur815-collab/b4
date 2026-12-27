@@ -1,0 +1,7 @@
+// the narrow passages from above, and can feet get everywhere: node slimmap.mjs seed lv [radius] [quiet]
+const M=await import('file:///home/claude/b4/m/world.js'); const seed=+process.argv[2]||48213, lv=+(process.argv[3]??1), R=+(process.argv[4]||10), quiet=process.argv[5]; M.setSeed(seed,lv); const H=M.H, G=H/9, W=2*R*9, RAD=.27;
+const B=new Uint8Array(W*W); for(let q=0;q<W;q++) for(let p=0;p<W;p++){ const x=(p+.5)*G-R*H, z=(q+.5)*G-R*H; B[q*W+p]=M.free(x-RAD,z-RAD,x+RAD,z+RAD)?0:1; }
+const D=new Int32Array(W*W).fill(-1), s=Math.floor((3.35+R*H)/G)*W+Math.floor((1.2+R*H)/G); const Q=[s]; D[s]=0; for(let k=0;k<Q.length;k++){ const n=Q[k],x=n%W; for(const m of [x>0?n-1:-1,x<W-1?n+1:-1,n-W,n+W]) if(m>=0&&m<W*W&&!B[m]&&D[m]<0){ D[m]=D[n]+1; Q.push(m); } }
+let un=0,free=0; for(let k=0;k<W*W;k++) if(!B[k]){ free++; if(D[k]<0) un++; } const isl=new Map(); for(let j=-R;j<R;j++) for(let i=-R;i<R;i++){ const q=M.rule().slim?M.isle(i,j):null; if(q){ const k=Math.floor((((j+.5)*H)+R*H)/G)*W+Math.floor(((i+.5)*H+R*H)/G); const d=D[k]; const o=isl.get(q)||{n:0,d:1e9}; o.n++; if(d>=0) o.d=Math.min(o.d,d); isl.set(q,o); } }
+console.log('seed',seed,'free',free,'cut off',un,'islands',[...isl].map(([k,o])=>k+':'+o.n+(o.d<1e9?' '+(o.d*G).toFixed(0)+'m':' NO WAY')).join(', '));
+if(!quiet) for(let q=1;q<W;q+=3){ let l=''; for(let p=1;p<W;p+=1.5){ const k=q*W+Math.floor(p), x=(Math.floor(p)+.5)*G-R*H, z=(q+.5)*G-R*H; l+=Math.hypot(x-1.2,z-3.35)<.7?'@':B[k]?'#':D[k]<0?'!':M.slim(Math.floor(x/H),Math.floor(z/H))?'.':' '; } console.log(l); }
