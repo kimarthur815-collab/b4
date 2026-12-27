@@ -30,6 +30,14 @@ try:
                 time.sleep(1)
                 if J("return !__game.G.view||__game.G.view.t>1.1"): break
             shot('tool_held'); J("const g=__game,m=g.me; g.G.view=null; g.app.hammer.items.delete('hand'); g.app.RUN.tool={n:0,at:[m.x+Math.sin(m.yaw)*1.3,m.z-Math.cos(m.yaw)*1.3,.6],lv:g.app.RUN.lv}; m.pitch=m.tp=-.7;"); time.sleep(5); shot('tool_lies'); print('tool',J("const a=__game.app; return [JSON.stringify(a.RUN.tool),a.hammer.items.size]"))
+        if k=='items': # all six, as they are held up when they are given, and in use
+            J("const g=__game; g.HU.none=true; g.HU.safe=true; g.G.hold=false; g.me.yaw=g.me.ty=%s; const a=g.app; [a.letter.load?.(),a.cloth.load?.(),a.gorgon.load?.(),a.fists.load?.(),a.box.load?.(),a.hammer.load()]"%(who or '0')); time.sleep(8)
+            for n in ('hammer','gorgon','burst','letter','cloth','fists'):
+                J("const g=__game,a=g.app; for(const k of ['hammer','gorgon','burst','letter','cloth','fists']) a[k].drop(); g.G.view=null; a['%s'].give('boxer')"%n)
+                for z in range(60):
+                    time.sleep(.7)
+                    if J("return !__game.G.view||__game.G.view.t>1.7"): break
+                shot('it_'+n); J("const g=__game; g.G.view=null;"); time.sleep(3); J("const a=__game.app; '%s'==='fists'?a.fists.press('l'):a['%s'].use()"%(n,n)); time.sleep(1.2); shot('use_'+n); time.sleep(5); errs(n)
         if k=='card': J("__game.app.card.show('%s')"%who); time.sleep(2.2); shot('card_'+who); time.sleep(3)
         if k=='hands': J("__game.app.card.hands(%s)"%who); time.sleep(2.4); shot('hands_'+who); time.sleep(4)
         if k=='game':
