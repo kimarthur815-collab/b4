@@ -151,7 +151,8 @@ const WORN=` if(!flat_&&!OFF(8)&&distance(P,uCam.xyz)<26.){
 export const SOLID_VS = (m)=>HEAD+`invariant gl_Position;
 layout(location=0) in vec3 aP; layout(location=1) in vec4 aL; layout(location=2) in vec4 aN; layout(location=3) in uvec4 aM; layout(location=4) in float aO; out vec3 vP; out vec4 vL, vF; flat out vec3 vN; flat out ivec4 vM; flat out float vO;
 void main(){ vP=aP; spots(aL,vL,vF); vN=aN.xyz; vM=ivec4(aM); vO=aO; gl_Position=uVP*vec4(aP,1.); }`;
-export const SOLID_FS = (m)=>HEAD+PIC+SOIL+`
+// dim: how light the walls are, and how light they are in the torch
+export const SOLID_FS = (m,dim=[1,1])=>HEAD+PIC+SOIL+`
 uniform sampler2D tGc; in vec3 vP; in vec4 vL, vF; flat in vec3 vN; flat in ivec4 vM; flat in float vO; out vec4 o; // material, stain picture, mirrored stain, lit like: 0 wall 1 ceiling
 const vec3 WHITE=vec3(.80,.80,.76), GREEN=vec3(.235,.330,.285), LINE=vec3(.72,.72,.66), BARE=vec3(.62,.60,.56), RAW=vec3(.55,.55,.52);
 void main(){ vec3 P=vP; bool flat_=abs(vN.y)>.5; float s=abs(vN.x)>.5?P.z:P.x, y=P.y, w=max(fwidth(y)*.8,.0008), lay, tile=2.025; vec3 t; int k=vM.x; vec2 uv=flat_?P.xz:vec2(s,y);
@@ -161,7 +162,7 @@ void main(){ vec3 P=vP; bool flat_=abs(vN.y)>.5; float s=abs(vN.x)>.5?P.z:P.x, y
  if(k==2){ t=BARE; lay=2.; tile=1.8; } // said once more on its own: in the chain above some windows drivers lose the blue of it
  uv=vec2(uv.x,-uv.y)/tile; vec3 d=texture(tCol,vec3(uv,lay)).rgb; d*=d*2.6; if(OFF(2)) d=vec3(1.); d*=t; vec3 g=flat_||k==2?texture(tGc,(flat_?P.xz:vec2(s,P.y+(abs(vN.x)>.5?P.x:P.z)))/24.3).rgb:texture(tGr,vec3(vM.z==1?1.-(s-vO)/H:(s-vO)/H,1.-y/CH,float(vM.y))).rgb; if(k==5) g=mix(vec3(.7071),g,.55); if(OFF(8)) g=vec3(.7071); d*=g*g*2.;
  vec4 El=vM.w==1?lightFlat(P.xz,1.):lightWall(vL,vF,P.xz);
-${m?'':`${WORN}`} vec3 E=whole(El); if(OFF(1)) E=plain(vN); E+=hazard(P,vN); vec3 c=d*E;
+${m?'':`${WORN}`} vec3 E=whole(El); if(OFF(1)) E=plain(vN); E+=hazard(P,vN); vec3 c=d*E${dim[0]===1?'':`*${dim[0].toFixed(3)}`};${dim[1]===1?'':` d*=${dim[1].toFixed(3)};`}
 ${m?`c+=d*torch(P,vN); o=vec4(dusk(c,distance(P.xz,uCam.xz)),distance(P,uCam.xyz));`:`vec4 n=texture(tNor,vec3(uv,lay)); if(OFF(4)) n=vec4(.5); float up=flat_?(n.x-.5)*.9:(n.y-.5)*1.5; c*=max(1.+up,.2); if(uTor.w>.01){ vec3 T=flat_?vec3(1.,0.,0.):abs(vN.x)>.5?vec3(0.,0.,1.):vec3(1.,0.,0.), B=flat_?vec3(0.,0.,1.):vec3(0.,1.,0.); c+=d*torch(P,normalize(T*(n.x*2.-1.)+B*(n.y*2.-1.)+vN)); } o=vec4(photo(c,P),away(P));`} }`;
 export const FLOOR_VS = HEAD+`layout(location=0) in vec2 aP; out vec3 vP; void main(){ vP=vec3(aP.x,0.,aP.y); gl_Position=uVP*vec4(vP,1.); }`;
 export const FLOOR_FS = (carpet)=>HEAD+PIC+SOIL+`
