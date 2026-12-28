@@ -10,8 +10,8 @@ export function menu(app,FRONT){
   // ---------- what can be done, and with what
   const pic=id=>`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${$(id).querySelector('svg').innerHTML.replace(/<path class="beam".*?\/?>(<\/path>)?/,'')}</svg>`;
   /* an iphone only gives the whole screen to what has been put beside its apps */ const apple=/iP(hone|od)/.test(navigator.userAgent)&&!navigator.standalone&&!matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
-  const HOW=touch?[['걷기','화면 왼쪽을 끌기'],['뛰기','왼쪽을 원 밖으로 멀리 밀기'],['둘러보기','화면 오른쪽을 끌기'],['엘리베이터',pic('key')+'부르기. 천장에 켜지는 초록 등을 따라간다'],['손전등',pic('lamp')+'건전지는 벽에 걸린 비상조명등에 있다'],['숨기','사물함이나 차 가까이에서'],['숨 참기','숨어서 누르고 있기'],...(apple?[['전체 화면','공유 버튼을 누르고 \'홈 화면에 추가\'. 그 아이콘으로 열면 꽉 찬다']]:[])]
-    :[['걷기','<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>'],['뛰기','<kbd>Shift</kbd>'],['둘러보기','마우스'],['엘리베이터','<kbd>E</kbd>부르기. 천장에 켜지는 초록 등을 따라간다'],['손전등','<kbd>F</kbd>건전지는 벽에 걸린 비상조명등에 있다'],['숨기, 전화','<kbd>E</kbd>'],['숨 참기','<kbd>스페이스</kbd>누르고 있기'],['메뉴','<kbd>Esc</kbd>']];
+  const HOW=touch?[['걷기','화면 왼쪽을 끌기'],['뛰기','왼쪽을 원 밖으로 멀리 밀기'],['둘러보기','화면 오른쪽을 끌기'],['엘리베이터',pic('key')+'부르기. 천장에 켜지는 초록 등을 따라간다. 5초마다 부를 수 있다'],['손전등',pic('lamp')+'건전지는 벽에 걸린 비상조명등에 있다'],['숨기','사물함이나 차 가까이에서'],['숨 참기','숨어서 누르고 있기'],...(apple?[['전체 화면','공유 버튼을 누르고 \'홈 화면에 추가\'. 그 아이콘으로 열면 꽉 찬다']]:[])]
+    :[['걷기','<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>'],['뛰기','<kbd>Shift</kbd>'],['둘러보기','마우스'],['엘리베이터','<kbd>E</kbd>부르기. 천장에 켜지는 초록 등을 따라간다. 5초마다 부를 수 있다'],['손전등','<kbd>F</kbd>건전지는 벽에 걸린 비상조명등에 있다'],['숨기, 전화','<kbd>E</kbd>'],['숨 참기','<kbd>스페이스</kbd>누르고 있기'],['메뉴','<kbd>Esc</kbd>']];
   $('step1').innerHTML=(touch?pic('key')+' 버튼으로':'<kbd>E</kbd>로')+' 엘리베이터를 부르고, 천장에 켜지는 초록 유도등을 따라간다'; $('step2').innerHTML=touch?'엘리베이터에 타면 \'문&nbsp;닫기\'를 누른다. 괴물이 문을 붙잡으면 마구 누른다':'엘리베이터에 타서 <kbd>E</kbd>로 문을 닫는다. 괴물이 문을 붙잡으면 마구 누른다';
   $('how').innerHTML=HOW.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
   // ---------- what can be set. easy, as it is, hard: how fast they are, how long until the next one comes, how many at once, breath, battery, how long the lamps burn, how the doors push back

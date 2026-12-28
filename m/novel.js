@@ -61,7 +61,7 @@ const SCENE={
     {who:'her',say:'처음이에요. 끝까지 봐 준 사람.',her:'happy'}],
   // what one thinks when she has changed, and when she is herself again
   see:['','…눈이 왜 저래? 빗물인가.','…잠깐. 저거, 사람 맞아?'], back:'…멀쩡하네. 잘못 봤나.',
-  // how it ends: she likes you, and gives you what she wrote for somebody else / she lets you go / she does not
+  // how it ends: she likes you, and gives you what she wrote for somebody else / she gives it to you, but not gladly, and lets you go / she does not
   good:[
     {who:'her',say:'이거, 받아 주세요.',her:'shy'},
     {say:'축축한 편지다. 세 통이나 된다.',gift:true},
@@ -70,6 +70,10 @@ const SCENE={
     {who:'her',say:'…저 이제, 그만 기다릴래요.',her:'happy',hush:true}],
   odd:[
     {say:'뭘 주려다 말고 뒤로 감춘다. …편지?',her:'away'},
+    {who:'me',say:'…그거, 저 주는 거예요?'},
+    {who:'her',say:'이거, 받아 주세요.',her:'shy'},
+    {say:'축축한 편지다. 세 통이나 된다.',gift:true},
+    {who:'her',say:'무서운 게 오면, 한 통씩 내밀어 보세요.',her:'smile'},
     {who:'her',say:'…이제 가 보셔도 돼요.',her:'away'},
     {who:'her',say:'얼굴, 외웠으니까.',her:'smile'},
     {flash:true},{say:'물 떨어지는 소리가 뚝 그쳤다.',hush:true}],
@@ -176,11 +180,11 @@ export function novel(app={}){
   let was=false; const under=v=>{ const g=app.G; if(!g) return; document.body.classList.toggle('reading',v); app.phone?.wait?.(v); app.snd.away(v); if(v){ was=g.read; g.read=true; app.release(); app.freeMouse(); } else { g.read=was; app.catchMouse(); } };
   let keys=null, drops=null, raf=0, seen=null; const down=e=>{ if(!U.on||e.metaKey||e.ctrlKey) return; e.stopImmediatePropagation(); if(e.code==='Tab') return; e.preventDefault(); if(e.repeat) return; if(e.code==='Escape') return U.leave(); if(keys) return keys(e.code); if(['Space','Enter','KeyE','ArrowRight','ArrowDown'].includes(e.code)) go?.(true); }, hid=()=>air?.sleep(document.hidden);
   U.leave=()=>{ if(gone) return; gone=true; go=null; left?.('left'); };
-  // plays it from the first line to the last: 'won', 'odd' (she lets you go, but gives you nothing), 'lost', or 'left' if somebody did not want to hear the end
+  // plays it from the first line to the last: 'won' (whoever gets to the end gets her letters, however much she likes him), 'lost', or 'left' if somebody did not want to hear the end
   U.play=async(S=SCENE)=>{ if(U.on) return 'left'; U.on=true; gone=false; auto=skip=false; love=.45; bad=at_=0; wet=0; dry=false; ink=inkTo=0; log=[]; keys=go=left=null; let how='left'; under(true); await Promise.all([dress(),plan()]); build(); addEventListener('keydown',down,{capture:true}); document.addEventListener('visibilitychange',hid);
     try{ seen=load(); seen.catch(()=>{}); await letters(); alive(); const far=rain($('.rain'),false), near=rain($('.rain.near'),true); drops=glass($('.box canvas')); let last=0; const f=ts=>{ raf=requestAnimationFrame(f); const t=ts/1000, dt=Math.min(.05,t-last||.016); last=t; if(document.hidden) return; far(dt); near(dt); drops(dt); if(!bad&&LOOK[face][3]&&el.classList.contains('there')&&(blinkAt-=dt)<0){ const [l,t]=BLINK[++winks]; lid=l; eyes(); blinkAt=t; if(winks===3){ winks=-1; blinkAt=Math.random()<.16?.12:rand(2.4,5.6); } } if(says&&(lipAt-=dt)<0){ lipAt=rand(.09,.15); speak('chohoh'.replace(mouth||lips,'')[Math.floor(Math.random()*5)]); } }; raf=requestAnimationFrame(f);
-      air=weather(); el.classList.add('open','sleeps'); await wait(1.1); alive(); el.classList.add('talks'); await wait(.5); const first=!U.been++; for(const q of first?S.begin:S.again) await one(S,q); for(const q of S.talk) await one(S,q); const all=love>=FULL; for(const q of all?S.good:S.odd) await one(S,q); how=all?'won':'odd'; }catch(e){ if(e==='lost') how='lost'; else if(e!=='left') console.error(e); }
-    treads(0); skip=false; el.classList.add('shut'); air?.stop(); air=null; await wait(how==='won'||how==='odd'?1.5:.5); cancelAnimationFrame(raf); removeEventListener('keydown',down,{capture:true}); document.removeEventListener('visibilitychange',hid); under(false); el.remove(); el=null; pics={}; U.on=false; return how; };
+      air=weather(); el.classList.add('open','sleeps'); await wait(1.1); alive(); el.classList.add('talks'); await wait(.5); const first=!U.been++; for(const q of first?S.begin:S.again) await one(S,q); for(const q of S.talk) await one(S,q); for(const q of love>=FULL?S.good:S.odd) await one(S,q); how='won'; }catch(e){ if(e==='lost') how='lost'; else if(e!=='left') console.error(e); }
+    treads(0); skip=false; el.classList.add('shut'); air?.stop(); air=null; await wait(how==='won'?1.5:.5); cancelAnimationFrame(raf); removeEventListener('keydown',down,{capture:true}); document.removeEventListener('visibilitychange',hid); under(false); el.remove(); el=null; pics={}; U.on=false; return how; };
   // as one of the games that begin when one is caught
-  U.bout=()=>U.play().then(h=>h==='left'?'quit':h==='odd'?'odd':h==='won'); U.end=()=>{};
+  U.bout=()=>U.play().then(h=>h==='left'?'quit':h==='won'); U.end=()=>{};
   U.state=()=>({love:+love.toFixed(2),bad,at:at_,wet,face,line:$?.('.say')?.textContent}); return U; }

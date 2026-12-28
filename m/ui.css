@@ -135,6 +135,9 @@ button:focus{outline:0}
 #key::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 2px #ece9df8c;transition:box-shadow .12s}
 #key:active,#key.lit{color:var(--lit)}
 #key:active::after,#key.lit::after{box-shadow:inset 0 0 0 2.5px var(--lit),0 0 14px #ff7b3259}
+/* the lamps rest for a while after they have been called: the ring fills until they can be called again */
+#key.wait:not(.lit){color:#ece9df80}
+#key.wait:not(.lit)::after{box-shadow:none;background:conic-gradient(#ece9dfd9 calc(var(--cd,0)*360deg),#ece9df2e 0);-webkit-mask:radial-gradient(closest-side,#0000 calc(100% - 2.6px),#000 calc(100% - 2px));mask:radial-gradient(closest-side,#0000 calc(100% - 2.6px),#000 calc(100% - 2px))}
 /* the ring around the torch is what its batteries still hold */
 #lamp{--up:82px}
 #lamp::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#ece9dfd9 calc(var(--bat,1)*360deg),#ece9df2e 0);-webkit-mask:radial-gradient(closest-side,#0000 calc(100% - 2.6px),#000 calc(100% - 2px));mask:radial-gradient(closest-side,#0000 calc(100% - 2.6px),#000 calc(100% - 2px))}
