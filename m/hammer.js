@@ -37,7 +37,7 @@ export function hammer(app,G){
   // ---------- mine: in the hand (n 1), or lying somewhere on this floor (n 0, at: place and which way round)
   U.left=()=>RUN.tool?.n||0; U.has=()=>U.left()>0; const free=()=>!app.box?.on&&!G.hold&&!G.read&&!G.dark&&!app.hide?.on&&!app.hide?.moving?.()&&!app.lift?.ride&&!app.HU?.scene&&!(app.stuck>0)&&!(app.hands?.up>.05)&&!app.drawing?.()&&!app.playing?.();
   U.drop=()=>{ RUN.tool=null; m=''; up=0; seen=false; fly=null; for(const k of ['hand','t']) U.items.delete(k); document.body.classList.remove('tool'); }; U.clear=()=>{ if(fly) rests(fly); U.items.clear(); fly=null; m=''; };
-  U.give=()=>{ RUN.tool={n:1}; m=''; t=0; G.admire('hammer','망치',6.4,touch?'던지면 괴물들이 그 소리로 몰려갈 거야. 맞은 녀석은 기절해. 던진 망치는 다시 주울 수 있어':'클릭해서 던지면 괴물들이 그 소리로 몰려갈 거야. 맞은 녀석은 기절해. 던진 망치는 다시 주울 수 있어'); app.save(); };
+  U.give=()=>{ RUN.tool={n:1}; m=''; t=0; G.admire('hammer','망치',touch?'던지면 괴물들이 그 소리로 몰려갈 거야. 맞은 녀석은 기절해. 던진 망치는 다시 주울 수 있어':'클릭해서 던지면 괴물들이 그 소리로 몰려갈 거야. 맞은 녀석은 기절해. 던진 망치는 다시 주울 수 있어'); app.save(); };
   // what stands there (never a wall), and how high it is at this place: a car is lower in front and behind
   const within=(q,x,z)=>x>q[0]&&x<q[2]&&z>q[1]&&z<q[3], long=q=>q[2]-q[0]>q[3]-q[1]?0:1, high=(q,x,z)=>{ const L=Math.max(q[2]-q[0],q[3]-q[1]); return !q[4]?9:L<3?q[4]:Math.abs(long(q)?z-(q[1]+q[3])/2:x-(q[0]+q[2])/2)/L>.27?q[4]*.62:q[4]; };
   // it has come to rest. where nobody could walk to it (under a car, between two of them) it has slid out a little
