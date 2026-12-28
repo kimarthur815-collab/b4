@@ -69,9 +69,9 @@
 
 경사로, 옹벽, 건물, 나무, 하늘은 직접 만들어 [Blender](https://www.blender.org)로 그렸습니다(`tools/out/`). 콘크리트 표면은 위의 Poly Haven 사진입니다.
 
-## 들켰을 때 나는 바이올린과 피아노, 리듬 게임에서 틀린 소리
+## 들켰을 때 나는 바이올린과 피아노, 붙잡혔을 때 깔리는 클라리넷, 리듬 게임에서 틀린 소리
 
-[VSCO 2: Community Edition](https://github.com/sgossner/VSCO-2-CE)(Versilian Studios, CC0)의 바이올린, 비올라, 콘트라베이스, 업라이트 피아노 녹음을 겹치고 높낮이를 바꿔 만들었습니다.
+[VSCO 2: Community Edition](https://github.com/sgossner/VSCO-2-CE)(Versilian Studios, CC0)의 바이올린, 비올라, 콘트라베이스, 업라이트 피아노, 클라리넷 녹음을 겹치고 높낮이를 바꿔 만들었습니다.
 
 ## 복싱장
 
