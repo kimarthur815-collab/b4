@@ -77,7 +77,7 @@ def lathe(prof,m,n=48,at=(0,0,0),rot=(0,0,0)): # (radius, height)… turned roun
 def wire(pts,r,m,close=False):
     c=bpy.data.curves.new('w','CURVE'); c.dimensions='3D'; c.bevel_depth=r; c.bevel_resolution=3; s=c.splines.new('POLY'); s.points.add(len(pts)-1); [setattr(s.points[i],'co',(*map(float,p),1)) for i,p in enumerate(pts)]; s.use_cyclic_u=close; o=link(bpy.data.objects.new('w',c)); c.materials.append(m.m); return o
 def sag(a,b,k,n=14): a,b=np.array(a,float),np.array(b,float); return [a*(1-t)+b*t-np.array([0,0,4*k*t*(1-t)]) for t in np.linspace(0,1,n)]
-SANS='/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc'; HAN='/home/claude/box/fonts/bhs.ttf'
+SANS='/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc'; HAN='/home/claude/film/src/gaegu.ttf'
 def words(t,size,m,at,rot=(N,0,0),font=SANS,deep=.002,align='CENTER'):
     c=bpy.data.curves.new(t,'FONT'); c.body=t; c.font=bpy.data.fonts.load(font,check_existing=True); c.size=size; c.extrude=deep; c.align_x=align; c.align_y='CENTER'; o=link(bpy.data.objects.new(t,c)); o.location=at; o.rotation_euler=rot; c.materials.append(m.m); return o
 GROUP={}

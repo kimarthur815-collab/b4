@@ -76,7 +76,7 @@ def tell(w):
         B=int((L[3]-L[1]+1.6)*SR); crowd=loop(game('hall','crowd',db=-31),B); q=np.arange(B)/SR; z=seg(1)[-1][0]-L[1]+.8; near(crowd*np.interp(q,[0,.8,z,z+1.2,B/SR-1.4,B/SR],[0,1,1.1,.45,.40,0])[:,None].astype(np.float32),L[1]-.8); near(game('hall','bell1',db=-19,peak_=True),L[1]-.55); near(game('hall','roar_',db=-30),L[1]-.4); near(game('hall','gasp_',db=-26),seg(1)[-1][0]+.35)
         [near(garage(game('sounds',f's{i%6}',db=-24-1.5*i,peak_=True),.3,1.4),seg(1)[-1][0]+.45+i*.24,1,.1+i*.14) for i in range(6)] # he runs
         # the others are counted out, he has nobody to be counted against: ten, and it is over
-        x=game('deal','r7',db=-25); near(garage(lp(hp(x[:int(3.4*SR)],260),3000),.7,2.2),Z_[1]+.45,1); d=.31; at=[Z_[1]+.55,d]; K=lambda v:game('sounds','c1',db=v,peak_=True)
+        x=game('deal','r7',db=-25); near(garage(lp(hp(x[:int(3.4*SR)],260),3000),.7,2.2),Z_[1]+.45,1); d=.31; at=[Z_[1]+.55,d]; K=lambda v:game('sounds','c0',db=v,peak_=True)
         for k in range(10): near(garage(K(-27),.4,1.6),at[0]+k*d,1)
         for k,z in enumerate((L[3]-.75,L[3]-.15,L[3]+1.55,L[3]+2.5)): near(real(232130,.55,1.7,.002,.5,-23-2.5*k,peak_=True),z,1,(-.4,.5,.1,-.2)[k]); near(real(337231,.05,.45,.002,.1,-26-2*k,peak_=True),z-.05)
         near(real(52291,1.55,2.4,.05,.2,-27),L[3]+.35); near(real(52291,3.2,4.0,.05,.2,-29),Z_[3]-.3)
