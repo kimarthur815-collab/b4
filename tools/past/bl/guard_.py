@@ -18,14 +18,22 @@ def ward(what):
     for x,y0 in ((-W+.24,5.3),): [box((x-.20,y0+k*.02,.42),(x+.20,y0+1.7,.46),wd,.01) for k in (0,)]; [box((x-.18,y0+q,0),(x+.18,y0+q+.05,.42),mat('steel_')) for q in (.1,1.55)]
     if what=='run': # both feet off the ground nearly, the gloves going
         def r(m,R,h): h=h+np.array([.02,-.02,0]); feet(m,R,h,(.46,.16,-.09,.02),(-.52,.34,.09,-.12)); bend(m,R,.24); y=m.X0[AT['LeftArm']][1]; m.reach(R,h,'Left',(-.24,y-.34,-.30),(-.75,y-.22,-.55)); m.reach(R,h,'Right',(.40,y-.02,.20),(.05,y-.55,.50)); return h
-        boxes(dad(),r,(.12,4.4),N+.05,RED,(.60,.58,.54,.6)); lamp('AREA',(1.0,1.0,2.4),16,(1.,.95,.85),to=(0,4.4,1.),shape=(.8,.4)); eye((0,-.2,1.05),(0,6,1.02),38.6)
-    if what=='hold': # what he holds is very small. of him one only sees the arms
-        m=dad(); C=np.array([.31,1.17,0.])
-        def r(m,R,h): bend(m,R,.10); m.turn(R,'Neck',about([0,0,1],-.25)); m.turn(R,'Head',about([0,0,1],-.40)); m.reach(R,h,'Left',(.36,1.06,.12),(-.05,.86,-.52)); m.reach(R,h,'Right',(.37,1.07,-.10),(-.05,.90,.58)); return h
-        boxes(m,r,(.0,2.05),-N+.10,RED,(.60,.58,.54,.6)); swaddle((.0-.02,2.05-.335,1.18)); lamp('AREA',(1.15,1.05,2.1),20,(1.,.93,.80),to=(0,1.8,1.2),shape=(.9,.9)); lamp('AREA',(-1.2,2.6,2.0),12,(.8,.92,1.),to=(0,2,1.3),shape=(.5,1.)); c=eye((.10,.42,1.20),(0,2.0,1.15),33.); c.data.dof.use_dof=True; c.data.dof.focus_distance=1.35; c.data.dof.aperture_fstop=3.2
-def swaddle(p): # a small face in a white cloth: seen from the side one only sees the cloth, and a little of a cheek
-    x,y,z=p; c=mat('linen',(.80,.78,.73),.9); c.bump(c.noise(26,6,.6,.8),.5,.012); c.bump(c.noise(300,2),.08,.001); sk=mat('babe',(.72,.42,.32),.5)
-    o=ball((x-.035,y,z-.01),.105,c,(1.75,1.0,.92),40); o.rotation_euler=(0,math.radians(-14),0); o=ball((x+.150,y,z+.055),.082,c,(1.15,1.12,1.08),40); q=lathe([(.060,0),(.082,.012),(.090,.030),(.086,.050)],c,40,(x+.215,y-.045,z+.075),(0,math.radians(78),math.radians(-28))); ball((x+.192,y-.036,z+.070),.060,sk,(.9,.95,1.0),32)
+        boxes(dad(),r,(.50,4.5),N+.04,RED,(.60,.58,.54,.6)); lamp('AREA',(1.0,1.0,2.4),16,(1.,.95,.85),to=(.4,4.4,1.),shape=(.8,.4)); eye((0,-.2,1.05),(0,6,1.02),38.6)
+    if what=='hold': # what he holds is very small. one sees it from behind, against his chest, and of him the arms
+        def r(m,R,h): bend(m,R,.06); m.turn(R,'Neck',about([0,0,1],-.30)); m.turn(R,'Head',about([0,0,1],-.42)); m.turn(R,'Head',about([1,0,0],-.16)); m.reach(R,h,'Left',(.345,1.225,-.165),(.02,.88,-.62)); m.reach(R,h,'Right',(.330,1.085,.085),(-.02,.80,.62)); return h
+        boxes(dad(),r,(.0,2.05),-N,RED,(.60,.58,.54,.6)); newborn((-.020,2.05-.225,1.100)); lamp('AREA',(1.25,.75,1.95),17,(1.,.90,.74),to=(0,1.8,1.25),shape=(.9,1.1)); lamp('AREA',(-1.2,2.8,2.1),16,(.80,.92,1.),to=(0,2,1.3),shape=(.5,1.)); c=eye((.05,.42,1.25),(.02,2.0,1.222),23.4); c.data.dof.use_dof=True; c.data.dof.focus_distance=1.32; c.data.dof.aperture_fstop=3.2
+def newborn(p): # wrapped up tightly, upright, its head on his shoulder: a small knitted cap and a neck is all there is of it
+    x,y,z=p; c=mat('linen',(.80,.77,.70),.92,sheen=.25); c.bump(c.noise(190,3,.6),.14,.0015); L=.300; n,k=96,70; V=[]; tilt=.17
+    for i in range(k):
+        v=i/(k-1); g=max(0,1-abs(2*v-1)**3.2)**.42; g*=.80+.24*math.sin(math.pi*min(1,v*.62+.18))
+        for q in range(n):
+            a=q/n*2*math.pi; e=0
+            for c0,sl,w_,d in ((.30,.42,.030,.0075),(.62,-.46,.034,.0080),(.47,.30,.018,.0032),(.80,-.25,.020,.0036),(.16,-.30,.022,.0040),(.90,.18,.016,.0030)): t=v-c0-sl*math.sin(a+math.pi)*.42; e+=d*(math.exp(-(t/w_)**2) if t>0 else math.exp(-(t/(w_*.35))**2))
+            r=1+e/.075; X=.100*g*r*math.cos(a); Y=.082*g*r*math.sin(a); Z=v*L; V.append((x+X+Z*math.sin(tilt),y+Y,z+Z*math.cos(tilt)))
+    mesh('wrap',V,[(i*n+q,i*n+(q+1)%n,(i+1)*n+(q+1)%n,(i+1)*n+q) for i in range(k-1) for q in range(n)],c)
+    H=np.array([x+(L+.024)*math.sin(tilt)+.012,y+.004,z+(L+.024)*math.cos(tilt)]); sk=mat('babe',(.66,.36,.27),.5); ball(H,.052,sk,(.98,1.04,1.08),40); ball(H+[-.052,.004,-.012],.011,sk,(.6,1.,1.35),16); hr=mat('down',(.05,.035,.028),.8); ball(H+[0,-.004,-.002],.0528,hr,(.985,1.035,1.05),40)
+    kn=mat('knit',(.86,.68,.30),.95,sheen=.4); w_=kn.node('ShaderNodeTexWave'); w_.inputs['Scale'].default_value=62; w_.bands_direction='X'; kn.L(kn.world(),w_.inputs['Vector']); w2=kn.node('ShaderNodeTexWave'); w2.inputs['Scale'].default_value=70; w2.bands_direction='Z'; kn.L(kn.world(),w2.inputs['Vector']); kn.bump(kn.math('ADD',w_.outputs[1],w2.outputs[1]),.35,.0016)
+    P=[(.0005,.0705),(.019,.069),(.039,.059),(.053,.041),(.0610,.016),(.0625,-.004),(.0655,-.006),(.0675,-.013),(.0660,-.021),(.0600,-.023)]; lathe(P,kn,64,tuple(H),(math.radians(-12),math.radians(14),0)); ball(H+np.array([.014,.012,.071]),.013,kn,(1,1,.9),20)
 # ---------- a day with sun: she has her raincoat on all the same
 def yard(what):
     fresh(w,h,spp); stuff(); s=bpy.context.scene; n=s.world.node_tree; L=n.links.new; bg=n.nodes['Background']; tc=n.nodes.new('ShaderNodeTexCoord'); sp=n.nodes.new('ShaderNodeSeparateXYZ'); L(tc.outputs['Generated'],sp.inputs[0]); r=n.nodes.new('ShaderNodeValToRGB'); e=r.color_ramp.elements; e[0].position=0; e[0].color=(.80,.86,.92,1); e[1].position=.55; e[1].color=(.10,.30,.72,1); q=n.nodes.new('ShaderNodeTexNoise'); q.inputs['Scale'].default_value=2.2; q.inputs['Detail'].default_value=8; mp=n.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(1,1,3.); L(tc.outputs['Generated'],mp.inputs[0]); L(mp.outputs[0],q.inputs['Vector']); rr=n.nodes.new('ShaderNodeValToRGB'); rr.color_ramp.elements[0].position=.50; rr.color_ramp.elements[1].position=.68; L(q.outputs[0],rr.inputs[0]); mx=n.nodes.new('ShaderNodeMix'); mx.data_type='RGBA'; L(rr.outputs[0],mx.inputs[0]); L(r.outputs[0],mx.inputs[6]); mx.inputs[7].default_value=(1.05,1.05,1.05,1); L(sp.outputs[2],r.inputs[0]); L(mx.outputs[2],bg.inputs[0]); bg.inputs[1].default_value=.9
@@ -34,12 +42,13 @@ def yard(what):
     wl=mat('brick',(.42,.20,.13),.85); br=wl.node('ShaderNodeTexBrick'); br.inputs['Scale'].default_value=3.2; br.inputs['Color1'].default_value=(.42,.17,.10,1); br.inputs['Color2'].default_value=(.32,.13,.08,1); br.inputs['Mortar'].default_value=(.42,.40,.37,1); br.inputs['Mortar Size'].default_value=.016; x=wl.node('ShaderNodeSeparateXYZ'); wl.L(wl.world(),x.inputs[0]); c=wl.node('ShaderNodeCombineXYZ'); wl.L(x.outputs[0],c.inputs[0]); wl.L(x.outputs[2],c.inputs[1]); wl.L(c.outputs[0],br.inputs['Vector']); wl.color(wl.mix(wl.ramp(wl.noise(2.,6,.6),.35,.75,0,.5),br.outputs[0],(.20,.12,.09))); box((-14,7.4,0),(2.6,7.6,1.55),wl); box((-14,7.32,1.55),(2.6,7.68,1.64),mat('conc')); box((4.2,7.4,0),(14,7.6,1.55),wl); box((4.2,7.32,1.55),(14,7.68,1.64),mat('conc'))
     ga=mat('gate',(.05,.20,.24),.45); [box((x_,7.42,.05),(x_+.76,7.52,1.75),ga,.01) for x_ in (2.64,3.42)]; [box((x_+.07,7.40,z0),(x_+.69,7.43,z1),mat('gate2',(.04,.16,.19),.45),.008) for x_ in (2.64,3.42) for z0,z1 in ((.15,.75),(.85,1.6))]
     hs=mat('plast',(.72,.66,.54),.85); hs.times(hs.ramp(hs.noise(1.5,6,.6),.3,.75,.8,1.02)); rf=mat('roof',(.16,.22,.30),.6); [box((a,10,0),(b,14,t),hs) for a,b,t in ((-12.,-6.5,3.3),(-4.8,1.4,2.9),(3.8,11.,3.6))]; [mesh('roof',[(a-.4,9.6,t),(b+.4,9.6,t),(b+.4,14.4,t),(a-.4,14.4,t),(a-.1,12,t+1.1),(b+.1,12,t+1.1)],[(0,1,5,4),(2,3,4,5),(1,2,5),(3,0,4)],rf,smooth=False) for a,b,t in ((-12.,-6.5,3.3),(-4.8,1.4,2.9),(3.8,11.,3.6))]
-    [box((x_,9.95,1.7),(x_+.9,10.02,2.5),mat('glas',(.05,.08,.10),.05)) for x_ in (-3.6,-1.2,5.2,7.6)]; tr=mat('bark',(.10,.07,.05),.9); rod((-5.6,8.6,0),(-5.5,8.6,3.0),.13,tr); lf=mat('leaf',(.10,.22,.04),.6); g_=np.random.default_rng(3)
-    for i in range(420): a=g_.normal(0,1,3); a=a/np.linalg.norm(a)*g_.uniform(.45,1.)**.5; c_=np.array([-5.5,8.7,3.9])+a*np.array([1.7,1.2,1.25]); q_=g_.normal(0,1,3); q_/=np.linalg.norm(q_); b_=np.cross(q_,[.3,.5,.8]); b_/=np.linalg.norm(b_); r_=g_.uniform(.10,.20); mesh('lf',[c_+q_*r_,c_+b_*r_*.6,c_-q_*r_,c_-b_*r_*.6],[(0,1,2,3)],lf,smooth=False)
+    [box((x_,9.95,1.7),(x_+.9,10.02,2.5),mat('glas',(.05,.08,.10),.05)) for x_ in (-3.6,-1.2,5.2,7.6)]; tr=mat('bark',(.10,.07,.05),.9); rod((-5.6,8.6,0),(-5.5,8.6,3.0),.13,tr); lf=mat('leaf',(.10,.22,.04),.6); lf.times(lf.ramp(lf.noise(5.,4,.6),.3,.75,.55,1.35)); g_=np.random.default_rng(3); VL=[]
+    for i in range(5200): u_=g_.integers(14); a=g_.normal(0,1,3); a=a/np.linalg.norm(a)*g_.uniform(.2,1.)**.45; K_=np.array([math.sin(u_*2.4)*1.15,math.cos(u_*1.7)*.7,math.sin(u_*3.9+1)*.75]); c_=np.array([-5.5,8.7,3.9])+K_+a*.72; q_=g_.normal(0,1,3); q_/=np.linalg.norm(q_); b_=np.cross(q_,[.3,.5,.8]); b_/=np.linalg.norm(b_); r_=g_.uniform(.045,.085); VL+=[c_+q_*r_,c_+b_*r_*.55,c_-q_*r_,c_-b_*r_*.55]
+    mesh('lf',VL,[(i*4,i*4+1,i*4+2,i*4+3) for i in range(5200)],lf,smooth=False)
     rod((-1.9,8.3,0),(-1.9,8.3,2.3),.03,mat('steel_')); rod((2.2,8.3,0),(2.2,8.3,2.3),.03,mat('steel_')); wire(sag((-1.9,8.3,2.25),(2.2,8.3,2.25),.06),.006,mat('white')); [mesh('sheet',[(a,8.3+.03*math.sin(i*1.3+a),2.2-.95*j/8) if False else (a+b*i/10,8.3+.05*math.sin(i*1.1+a*3)*j/8,2.20-t*j/8) for j in range(9) for i in range(11)],[(j*11+i,j*11+i+1,(j+1)*11+i+1,(j+1)*11+i) for j in range(8) for i in range(10)],Mat('sheet',c_,.9)) for a,b,t,c_ in ((-1.6,1.25,.95,(.86,.86,.84)),(-.2,.55,.6,(.62,.20,.16)),(.55,1.3,.9,(.72,.80,.88)))]
-    def jump(m,R,h): bend(m,R,.10); y=m.X0[AT['LeftArm']][1]; feet(m,R,h,(.06,.06,-.09,-.03),(.10,.09,.09,-.03)); m.reach(R,h,'Left',(.10,y+.24,-.30),(.05,y+.02,-.30)); m.reach(R,h,'Right',(.12,y+.26,.28),(.05,y+.02,.30)); return h
+    def jump(m,R,h): bend(m,R,-.02); y=m.X0[AT['LeftArm']][1]; feet(m,R,h,(.07,.05,-.075,-.02),(-.10,.12,.075,-.10)); m.reach(R,h,'Left',(.06,y+.05,-.36),(-.05,y-.06,-.40)); m.reach(R,h,'Right',(.04,y+.10,.36),(-.05,y-.04,.40)); return h
     def land(m,R,h): h=h+np.array([0,-.075,0]); feet(m,R,h,(.02,0,-.09),(.06,0,.09)); bend(m,R,.30); y=m.X0[AT['LeftArm']][1]; m.reach(R,h,'Left',(-.02,y-.04,-.34),(-.1,y-.15,-.4)); m.reach(R,h,'Right',(.02,y-.02,.34),(-.1,y-.15,.4)); return h
-    up=what=='jump'; stand(Kid(),jump if up else land,(.18,4.45,.30 if up else 0),math.radians(160));
+    up=what=='jump'; stand(Kid(),jump if up else land,(.18,4.45,.30 if up else 0),math.radians(196 if up else 170));
     if not up: # the water goes up all round
         wt=mat('drop',(.80,.86,.90),.05,spec=.8); g2=np.random.default_rng(5)
         for i in range(230): a=g2.uniform(0,6.283); t=g2.uniform(.1,1.); r=.16+.62*t*g2.uniform(.6,1.15); z=1.15*t*(1-t)*4*.25*g2.uniform(.4,1.3)+.01; ball((.18+r*math.cos(a),4.45+r*.8*math.sin(a),z),g2.uniform(.004,.015),wt,(1,1,g2.uniform(1,1.9)),8)
@@ -82,18 +91,33 @@ def call(what): # the bell has rung, and out here the telephone rings
     fresh(w,h,spp); stuff(); hall2(); ring_(-.9,12.2,1.0); truss(-.9,12.2,5.2,1100); heads(130,-8,8,15.8,19,1.5); heads(26,-7,7,7.9,8.6,1.05,2); fz=mat('pas',(.26,.27,.26),.75); fz.times(fz.ramp(fz.noise(1.6,7,.62),.3,.75,.7,1.05)); box((1.02,-3,0),(1.2,5.2,3.),fz); box((1.02,4.9,0),(9,5.2,3.6),fz); box((-9,4.9,0),(-2.3,5.2,3.6),fz); box((-2.3,4.9,2.55),(1.02,5.2,3.6),fz); box((-6,-3,2.75),(1.2,5.0,2.9),fz)
     ph=mat('phone',(.50,.035,.028),.22,coat=.6); dk=mat('phd',(.02,.02,.022),.35); x,y,z=.98,2.05,1.36 # on the wall at our right, a red one
     box((x-.10,y-.16,z-.26),(x+.02,y+.16,z+.20),ph,.02); lathe([(0,.0),(.082,.0),(.086,.012),(.030,.016),(0,.016)],mat('dial',(.78,.77,.72),.35),36,(x-.105,y,z-.06),(0,-N,0)); [ball((x-.118,y+.055*math.cos(a),z-.06+.055*math.sin(a)),.011,dk,(.4,1,1),12) for a in np.linspace(.6,6.0,10)]
-    box((x-.16,y-.13,z+.145),(x-.10,y+.13,z+.185),dk,.012); [ball((x-.135,y+s*.125,z+.155),.040,dk,(.9,1.,.8),20) for s in (-1,1)]; wire([(x-.13,y-.14,z+.12),(x-.12,y-.17,z-.05),(x-.10,y-.16,z-.30),(x-.08,y-.05,z-.38),(x-.05,y+.02,z-.25)],.008,dk)
+    def receiver(c_,al,to): # al: from the one end to the other, to: where one speaks into it
+        c_,al,to=np.array(c_,float),u(np.array(al,float)),u(np.array(to,float)); wire([c_+al*q-to*(.030-.9*q*q) for q in np.linspace(-.115,.115,13)],.0185,dk)
+        for s in (-1,1): q=c_+al*s*.112; rod(q-to*.018,q+to*.022,.032,dk,24); ball(q-to*.014,.032,dk,(1,1,1),20)
+    def cord(a,b,k): # coiled
+        P=np.array(sag(a,b,k,150)); t=np.gradient(P,axis=0); t/=np.linalg.norm(t,axis=1)[:,None]; e=np.cross(t,[1.,.2,0]); e/=np.linalg.norm(e,axis=1)[:,None]; f=np.cross(t,e); a_=np.arange(150)*1.15; wire(P+.0105*(np.cos(a_)[:,None]*e+np.sin(a_)[:,None]*f),.0032,dk)
+    if what=='call': receiver((x-.135,y,z+.165),(0,1,0),(0,0,-1)); cord((x-.13,y-.13,z+.13),(x-.05,y+.02,z-.25),.16)
+    if what=='call2': receiver((x-.15,y-.10,z-.47),(.05,.20,1),(-1,0,0)); cord((x-.05,y+.02,z-.25),(x-.145,y-.075,z-.355),.05) # let go of
     lamp('SPOT',(-.35,.75,2.55),62,(1.,.86,.66),.05,to=(x-.05,y,z-.05),spot=math.radians(44),blend=.6); lamp('AREA',(-1.2,-.5,2.4),5,(.7,.85,1.),to=(.6,2.5,1.2),shape=(1.5,.4)); d_=dad()
     def slack(m,R,h): feet(m,R,h,(0,0,-.14),(.03,0,.14)); bend(m,R,.10); m.turn(R,'Neck',about([0,1,0],.4)); m.turn(R,'Head',about([0,1,0],.5)); m.reach(R,h,'Left',(.24,1.12,-.20),(-.3,1.1,-.6)); m.reach(R,h,'Right',(.06,h[1]-.06,.31),(-.6,1.2,.6)); return h
-    boxes(d_,slack,(-1.9,11.4,1.0),math.radians(-58),RED,(.60,.58,.54,.6)); boxes(fighter(1.86,None),lambda m,R,h:slack(m,R,h),(.7,13.2,1.0),math.radians(200),BLUE_,(.05,.06,.10,.6))
+    if what=='call': boxes(d_,slack,(-1.9,11.4,1.0),math.radians(-58),RED,(.60,.58,.54,.6))
+    if what=='call1': # he has come out to it as he was
+        ax,ay=.46,2.16
+        def hears(m,R,h): feet(m,R,h,(-.04,0,-.13),(.05,0,.13)); bend(m,R,.16); m.turn(R,'Neck',about([0,0,1],-.16)); m.turn(R,'Head',about([0,0,1],-.20)); m.reach(R,h,'Right',(.165,1.405,.215),(.10,.92,.62)); m.reach(R,h,'Left',(.10,.98,-.27),(-.3,1.0,-.6)); return h
+        boxes(d_,hears,(ax,ay),0.,RED,(.60,.58,.54,.6)); receiver((ax+.135,ay-.115,1.545),(.42,0,-1),(-.3,1,0)); cord((x-.05,y+.02,z-.25),(ax+.185,ay-.115,1.43),.20)
+        lamp('AREA',(-.5,3.6,2.4),16,(.75,.88,1.),to=(ax,ay,1.4),shape=(.5,.8))
+    boxes(fighter(1.86,None),lambda m,R,h:slack(m,R,h),(.7,13.2,1.0),math.radians(200),BLUE_,(.05,.06,.10,.6))
     rod((-.62,5.6,0),(-.62,5.6,.74),.03,mat('steel_')); c=eye((-.42,.10,1.30),(.30,4.2,1.33),38.6); c.data.dof.use_dof=True; c.data.dof.focus_distance=2.35; c.data.dof.aperture_fstop=2.8
 # ---------- since then: every night
 def round_(what):
-    site_scene(False); m=Man(1.79,ok({MALE:1,YM+'averagemuscle-averageweight':1.}),('outfit_male_elegantsuit01','hair_short01','shoes_shoes05')); d,s,k={'g1':(4.9,-1.05,1.),'g2':(6.6,-.55,-1.)}[what]
+    site_scene(False); m=Man(1.79,ok({MALE:1,YM+'averagemuscle-averageweight':1.}),('outfit_male_elegantsuit01','hair_short01','shoes_shoes05')); d,s,k={'g1':(5.2,-1.05,1.),'g2':(6.6,-.55,-1.),'g3':(9.6,-1.9,-1.),'g4':(9.6,-1.9,-1.)}[what]
     def goes(m,R,h): h=walks(m,R,h,.62*k); bend(m,R,.06); m.reach(R,h,'Right',(.34,h[1]+.20,.22),(-.25,h[1]+.10,.6)); fist(m,R,h,'Right'); return h
     stand(m,goes,(s,d),N-.12,{'outfit_male_elegantsuit01':(.30,.42,.62),'shoes_shoes05':.3}); p=np.array(stand.hand('Right')); X,Y_,Z_=p; cap=mat('cap',(.02,.035,.07),.6); H=np.array(stand.hand('Left','F1')) if False else None; bpy.context.view_layer.update()
     hd=[o for o in bpy.data.objects if o.name.startswith('hair')][-1]; V=np.array([(o_.co)[:] for o_ in hd.data.vertices]); c0=V.mean(0); top=V[:,2].max(); lathe([(0,.075),(.085,.070),(.125,.030),(.118,.0),(.108,-.035),(.104,-.04)],cap,32,(c0[0],c0[1],top-.045)); rod((X-.01,Y_+.02,Z_+.01),(X+.02,Y_+.24,Z_+.005),.022,mat('phd',(.02,.02,.022),.35)); b=ball((X+.021,Y_+.245,Z_+.005),.020,Mat('bl','#fff6dc').glow(120,'#fff2cc'),(1,.3,1),16); b.visible_diffuse=False
-    lamp('SPOT',(X+.025,Y_+.27,Z_+.005),5200,(1.,.92,.74),.02,to=(X+(2.6 if k>0 else -1.2),Y_+6.,.45),spot=math.radians(34),blend=.45); lamp('AREA',(s+1.4,d-2.6,2.3),14,(.72,.90,1.),to=(s,d,1.1),shape=(1.4,.4))
-F_={'run':ward,'hold':ward,'jump':yard,'land':yard,'room':room,'call':call,'g1':round_,'g2':round_}
+    lamp('SPOT',(X+.025,Y_+.27,Z_+.005),5200,(1.,.92,.74),.02,to=(X+(2.6 if k>0 else -1.2),Y_+6.,.45),spot=math.radians(34),blend=.45); lamp('AREA',(s+1.4,d-2.6,2.3),14 if what=='g2' else 24,(.72,.90,1.),to=(s,d,1.1),shape=(1.4,.4)); lamp('AREA',(s-.9,d+1.9,2.45),0 if what=='g2' else 48,(.74,.92,1.),to=(s,d,1.3),shape=(1.4,.3))
+    if what=='g3': # the one he looks for
+        def peeps(m,R,h): feet(m,R,h,(0,0,-.055),(.02,0,.055)); bend(m,R,.10); m.turn(R,'Spine',about([1,0,0],.16)); y=m.X0[AT['LeftArm']][1]; m.reach(R,h,'Left',(.12,y-.02,-.16),(0,y-.2,-.4)); m.reach(R,h,'Right',(.10,y-.10,.16),(0,y-.2,.4)); return h
+        stand(Kid(),peeps,(3.90,9.86),math.radians(196)); lamp('AREA',(2.6,8.3,1.9),9,(.86,.95,1.),to=(3.9,9.8,.7),shape=(.5,.5))
+F_={'run':ward,'hold':ward,'jump':yard,'land':yard,'room':room,'call':call,'call1':call,'call2':call,'g1':round_,'g2':round_,'g3':round_,'g4':round_}
 if __name__=='__main__':
     for k in W_: n,g=(k.split(':')+['base'])[:2]; F_[n](n); [shot(f'{n}_{x}',[x]) for x in g.split(',')]

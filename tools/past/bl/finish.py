@@ -6,6 +6,7 @@ R='/home/claude/b4/m/d/past/'; S={ # what lamps are in it, how strong | how long
 'q1':([('q1_base',1)],1.55,.10,(.80,.95,1.05),.45),'q2':([('q2_base',1)],1.55,.10,(.80,.95,1.05),.45),'q3':([('q3_base',1)],1.55,.10,(.80,.95,1.05),.45),
 'wall':([('wall_base',1)],1.75,.10),'wall1':([('wall_base',.8),('wall_far',1.7)],1.5,.10),'wall2':([('wall_base',.7),('wall_near',2.6)],1.6,.12),
 'site':([('site_base',1.4),('site_head',1)],1.4,.12),'site1':([('site_base',1.4),('site_head',1),('site_haz',.8)],1.4,.12),
+'run':([('run_base',1)],1.15,.12),'hold':([('hold_base',1)],1.0,.12),**{b:([(b+'_base',1)],.92,.08) for b in ('jump','land')},'room':([('room_base',1)],1.45,.10),**{b:([(b+'_base',1)],1.6,.10) for b in ('call','call1','call2')},'g2':([('g2_base',1)],1.9,.11),'g1':([('g1_base',1)],2.1,.11),**{b:([(b+'_base',1)],1.9,.11) for b in ('g3','g4')},
 'boot':([('boot_base',1.4),('boot_head',1)],1.4,.12),'boot1':([('boot_base',1.4),('boot_head',1),('boot_haz',.8)],1.4,.12),'boot2':([('boot_base',1.4),('boot_head',1),('boot_red',1.5)],1.4,.12),'boot3':([('boot_base',1.4),('boot_head',1),('boot_blue',2.2)],1.4,.12),
 'lane':([('lane_base',2.0)],1.6,.12),'lane1':([('lane_base',1.2),('lane_torch',2.2)],1.6,.10),
 'bet':([('bet_base',1)],2.0,.10),'slip':([('slip_base',1)],1.7,.08),'hunt':([('hunt_base',1)],1.9,.12),**{b:([(b+'_base',1)],2.2,.10) for b in ('b0','b1','b2','b3','r0')},'r1':([('r1_base',1),('r1_head',1)],2.2,.12),'r2':([('r2_base',1),('r2_head',.8)],2.2,.13),'r3':([('r3_base',.9),('r3_head',.5)],2.2,.14),
