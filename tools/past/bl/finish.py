@@ -8,6 +8,8 @@ R='/home/claude/b4/m/d/past/'; S={ # what lamps are in it, how strong | how long
 'site':([('site_base',1.4),('site_head',1)],1.4,.12),'site1':([('site_base',1.4),('site_head',1),('site_haz',.8)],1.4,.12),
 'boot':([('boot_base',1.4),('boot_head',1)],1.4,.12),'boot1':([('boot_base',1.4),('boot_head',1),('boot_haz',.8)],1.4,.12),'boot2':([('boot_base',1.4),('boot_head',1),('boot_red',1.5)],1.4,.12),'boot3':([('boot_base',1.4),('boot_head',1),('boot_blue',2.2)],1.4,.12),
 'lane':([('lane_base',2.0)],1.6,.12),'lane1':([('lane_base',1.2),('lane_torch',2.2)],1.6,.10),
+'bet':([('bet_base',1)],2.0,.10),'slip':([('slip_base',1)],1.7,.08),'hunt':([('hunt_base',1)],1.9,.12),**{b:([(b+'_base',1)],2.2,.10) for b in ('b0','b1','b2','b3','r0')},'r1':([('r1_base',1),('r1_head',1)],2.2,.12),'r2':([('r2_base',1),('r2_head',.8)],2.2,.13),'r3':([('r3_base',.9),('r3_head',.5)],2.2,.14),
+'after':([('after_base',1.8),('after_head',.6)],2.2,.12),'after1':([('after_base',1.8),('after_head',.6),('after_haz',.45)],2.2,.12),'feet':([('feet_base',1)],2.1,.10),
 'low':([('low_base',1.6)],1.5,.12),'low1':([('low_base',1.4),('low_far',.9)],1.4,.12),'low2':([('low_base',1.2),('low_near',.8)],1.3,.12),'low3':([('low_base',.9),('low_haz',3.)],1.4,.12)}
 def src(n):
     for d in ('big/','out/'):
