@@ -61,7 +61,9 @@
 
 [Qwen3-TTS VoiceDesign](https://github.com/QwenLM/Qwen3-TTS) 음성 합성으로 만들고 전화기와 승강기 스피커 소리처럼 바꿨습니다(모델 사용 조건: Apache-2.0). 도박꾼의 목소리(그 위에 같은 말을 하는 낮은 목소리와 속삭임을 겹쳤습니다)와 라디오 중계, 긴 사람이 외치는 "무궁화 꽃이 피었습니다"도 같은 모델로 만들고, 급하게 말하는 것은 같은 목소리로 한 번 더 말하게 했습니다(Qwen3-TTS Base). 실제 사람의 목소리가 아닙니다.
 
-비주얼노벨에서 젖은 여자의 목소리와 내 웅얼거림은 [Supertonic 3](https://github.com/supertone-inc/supertonic)(Supertone Inc.) 음성 합성으로 만들었습니다. 여자의 목소리는 들어 있는 목소리 몇 가지를 섞어 새로 만든 것이고, 높이와 떨림, 숨소리를 고쳤습니다(`tools/voice/soft/`). 코드는 MIT, 모델은 OpenRAIL-M 조건이고, [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)로 돌렸습니다.
+비주얼노벨에서 젖은 여자의 목소리도 Qwen3-TTS로 만들었습니다. 어떤 목소리인지 글로 적어서 한 번 말하게 하고(VoiceDesign), 그 목소리로 모든 대사를 말하게 했습니다(Base, `tools/voice/wet/`). 역시 실제 사람의 목소리가 아닙니다.
+
+내 웅얼거림은 [Supertonic 3](https://github.com/supertone-inc/supertonic)(Supertone Inc.) 음성 합성으로 만들었습니다. 코드는 MIT, 모델은 OpenRAIL-M 조건이고, [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)로 돌렸습니다.
 
 ## 셔터 너머 바깥
 

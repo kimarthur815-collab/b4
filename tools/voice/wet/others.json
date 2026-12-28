@@ -1,0 +1,38 @@
+[
+ {
+  "id": "a",
+  "n": 1,
+  "seed": 11,
+  "text": "저기요… 아까부터, 저 보고 계셨죠? 싫지 않아요. 오늘 하루 종일, 아무도 안 봐 줬거든요. 사람을 기다려요… 금방 온다고 했거든요.",
+  "how": "A Korean woman in her mid twenties with a thin, delicate, airy voice. She speaks very softly and a little slowly, close to a whisper, shy and lonely, and her voice trembles slightly because she has been standing in cold rain all day. Tender and sad, with small audible breaths before she speaks. Natural acting like in a quiet Korean drama scene, realistic human voice, very close microphone, no music, no background noise."
+ },
+ {
+  "id": "c",
+  "n": 1,
+  "seed": 31,
+  "text": "저기요… 아까부터, 저 보고 계셨죠? 싫지 않아요. 오늘 하루 종일, 아무도 안 봐 줬거든요. 사람을 기다려요… 금방 온다고 했거든요.",
+  "how": "A melancholic Korean woman in her late twenties with a low, hushed, breathy, velvety voice. Slow and calm, a little empty, like a ghost who is glad that somebody finally looks at her. Intimate, almost murmuring right next to your ear. Natural acting, realistic human voice, no music, no background noise."
+ },
+ {
+  "id": "d",
+  "n": 1,
+  "seed": 41,
+  "text": "저기요… 아까부터, 저 보고 계셨죠? 싫지 않아요. 오늘 하루 종일, 아무도 안 봐 줬거든요. 사람을 기다려요… 금방 온다고 했거든요.",
+  "how": "A real whisper: a young adult Korean woman whispers with almost no voice, only breath, slowly and carefully, as if she were afraid that you will go away. Sad, tender, a little eerie. Realistic human whisper, very close microphone, no music, no background noise."
+ },
+ {
+  "id": "e",
+  "n": 1,
+  "seed": 51,
+  "text": "저기요… 아까부터, 저 보고 계셨죠? 싫지 않아요. 오늘 하루 종일, 아무도 안 봐 줬거든요. 사람을 기다려요… 금방 온다고 했거든요.",
+  "how": "A weak, exhausted Korean woman in her twenties, as if she had a fever: a small, slightly hoarse, cracked voice without strength, slow, with little pauses to breathe. Kind and lonely. Not theatrical at all, like a real person speaking quietly in the rain. Realistic human voice, close microphone, no music, no background noise."
+ },
+ {
+  "id": "h",
+  "n": 1,
+  "seed": 81,
+  "max_new_tokens": 260,
+  "text": "저기요… 아까부터, 저 보고 계셨죠? 싫지 않아요. 오늘 하루 종일, 아무도 안 봐 줬거든요. 사람을 기다려요… 금방 온다고 했거든요.",
+  "how": "A grown Korean woman in her late twenties, quiet, gentle, slightly husky voice, warm and shy. She speaks slowly and softly as if she had just fallen in love with the only person who looked at her, with a faint sad smile and tiny breaths between the phrases. Natural everyday speech, not theatrical, realistic human voice, very close microphone, no music, no background noise."
+ }
+]
