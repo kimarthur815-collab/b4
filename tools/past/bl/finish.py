@@ -1,0 +1,27 @@
+# finish.py [name…] : the pictures as the game loads them, graded: m/d/past/*.webp. from big/ if it is there, else from the small trial
+import sys,os; sys.path.insert(0,'/home/claude/cut/bl'); import grade as G; from grade import *
+R='/home/claude/b4/m/d/past/'; S={ # what lamps are in it, how strong | how long it is exposed | how much bleeds | colour
+'pair':([('street_pair',1)],.95,.16),'wait':([('street_wait',1)],.95,.16),
+'l1':([('l1_base',1)],1.7,.10),'l2':([('l2_base',1)],1.7,.10),'w1':([('w1_base',1)],2.3,.10),'w2':([('w2_base',1)],2.2,.10),'w3':([('w3_base',1)],2.3,.10),'p1':([('p1_base',1)],2.2,.10),'p2':([('p2_base',1)],2.2,.10),'p3':([('p3_base',1)],2.2,.10),'p3a':([('p3_base',.7),('p3_far',1.5)],1.7,.10),'p3b':([('p3_base',.6),('p3_near',2.3)],1.8,.12),
+'q1':([('q1_base',1)],1.55,.10,(.80,.95,1.05),.45),'q2':([('q2_base',1)],1.55,.10,(.80,.95,1.05),.45),'q3':([('q3_base',1)],1.55,.10,(.80,.95,1.05),.45),
+'wall':([('wall_base',1)],1.75,.10),'wall1':([('wall_base',.8),('wall_far',1.7)],1.5,.10),'wall2':([('wall_base',.7),('wall_near',2.6)],1.6,.12),
+'site':([('site_base',1.4),('site_head',1)],1.4,.12),'site1':([('site_base',1.4),('site_head',1),('site_haz',.8)],1.4,.12),
+'boot':([('boot_base',1.4),('boot_head',1)],1.4,.12),'boot1':([('boot_base',1.4),('boot_head',1),('boot_haz',.8)],1.4,.12),'boot2':([('boot_base',1.4),('boot_head',1),('boot_red',1.5)],1.4,.12),'boot3':([('boot_base',1.4),('boot_head',1),('boot_blue',2.2)],1.4,.12),
+'lane':([('lane_base',2.0)],1.6,.12),'lane1':([('lane_base',1.2),('lane_torch',2.2)],1.6,.10),
+'low':([('low_base',1.6)],1.5,.12),'low1':([('low_base',1.4),('low_far',.9)],1.4,.12),'low2':([('low_base',1.2),('low_near',.8)],1.3,.12),'low3':([('low_base',.9),('low_haz',3.)],1.4,.12)}
+def src(n):
+    for d in ('big/','out/'):
+        if os.path.exists('/home/claude/cut/bl/'+d+n+'.exr'): return '/home/claude/cut/bl/'+d
+    return None
+def load_(n): G.O=src(n); return G.load(n)
+if __name__=='__main__':
+    tot=0
+    for k in sys.argv[1:] or S:
+        if k=='front': # the car alone, laid over the others
+            G.O=src('front'); a=whole('front'); al=a[...,3:4]; y=curve(a[:,:,2::-1]/np.maximum(al,1e-3)*(al>0),1.5); o=np.dstack([y*255,np.clip(al*255,0,255)]).round().astype(np.uint8); h=np.where(al[...,0].max(1)>.01)[0]; w=np.where(al[...,0].max(0)>.01)[0]; o=o[h[0]:h[-1]+1,w[0]:w[-1]+1]; cv2.imwrite(R+'car.webp',o,[cv2.IMWRITE_WEBP_QUALITY,88]); print('car',o.shape,os.path.getsize(R+'car.webp')//1024,'KB'); continue
+        L,e,b,*c=S[k]
+        if any(src(n) is None for n,_ in L): print(k,'is not there yet'); continue
+        P=[load_(n)*np.float32(w) for n,w in L]; h=max(p.shape[0] for p in P); P=[p if p.shape[0]==h else cv2.resize(p,(max(q.shape[1] for q in P),h),interpolation=cv2.INTER_CUBIC) for p in P]; x=sum(P)
+        if c: x=x*np.array(c[0][::-1],np.float32)
+        y=curve(bloom(x,b),e,*c[1:2]); g=np.random.default_rng(1).normal(0,.006,y.shape[:2]+(1,)).astype(np.float32); save(np.clip(y+g*(.4+y),0,1),R+k+'.webp',80); n=os.path.getsize(R+k+'.webp'); tot+=n; print(k,y.shape[:2],n//1024,'KB',src(L[0][0])[-4:],flush=True)
+    print('all',tot//1024,'KB')

@@ -1,0 +1,2 @@
+# the boot out of boot.py as one plain mesh -> boot.npz
+import sys,numpy as np; sys.argv=['boot.py','/tmp/x.png','64','64','1','0,0,0,0,0.6,50','far']; src=open('/home/claude/bl/boot.py').read(); i=src.index('def lay('); exec(src[:i]); import bpy; bpy.context.view_layer.update(); e=bo.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); e.calc_loop_triangles(); V=np.array([v.co[:] for v in e.vertices]); F=np.array([t.vertices[:] for t in e.loop_triangles]); print(V.shape,F.shape,V.min(0),V.max(0)); np.savez('/home/claude/cut/bl/boot.npz',V=V,F=F)

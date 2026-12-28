@@ -25,3 +25,32 @@ def air(sec,seed=6): # a small radio that has lost its station
     return two(x.astype(np.float32),.3)
 def small(M): # as a radio the size of a hand plays it
     m=M.mean(1); m=ss.sosfilt(ss.butter(3,[420,3400],'bandpass',fs=SR,output='sos'),m); m=np.tanh(m*9)/9*1.5; return two(m.astype(np.float32),.3)
+# ---------- what somebody has really recorded (freesound, all of it CC0; the numbers are in CREDITS.md)
+import subprocess
+FS='/home/claude/snd/fs/'; _r={}
+def real(i,a=0.,b=None,fi=.02,fo=.08,db=-20.,st=0,lo=None,hi=None,peak_=False): # from a to b seconds, so loud (its louder half), st half tones higher
+    if i not in _r: _r[i]=np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-i',(FS+f'{i}.mp3') if str(i).isdigit() else i,'-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32).reshape(-1,2)
+    x=_r[i][int(a*SR):int(b*SR) if b else None].copy()
+    if st: x=bend(x,float(st))
+    if lo: x=hp(x,lo)
+    if hi: x=lp(x,hi)
+    h=int(.02*SR); e=np.sqrt(np.array([(x[k:k+h]**2).mean() for k in range(0,max(1,len(x)-h),h)])+1e-14); q=np.abs(x).max() if peak_ else np.sqrt((np.sort(e)[len(e)//2:]**2).mean()); x*=10**(db/20)/max(q,1e-7); f=min(len(x),max(1,int(fi*SR))); x[:f]*=np.linspace(0,1,f)[:,None]**1.3; f=min(len(x),max(1,int(fo*SR))); x[-f:]*=np.linspace(1,0,f)[:,None]**1.3; return x.astype(np.float32)
+_g=[]
+def garage(x,wet=.5,sec=2.6,bright=None): # the room of a big garage, measured by somebody
+    if not _g: r=np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-i',FS+'724884.mp3','-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32).reshape(-1,2).copy(); k=int(np.argmax(np.abs(r).max(1)>.2*np.abs(r).max())); _g.append(r[k:])
+    r=_g[0][:int(sec*SR)].copy(); r[:int(.002*SR)]*=0; r*=np.linspace(1,0,len(r))[:,None]**1.5; r/=np.sqrt((r**2).sum(0).mean()); y=np.stack([ss.fftconvolve(x[:,c],r[:,c]) for c in (0,1)],1).astype(np.float32); o=np.zeros_like(y); o[:len(x)]=x; return o+(lp(y,bright) if bright else y)*wet
+def over(n,x): return np.resize(x,(n,2)).copy() if len(x)<n else x[:n].copy()
+def loop(x,n,f=.4): # so long, without a seam
+    f=int(f*SR); 
+    if len(x)>=n: return x[:n].copy()
+    o=np.zeros((n+len(x),2),np.float32); k=0; w=np.linspace(0,1,f)[:,None].astype(np.float32); y=x.copy(); y[:f]*=np.sqrt(w); y[-f:]*=np.sqrt(1-w)
+    while k<n: o[k:k+len(y)]+=y; k+=len(y)-f
+    o[:f]/=np.maximum(np.sqrt(w),.05); return o[:n]
+_gm={}
+def game(f,k,**o): # a sound that the game has already
+    import json,base64,os
+    p=f'/tmp/gs_{f}_{k}.bin'
+    if not os.path.exists(p):
+        if f not in _gm: _gm[f]=json.load(open(f'/home/claude/b4/m/d/{f}.json'))
+        open(p,'wb').write(base64.b64decode(_gm[f][k]))
+    return real(p,**o)
