@@ -6,7 +6,7 @@ async def fresh(b,port,w=320,h=180,touch=False,lv=0):
     c=await b.new_context(viewport={'width':w,'height':h},has_touch=touch,is_mobile=touch,locale='ko-KR'); pg=await c.new_page(); pg.on('pageerror',lambda e:print('  [e]',str(e)[:400])); pg.on('console',lambda m:print('  [c]',m.text[:300]) if m.type=='error' and '404' not in m.text else None)
     await pg.add_init_script(f'window.__seed=4444;window.__test=true;window.__lv={lv};'); await pg.goto(f'http://127.0.0.1:{port}/index.html#4444'); await pg.wait_for_function('window.__ready===true',timeout=280000)
     await pg.evaluate("async()=>{ const a=window.__game.app; for(let i=0;i<1200&&!(a.came&&a.BO.dressed&&!a.G.hold);i++) await new Promise(r=>setTimeout(r,100)); await a.hidden(); a.HU.quiet=true; for(const b of [...a.HU.list]) a.HU.gone(b,'x'); }"); return c,pg
-ST="()=>{ const a=window.__game.app,G=a.G,X=a.playing?.(); return {hold:G.hold,dark:!!G.dark,stat:a.statues.on+':'+a.statues.m,seek:a.seek.on+':'+a.seek.m,beat:a.beat.on+':'+a.beat.m,floor:document.getElementById('floor').className,quit:!!G.quit,film:a.film.on,body:document.body.className,t:+G.t.toFixed(1)}; }"
+ST="()=>{ const a=window.__game.app,G=a.G,X=a.playing?.(); return {hold:G.hold,dark:!!G.dark,stat:a.statues.on+':'+a.statues.m,seek:a.seek.on+':'+a.seek.m,beat:a.beat.on+':'+a.beat.m,floor:document.getElementById('floor').className,quit:!!G.quit,film:a.past.on,body:document.body.className,t:+G.t.toFixed(1)}; }"
 async def main():
     async with async_playwright() as p:
         port=serve(); b=await browser(p)
@@ -16,7 +16,7 @@ async def main():
             await pg.wait_for_function("()=>window.__game.app.seek.on&&window.__game.app.seek.m==='go'",timeout=60000)
             await pg.evaluate("()=>{ const a=window.__game.app,U=a.seek,me=window.__game.me,g=U.g; window.__iv=setInterval(()=>{ if(U.m!=='go') return clearInterval(window.__iv); const y=g.yaw; me.x=g.x+Math.sin(y)*1.4; me.z=g.z-Math.cos(y)*1.4; me.yaw=me.ty=Math.atan2(g.x-me.x,-(g.z-me.z)); me.pitch=me.tp=Math.atan2(.65-1.6,1.4); },30); }")
             ok=True
-            try: await pg.wait_for_function("()=>window.__game.app.film.on",timeout=40000)
+            try: await pg.wait_for_function("()=>window.__game.app.past.on",timeout=40000)
             except Exception as e: ok=False; print('  no film',await pg.evaluate(ST))
             if ok: await asyncio.sleep(1.5); await pg.evaluate("()=>window.__game.app.G.quit()"); await asyncio.sleep(14); print('  after quitting:',await pg.evaluate(ST))
             await c.close()

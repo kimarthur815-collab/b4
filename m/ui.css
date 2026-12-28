@@ -262,7 +262,6 @@ body.bout.bye #say{top:auto;bottom:max(30px,calc(var(--b) + 9cqh))!important}
 #floor.text b{opacity:1}
 #floor.text p{opacity:1;transition-delay:1.1s}
 
-/* ---------- what a ghost remembers: an old film ---------- */
 /* who that was, and how many hands there are: a printed page that has been lying in the dark for years */
 @font-face{font-family:Card;font-display:block;src:url(ui/songk.woff2) format("woff2");unicode-range:U+AC00-D7A3}
 @font-face{font-family:Card;font-display:block;src:url(ui/songl.woff2) format("woff2");unicode-range:U+20-7E}
@@ -286,12 +285,23 @@ body.bout.bye #say{top:auto;bottom:max(30px,calc(var(--b) + 9cqh))!important}
 #card.on .three .new{animation:card-print .30s .62s cubic-bezier(.2,.9,.3,1) both}
 @keyframes card-print{from{opacity:.085;scale:1.22}30%{opacity:1}to{opacity:1;scale:1}}
 @media (prefers-reduced-motion:reduce){#card.on .sheet,#card.on .fig{animation:none}}
-#reel{position:fixed;inset:0;z-index:6;display:none;place-items:center;background:#030403;overflow:hidden}
-#reel.on{display:grid}
-#reel div{position:relative;height:100%;max-width:100%;aspect-ratio:4/3}
-#reel :is(video,canvas){position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-#reel p{position:absolute;right:calc(var(--r) + 26px);bottom:calc(var(--b) + 20px);margin:0;font-size:15px;line-height:1.3;font-weight:500;color:#ece9dfb8;text-shadow:0 0 3px #000,0 0 8px #000;opacity:0;transition:opacity .6s}
-#reel p.on{opacity:1}
+/* what one of them remembers: light, his voice, and what he says */
+@font-face{font-family:Past;font-display:block;src:url(ui/pastk.woff2) format("woff2");unicode-range:U+AC00-D7A3,U+2026,U+2C,U+2E,U+3F}
+#past{position:fixed;inset:0;z-index:6;display:none;background:#000;overflow:hidden}
+#past.on{display:block}
+#past :is(canvas,video){position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#past video{display:none;object-fit:cover}
+#past.film video{display:block}
+#past.film canvas{display:none}
+#past.film::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--dark,0)}
+#past p{position:absolute;margin:0;z-index:1}
+#past .say{left:7cqw;right:7cqw;bottom:max(7.5cqh,calc(var(--b,0px) + 4cqh));text-align:center;font-family:Past,Card,Batang,serif;font-size:clamp(18px,5.5cqh,46px);line-height:1.52;letter-spacing:-.012em;word-break:keep-all;color:#f3ecdc;text-shadow:0 0 2px #000a,0 .1em .5em #000c}
+#past .say span{display:block}
+#past .say i{font-style:normal;opacity:0;transition:opacity .5s}
+#past .say.on i{opacity:1;transition:opacity .7s}
+#past .say:not(.on) i{transition-delay:0s!important}
+#past .hint{right:calc(var(--r) + 26px);top:calc(var(--t,0px) + 20px);font-size:15px;line-height:1.3;font-weight:500;color:#ece9dfa0;text-shadow:0 0 3px #000,0 0 8px #000;opacity:0;transition:opacity .6s}
+#past .hint.on{opacity:1}
 
 /* ---------- out in the morning ---------- */
 #end{position:fixed;inset:0;z-index:7;background:#fff;opacity:0;transition:opacity 1.9s;overflow:hidden;color:#fff}

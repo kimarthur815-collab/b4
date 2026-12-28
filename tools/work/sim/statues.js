@@ -1,6 +1,6 @@
 // red light, green light with the tall one: bots of several kinds in many mazes, without pictures. how long it lasts, who wins, why one loses, and whether anything goes wrong
 (async()=>{ const g=window.__game,{app,G,me,M,HU,walk}=g,P=window.__P||{}; if(!app.BO.C||!app.BO.dressed) await g.later(); app.came=true; app.RUN.ring=true; HU.quiet=true; for(const b of [...HU.list]) HU.gone(b,'x');
- let shows=[]; if(P.film){ app.RUN.dev=true; app.film.load=async()=>({}); app.film.show=async w=>{ shows.push(w); return true; }; } /* with what he remembers: only counted here */
+ let shows=[]; if(P.film){ app.RUN.dev=true; app.past.load=async()=>({}); app.past.show=async w=>{ shows.push(w); return true; }; } /* with what he remembers: only counted here */
  app.light=async()=>{}; const U=app.statues,K=app.keys,dt=1/60,out=[],bad=[]; const rnd=(a,b)=>a+Math.random()*(b-a);
  // stop: at which syllable the feet stop; wait: how long the hand needs after he has turned round or fallen silent; run: how often one runs
  const KIND={careful:{stop:8,hush:.55,wait:.25},plain:{stop:10,hush:9,wait:.22},late:{stop:99,hush:9,wait:.30},slow:{stop:99,hush:9,wait:.48},runner:{stop:99,hush:9,wait:.28,run:1},dash:{stop:99,hush:9,wait:.28,run:1,ear:.30},looks:{stop:9,hush:.7,wait:.25,turn:1},creep:{stop:9,hush:.7,wait:.25,creep:.18},...P.kinds};

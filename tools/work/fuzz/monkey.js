@@ -18,7 +18,7 @@ async P=>{ const g=window.__game,{app,G,me,M,HU,BO,HERE}=g, V=window.__vt, H=M.H
  while(V.now<end&&V.pn()-t0<(P.wall||240)*1000){ n++; await V.step(dt*1000); if(wind&&(wind.t-=dt)<0){ if(wind.k) key('KeyE',1); else pe('pointerup',document.elementFromPoint(wind.x,wind.y)||document.body,wind.x,wind.y,wind.id,'touch'); wind=null; } if(n%15===0) await V.real(0); if(n%150===0) await V.real(8);
   while(V.err.length){ const [k,m]=V.err.shift(); if(!/404|play\(\) request|NotSupported/.test(m)) wrong(k+': '+m.slice(0,260)); }
   if(V.hidden){ if(R()<.05){ V.hide(false); did('back'); } continue; }
-  const cl=document.body.classList, S=HU.scene, gm=game(), menu=app.book.on, dev=app.dev.on, film=app.film.on, L=app.lift, fl=$('floor');
+  const cl=document.body.classList, S=HU.scene, gm=game(), menu=app.book.on, dev=app.dev.on, film=app.past.on, L=app.lift, fl=$('floor');
   if(gm!==gWas){ gWas=gm; gT=0; if(gm) inc('game '+gm); } gT+=dt;
   // ---------- is all as it should be?
   if(![me.x,me.z,me.yaw,me.pitch,me.ty,me.tp].every(Number.isFinite)){ wrong('nan',[me.x,me.z,me.yaw,me.pitch]); break; }
@@ -27,10 +27,10 @@ async P=>{ const g=window.__game,{app,G,me,M,HU,BO,HERE}=g, V=window.__vt, H=M.H
   if(since('read',G.read&&!menu&&!dev&&$('read').hidden&&!app.novel?.on&&$('end').hidden)>.3){ wrong('read, and nothing is open'); G.read=false; T.read=0; }
   if(since('floor',/\bon\b/.test(fl.className)&&!G.hold)>3){ wrong('black sheet left',fl.className); T.floor=0; fl.className=''; }
   if(since('veil',vp<.35&&!G.dark&&!L.ride&&!gm&&!S&&!G.hold&&!app.hide.moving())>1.8){ wrong('dim for long',vp.toFixed(2),G.veil,'hide',!!app.hide.on,'shiver',G.shiver); T.veil=0; }
-  if(cl.contains('reading')!==!!G.read&&since('reading',1)>.4){ wrong('class reading',G.read,menu,dev); T.reading=0; } else if(cl.contains('reading')===!!G.read) T.reading=0;
+  if(cl.contains('reading')!==(!!G.read||!!app.exit?.walk)&&since('reading',1)>.4){ wrong('class reading',G.read,menu,dev); T.reading=0; } else if(cl.contains('reading')===(!!G.read||!!app.exit?.walk)) T.reading=0;
   if(since('play',cl.contains('play')&&!gm&&!G.dark)>.5) wrong('class play',gm); if(since('cbeat',cl.contains('beat')&&gm!=='beat')>.5) wrong('class beat',gm); if(since('cring',cl.contains('ring')&&gm!=='box')>1) wrong('class ring',gm);
   if(since('hid',cl.contains('hid')&&!app.hide.on)>.2) wrong('class hid'); if(since('seized',cl.contains('seized')&&!S&&!G.hold)>.2) wrong('class seized'); if(since('found',cl.contains('found')&&!G.view)>.3) wrong('class found');
-  if(since('eye',!!me.eye&&!app.hide.on&&!gm)>.5){ wrong('eye height left',me.eye); me.eye=0; } if(since('tilt',!!app.tilt&&!app.hide.on&&!gm)>.5){ wrong('tilt left',app.tilt); app.tilt=0; }
+  if(since('eye',!!me.eye&&!app.hide.on&&!gm&&!app.exit?.walk)>.5){ wrong('eye height left',me.eye); me.eye=0; } if(since('tilt',!!app.tilt&&!app.hide.on&&!gm)>.5){ wrong('tilt left',app.tilt); app.tilt=0; }
   if(since('slow',(app.slow??1)!==1&&!gm&&!G.read)>4){ wrong('slow left',app.slow); app.slow=1; } if(since('force',app.force!=null&&!S&&!gm&&!G.hold)>1.5) wrong('force left',app.force); if(since('jolt',!!app.jolt&&!S&&!gm&&!G.hold)>2) wrong('jolt left',app.jolt);
   if(since('pocket',!!app.pocket&&!app.fists.on&&!gm&&!G.hold)>3) wrong('torch left in the pocket'); if(app.stuck>4) wrong('stuck value',app.stuck);
   if(since('quiet',HU.quiet&&!L.ride)>1){ wrong('quiet left'); HU.quiet=false; }

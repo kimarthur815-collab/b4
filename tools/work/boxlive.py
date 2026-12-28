@@ -13,7 +13,7 @@ async def main():
         await pg.evaluate("async()=>{ const a=window.__game.app; a.RUN.ring=true; await a.hidden(); await a.box.load(); }"); await pg.evaluate(BOT)
         print(await pg.evaluate("()=>{ const g=window.__game,app=g.app,HU=app.HU,me=g.me; app.G.won={}; HU.quiet=true; for(const b of [...HU.list]) HU.gone(b,'x'); const b=HU.born('boxer',me.x+Math.sin(me.yaw)*1.2,me.z-Math.cos(me.yaw)*1.2,me.yaw+Math.PI); HU.grab(b); return [me.x.toFixed(2),me.z.toFixed(2),app.RUN.ring]; }"),flush=True); t0=time.time(); last=None; seen=False; back=0; film=0
         while time.time()-t0<300:
-            s=await pg.evaluate("()=>{ const g=window.__game,app=g.app,U=app.box,me=g.me; return [U.on?U.mode:'-',U.foe?.fell||0,U.foe?.n||0,document.getElementById('floor').className,app.G.hold,!!app.G.dark,app.film.on,me.x.toFixed(1)+' '+me.z.toFixed(1),JSON.stringify(app.RUN.gone||{}),JSON.stringify(app.RUN.mitt),document.getElementById('say').textContent.slice(0,40),document.body.className]; }")
+            s=await pg.evaluate("()=>{ const g=window.__game,app=g.app,U=app.box,me=g.me; return [U.on?U.mode:'-',U.foe?.fell||0,U.foe?.n||0,document.getElementById('floor').className,app.G.hold,!!app.G.dark,app.past.on,me.x.toFixed(1)+' '+me.z.toFixed(1),JSON.stringify(app.RUN.gone||{}),JSON.stringify(app.RUN.mitt),document.getElementById('say').textContent.slice(0,40),document.body.className]; }")
             k=s if not s[0] in('fight',) else s[:2]
             if k!=last: print(round(time.time()-t0,1),s,flush=True)
             if s[6] and (last is None or not last[6:7]==[True]): film=time.time()

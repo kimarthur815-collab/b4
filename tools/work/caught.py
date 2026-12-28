@@ -18,7 +18,7 @@ async def main():
             await asyncio.sleep(.5)
         print('ready after',round(time.time()-t0,1)); t1=time.time()
         # she comes near, and touches
-        print('caught',await pg.evaluate("w=>{ const a=window.__game.app, me=window.__game.me, HU=a.HU; HU.safe=false; HU.tame=false; HU.none=false; if(w!=='woman') a.film.has=()=>false; for(const b of [...HU.list]) HU.gone(b,'x'); const L=a.lift?.within?.(); if(L){ const o=a.lift.world(L,0,1.9); me.x=o[0]; me.z=o[1]; } const y=me.yaw,b=HU.born(w,me.x+Math.sin(y)*1.3,me.z-Math.cos(y)*1.3,y+Math.PI); b.age=3; HU.grab(b); return [!!HU.scene,HU.scene?.b.who]; }",who)); last=''; texts=[]; end=0; prev=None
+        print('caught',await pg.evaluate("w=>{ const a=window.__game.app, me=window.__game.me, HU=a.HU; HU.safe=false; HU.tame=false; HU.none=false; if(w!=='woman') a.past.has=()=>false; for(const b of [...HU.list]) HU.gone(b,'x'); const L=a.lift?.within?.(); if(L){ const o=a.lift.world(L,0,1.9); me.x=o[0]; me.z=o[1]; } const y=me.yaw,b=HU.born(w,me.x+Math.sin(y)*1.3,me.z-Math.cos(y)*1.3,y+Math.PI); b.age=3; HU.grab(b); return [!!HU.scene,HU.scene?.b.who]; }",who)); last=''; texts=[]; end=0; prev=None
         while time.time()-t1<260:
             s=await pg.evaluate(ST); n=s['n']; now=(s['floor'],s['say'])
             if now!=prev and (s['floor'].split('|')[1] or s['say']): texts.append((round(time.time()-t1,1),s['floor'] if s['floor'].split('|')[1] and 'on' in s['floor'].split('|')[0] else 'say: '+s['say'])); await asyncio.sleep(.5); await shot('t'); 

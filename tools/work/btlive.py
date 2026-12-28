@@ -12,7 +12,7 @@ async def main():
         await pg.evaluate(BOT,miss)
         print(await pg.evaluate("()=>{ const g=window.__game,app=g.app,HU=app.HU,me=g.me; HU.quiet=true; for(const b of [...HU.list]) HU.gone(b,'x'); const b=HU.born('crawler',me.x+Math.sin(me.yaw)*1.2,me.z-Math.cos(me.yaw)*1.2,me.yaw+Math.PI); HU.grab(b); return [me.x.toFixed(2),me.z.toFixed(2),app.RUN.ring]; }"),flush=True); t0=time.time(); last=None; seen=False; back=0
         while time.time()-t0<330:
-            s=await pg.evaluate("()=>{ const g=window.__game,app=g.app,U=app.beat,me=g.me; return [U.on?U.m:'-',U.r,U.hits,U.miss,document.getElementById('floor').className,app.G.hold,!!app.G.dark,app.film.on,me.x.toFixed(1)+' '+me.z.toFixed(1),JSON.stringify(app.RUN.gone||{}),JSON.stringify(app.RUN.tool),document.getElementById('say').textContent.slice(0,40),document.body.className]; }")
+            s=await pg.evaluate("()=>{ const g=window.__game,app=g.app,U=app.beat,me=g.me; return [U.on?U.m:'-',U.r,U.hits,U.miss,document.getElementById('floor').className,app.G.hold,!!app.G.dark,app.past.on,me.x.toFixed(1)+' '+me.z.toFixed(1),JSON.stringify(app.RUN.gone||{}),JSON.stringify(app.RUN.tool),document.getElementById('say').textContent.slice(0,40),document.body.className]; }")
             k=[v for i,v in enumerate(s) if i not in(2,3)]
             if k!=last: print(round(time.time()-t0,1),s,flush=True); last=k
             if s[0]!='-': seen=True

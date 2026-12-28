@@ -12,13 +12,13 @@ export function dev(app){
   const call=who=>{ const r=HU().ask(who); if(r==='narrow') say('여긴 너무 좁아. 조금 더 걸어가자'); };
   const floor=async n=>{ const f=$('floor'), g=G(); f.className='cut on'; f.innerHTML=''; g.hold=g.dark=true; app.veil(1); g.veil=0; try{ clear(); RUN.lv=n; RUN.pw=0; M.setSeed(RUN.seed,n); app.marks.fresh(); app.fresh(); g.enter(true); await wait(.05); await app.light(); }catch(e){ console.error(e); } g.dark=false; app.lift?.doors(); f.className='wake'; g.hold=false; setTimeout(()=>{ if(!g.hold){ f.innerHTML=''; f.className=''; } },1500); };
   /* into the elevator at once, with somebody on its roof */ const hop=who=>{ app.roof.want=who; if(!app.lift.hop()){ app.roof.want=null; say(RUN.lv%4===3?'지하 1층에서는 더 올라갈 층이 없어':'지금은 탈 엘리베이터가 없어'); } };
-  /* what somebody remembers, one piece of it, while the game stands still */ const reel=async k=>{ const g=G(); if(g.hold||HU().scene) return; g.hold=g.dark=true; app.phone?.wait?.(true); let ok=false; try{ ok=await app.film.show(k); }catch(e){} snd.hall?.(false); app.phone?.wait?.(false); g.dark=g.hold=false; app.release?.(); if(!ok&&app.film.last!=='skip') say('영화를 못 불러왔어'); };
+  /* what somebody remembers, while the game stands still */ const reel=async k=>{ const g=G(); if(g.hold||HU().scene) return; g.hold=g.dark=true; app.phone?.wait?.(true); let ok=false; try{ ok=await app.past.show(k); }catch(e){} snd.hall?.(false); app.phone?.wait?.(false); g.dark=g.hold=false; app.release?.(); if(!ok&&app.past.last!=='skip') say('이야기를 못 불러왔어'); };
   /* the page that comes when one is caught */ const page=async k=>{ const g=G(); if(g.hold||HU().scene) return; g.hold=g.dark=true; app.phone?.hush?.(); app.phone?.wait?.(true); try{ await (typeof k==='number'?app.card.hands(k):app.card.show(k)); }catch(e){ console.warn(e); } app.phone?.wait?.(false); g.dark=g.hold=false; app.release?.(); };
   const flip=(k,get,set)=>({k,get,run:()=>{ set(!get()); paint(); },stay:true});
   const LIST=[
     ['게임',[['리듬 게임 (기는 것)',()=>play('crawler')],['딸 찾기 (경비원)',()=>play('guard')],['무궁화 꽃 (긴 사람)',()=>play('long')],['복싱 (복서)',()=>play('boxer')],['비주얼노벨 (젖은 여자)',drawn],['카드 싸움 (도박꾼)',()=>app.deal.ready?play('cover'):say('지금은 열 수 없어')]]],
     ['물건',[['망치',()=>G().mine(()=>app.hammer.give())],['눈부신 손전등',()=>G().mine(()=>app.burst.give())],['메두사 머리',()=>G().mine(()=>app.gorgon.give())],['글러브',()=>G().mine(()=>app.fists.give('boxer'))],['러브레터',()=>G().mine(()=>app.letter.give())],['도박꾼의 천',()=>G().mine(()=>app.cloth.give())]]],
-    ['영화',[1,2,3].map(n=>[`긴 사람 ${n}편`,()=>reel('long'+n)])],
+    ['생전 이야기',[...KINDS.map(k=>[k.name,()=>reel(k.id)]),['복서',()=>reel('boxer')]]],
     ['붙잡힌 그림',[...KINDS.map(k=>[k.name,()=>page(k.id)]),['복서',()=>page('boxer')],...[1,2,3].map(n=>[`손자국 ${n}개`,()=>page(n)])]],
     ['괴물',[...KINDS.map(k=>[k.name,()=>call(k.id)]),['복서',()=>call('boxer')]]],
     ['엘리베이터 지붕',[...KINDS.map(k=>[k.name,()=>hop(k.id)]),['복서',()=>hop('boxer')]]],

@@ -1,0 +1,2 @@
+import sys; sys.argv=['x']+sys.argv[1:]; w=sys.argv[1]; src=open('/home/claude/cut/tell.py').read().replace("for w in sys.argv[1:]: tell(w)",""); src=src.replace("    db=lambda x:round","    global STEM; STEM=(Y,A,F,L,V)\n    db=lambda x:round",1); exec(src); tell(w); Y,A,F,L,V=STEM; db=lambda x:round(20*np.log10(np.sqrt((x**2).mean())+1e-9),1)
+for t in range(0,len(Y)//SR,2): s=slice(t*SR,(t+2)*SR); print(f'{t:3d} music {db(Y[s])} voice {db(A[s])} rest {db(F[s])}')

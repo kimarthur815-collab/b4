@@ -9,7 +9,7 @@ async def main():
         for (W,H) in S:
             touch=min(W,H)<800; c=await b.new_context(viewport={'width':W,'height':H},device_scale_factor=1,has_touch=touch,is_mobile=touch,locale='ko-KR'); pg=await c.new_page(); pg.on('pageerror',lambda e:print('  [e]',str(e)[:200]))
             await pg.add_init_script("window.__seed=5;window.__test=true;{ const p=WebGL2RenderingContext.prototype; window.__stub=()=>{ for(const k of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced','blitFramebuffer','generateMipmap']) p[k]=function(){}; }; }"); await pg.goto(f'http://127.0.0.1:{port}/index.html'); await pg.wait_for_function('window.__ready===true',timeout=280000)
-            await pg.evaluate("async()=>{ window.__stub(); const a=window.__game.app; for(let i=0;i<2400&&!(a.came&&a.BO.dressed&&!a.G.hold);i++) await new Promise(r=>setTimeout(r,50)); a.HU.quiet=true; a.HU.none=true; for(const b of [...a.HU.list]) a.HU.gone(b,'x'); await a.hidden(); a.film.has=()=>false; }"); print(f'== {W}x{H}',flush=True); seen=set()
+            await pg.evaluate("async()=>{ window.__stub(); const a=window.__game.app; for(let i=0;i<2400&&!(a.came&&a.BO.dressed&&!a.G.hold);i++) await new Promise(r=>setTimeout(r,50)); a.HU.quiet=true; a.HU.none=true; for(const b of [...a.HU.list]) a.HU.gone(b,'x'); await a.hidden(); a.past.has=()=>false; }"); print(f'== {W}x{H}',flush=True); seen=set()
             async def look(n,shot=True,wait=0):
                 if wait: await pg.wait_for_timeout(wait)
                 r=await pg.evaluate(CHECK,n)

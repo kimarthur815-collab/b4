@@ -1,0 +1,9 @@
+// see.mjs who out.jpg cols [times…] : pictures of the lights without a browser. times in seconds, or none: two for every line
+import {createCanvas} from '@napi-rs/canvas'; import fs from 'fs'; import {pathToFileURL} from 'url';
+const [,,who,out,cols='4',...T]=process.argv, R='/home/claude/b4/m/'; const CW=+(process.env.CW||1230), CH=+(process.env.CH||568);
+const el=tag=>{ if(tag==='canvas'){ const c=createCanvas(8,8); c.classList={add(){},remove(){}}; return c; } const k={}; return {style:{setProperty(){}},classList:{add(){},remove(){},contains(){return false;}},setAttribute(){},append(){},after(){},querySelectorAll:()=>[],querySelector(s){ return k[s]??=el(s==='canvas'?'canvas':'x'); },clientWidth:CW,clientHeight:CH,offsetWidth:1,innerHTML:'',textContent:''}; };
+globalThis.document={createElement:el,hidden:false}; globalThis.devicePixelRatio=1; const CUES=JSON.parse(fs.readFileSync(process.env.CUES||'/home/claude/cut/cues_test.json','utf8')); globalThis.fetch=async u=>({ok:true,json:async()=>CUES});
+let made=null; const {past}=await import(pathToFileURL(R+'past.js').href+'?'+Date.now()); const app={touch:false,stage:{clientWidth:CW,clientHeight:CH},$:()=>({after(b){ made=b; }})}, F=past(app,{});
+const c=CUES[who]; let times=T.map(Number); if(!times.length) times=c.say.flatMap((q,i)=>{ const e=c.say[i+1]?.[0]??c.len; return [q[0]+(e-q[0])*.28,q[0]+(e-q[0])*.78]; });
+const w=640,h=Math.round(640*CH/CW),n=+cols,sheet=createCanvas(w*n,h*Math.ceil(times.length/n)),g=sheet.getContext('2d'); let k=0; for(const t of times){ await F.at(who,t); const cv=made.querySelector('canvas'); g.drawImage(cv,(k%n)*w,Math.floor(k/n)*h,w,h); g.fillStyle='#fff'; g.font='16px sans-serif'; const L=c.say.findLastIndex(q=>q[0]<=t); g.fillText(t.toFixed(1)+'s  '+(L>=0?c.say[L][2].replace('\n',' '):''),(k%n)*w+8,Math.floor(k/n)*h+h-10); k++; }
+fs.writeFileSync(out,sheet.toBuffer('image/jpeg',90)); console.log(who,times.length,sheet.width+'x'+sheet.height);

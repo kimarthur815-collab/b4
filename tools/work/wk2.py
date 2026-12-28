@@ -1,4 +1,4 @@
-# plays a little in that engine: wk2.py W H touch name what,what.. (walk catch:who card cvx photo novel games)
+# plays a little in that engine: wk2.py W H touch name what,what.. (walk catch:who card cvx photo novel games past:who)
 import sys,time,json,os,base64
 os.environ['PRE']=os.environ.get('PRE','')+'window.__test=true;'
 sys.path.insert(0,'/home/claude/work'); import wk1; from wk1 import *
@@ -38,6 +38,8 @@ try:
                     time.sleep(.7)
                     if J("return !__game.G.view||__game.G.view.t>1.7"): break
                 shot('it_'+n); J("const g=__game; g.G.view=null;"); time.sleep(3); J("const a=__game.app; '%s'==='fists'?a.fists.press('l'):a['%s'].use()"%(n,n)); time.sleep(1.2); shot('use_'+n); time.sleep(5); errs(n)
+        if k=='past': # one of the stories: six seconds in, twenty seconds in, then stopped
+            J("window.__p=null; __game.app.past.show('%s').then(v=>window.__p=[v,__game.app.past.last])"%who); time.sleep(6); shot('past_'+who); time.sleep(14); shot('past2_'+who); print(who,J("return [window.__p,__game.app.past.on,document.querySelector('#past .say').textContent,document.querySelector('#past canvas').width]"),flush=True); J("__game.app.past.stop()"); time.sleep(1.5); print(who,J("return [window.__p,document.getElementById('past').className]"),flush=True)
         if k=='card': J("__game.app.card.show('%s')"%who); time.sleep(2.2); shot('card_'+who); time.sleep(3)
         if k=='hands': J("__game.app.card.hands(%s)"%who); time.sleep(2.4); shot('hands_'+who); time.sleep(4)
         if k=='game':

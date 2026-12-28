@@ -10,7 +10,7 @@ async def main():
             await asyncio.sleep(1)
         print(await pg.evaluate("()=>{ const g=window.__game,app=g.app,HU=app.HU,me=g.me; HU.quiet=true; for(const b of [...HU.list]) HU.gone(b,'x'); const b=HU.born('guard',me.x+Math.sin(me.yaw)*1.2,me.z-Math.cos(me.yaw)*1.2,me.yaw+Math.PI); b.mode='chase'; b.ba=[0,0]; HU.grab(b); return [me.x.toFixed(2),me.z.toFixed(2),app.RUN.ring]; }"),flush=True); t0=time.time(); last=None; did=set(); back=0
         while time.time()-t0<260:
-            s=await pg.evaluate("()=>{ const g=window.__game,app=g.app,U=app.seek,me=g.me; return [U.on?U.m:'-',U.n,document.getElementById('floor').className,app.G.hold,!!app.G.dark,app.film.on,me.x.toFixed(1)+' '+me.z.toFixed(1),JSON.stringify(app.RUN.gone||{}),JSON.stringify(app.RUN.beam),document.getElementById('say').textContent.slice(0,40)]; }")
+            s=await pg.evaluate("()=>{ const g=window.__game,app=g.app,U=app.seek,me=g.me; return [U.on?U.m:'-',U.n,document.getElementById('floor').className,app.G.hold,!!app.G.dark,app.past.on,me.x.toFixed(1)+' '+me.z.toFixed(1),JSON.stringify(app.RUN.gone||{}),JSON.stringify(app.RUN.beam),document.getElementById('say').textContent.slice(0,40)]; }")
             if s!=last: print(round(time.time()-t0,1),s,flush=True); last=s
             if s[0]=='go' and s[1] not in did: did.add(s[1]); print(await pg.evaluate(TO),flush=True)
             if s[0]=='-' and not s[3] and did:

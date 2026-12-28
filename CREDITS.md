@@ -80,13 +80,17 @@
 - 주먹 움직임: [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu)의 복싱 기록을 괴물 뼈대에 옮겼습니다. The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
 - 글러브와 링 광고판 글씨: [Black Han Sans](https://fonts.google.com/specimen/Black+Han+Sans) (SIL OFL 1.1)
 
-## 생전 이야기 영화
+## 살아 있을 때 이야기
 
-- 사람과 옷, 갓난아기: [MakeHuman](https://static.makehumancommunity.org/) (CC0). 천과 강보는 계산해서 입혔고, 그림은 [Blender](https://www.blender.org)로 한 장씩 그린 다음 [Google Flow](https://flow.google)에 넣어 움직이게 했습니다. 떨어진 장화 장면과 공사장 장면 셋, 복서의 경기 장면과 신문은 ChatGPT로 그렸습니다. 복서가 빈 링에 혼자 서 있는 장면은 게임 속 괴물 모델을 Blender로 그렸습니다.
-- 긴 사람의 이야기는 게임 속 모델을 게임 화면에서 한 장씩 찍고, 벽에 비치는 그림자는 계산해서 얹었습니다. 우산과 장화 장면은 Blender로 그렸고, 비 오는 거리와 뒷모습은 비주얼노벨에 나오는 그림입니다.
-- 소리: Freesound [139958](https://freesound.org/s/139958/)(jessepash), [155858](https://freesound.org/s/155858/)(RutgerMuller), [141240](https://freesound.org/s/141240/)(lovretta), [125520](https://freesound.org/s/125520/)(krissyeliot), [154758](https://freesound.org/s/154758/)(jpkweli), [117625](https://freesound.org/s/117625/)(soundmary), [157487](https://freesound.org/s/157487/)(loopbasedmusic) (모두 CC0, ESC-50에서)
-- 아이 웃음소리: Freesound [242932](https://freesound.org/s/242932/) "Child Laughing", OBXJohn ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), ESC-50에서). 잘라서 썼습니다.
-- 검은 카드의 글씨: [Song Myung](https://fonts.google.com/specimen/Song+Myung) (SIL OFL 1.1)
+- 목소리: 위와 같은 [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS)입니다. 네 사람은 어떤 목소리인지 글로 적어서 한 번 말하게 하고(VoiceDesign) 그 목소리로 대사를 말하게 했고(Base), 젖은 여자는 비주얼노벨과, 긴 사람은 "무궁화 꽃이 피었습니다"와 같은 목소리입니다(`tools/past/`). 실제 사람의 목소리가 아닙니다.
+- 음악은 이 게임에 맞춰 새로 지었습니다. 오르골은 쇠 빗살이 튕기고 울리는 것을 계산해서 냈고, 첼로와 비올라, 바이올린은 [VSCO 2: Community Edition](https://github.com/sgossner/VSCO-2-CE)(Versilian Studios, CC0)의 녹음입니다.
+- 비, 쇠파이프 두드리는 소리, 종, 전화벨, 라디오 잡음은 녹음 없이 계산해서 냈습니다. 그림도 게임이 그 자리에서 그립니다.
+- 자막의 글씨: [Song Myung](https://fonts.google.com/specimen/Song+Myung) (SIL OFL 1.1). 쓰는 글자만 남겼습니다.
+
+## 숨바꼭질
+
+- 아이 웃음소리: Freesound [242932](https://freesound.org/s/242932/) "Child Laughing", OBXJohn ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), [ESC-50](https://github.com/karolpiczak/ESC-50)에서). 잘라서 썼습니다.
+- 장화 발소리: Freesound [155858](https://freesound.org/s/155858/)(RutgerMuller) (CC0, ESC-50에서)
 
 ## 리듬 게임
 
