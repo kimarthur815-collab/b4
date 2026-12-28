@@ -19,7 +19,7 @@ export function fists(app,G){
   const dress=()=>{ const f=X.mine(), n=RUN.mitt?.n||0; f.mitts=.044; f.front=true; app.mitts.front=true; for(const k of ['l','r']) Object.assign(f.m[k],{on:true,dye:[...RED],wear:n>=3?0:n===2?.45:.9}); for(const k of ['l','r']) Object.assign(hands[k],{m:'rest',held:false,soon:undefined,tap:undefined,p:[...AT[k].down[0]],b:[...AT[k].down[1]],e:[...AT[k].down[2]]}); Object.assign(B,{hp:100,down:false,pain:0,push:null,feet:null,turn:0,adv:0,sway:{},lean:{}}); X.mode='maze'; X.foe=null; X.calmHands=null; X.rest='down'; X.bob=bob; X.far=1; U.fig=f; fit=true; };
   // on the hands or not. the torch goes into the pocket meanwhile, and comes out again the way it was
   const wear=v=>{ if(v===U.on) return; U.on=v; if(app.torch(1)) snd.click(); app.pocket=v; };
-  U.drop=()=>{ fit=false; want=null; foe=null; busy=tired=look=spent=0; app.slow=1; wear(false); document.body.classList.remove('mitts'); }; U.give=who=>{ RUN.head=null; RUN.mitt={n:3,who}; dress(); look=0; G.admire('fists','복서의 글러브',touch?'괴물이 가까이 오면 주먹 버튼으로 칠 수 있겠어':'괴물이 가까이 오면 클릭으로 칠 수 있겠어'); };
+  U.drop=()=>{ fit=false; want=null; foe=null; busy=tired=look=spent=0; app.slow=1; wear(false); document.body.classList.remove('mitts'); }; U.give=who=>{ RUN.head=null; RUN.mitt={n:3,who}; dress(); look=0; G.admire('fists','복서의 글러브',5.6,touch?'괴물이 가까이 오면 주먹 버튼으로 칠 수 있겠어':'괴물이 가까이 오면 클릭으로 칠 수 있겠어'); };
   // the hands go along with the steps
   const bob=(o,s)=>{ const v=Math.min(1.6,Math.hypot(me.vx,me.vz)/1.5), r=me.run||0, a=Math.sin(me.ph), q=Math.cos(me.ph*2); o[0]+=v*(.006*a+.010*r*a); o[1]+=v*(-.008*Math.abs(q)*.8+.022*r*a*s); o[2]+=v*.020*r*a*s; };
   // somebody one could hit
@@ -54,7 +54,7 @@ export function fists(app,G){
     if(busy>0){ eyes(dt); if(B.push){ me.x+=B.push[0]*dt; me.z+=B.push[1]*dt; if((B.push[2]-=dt)<=0) B.push=null; } if(foe){ const H=dummy(foe).head, y=Math.atan2(H[0]-me.x,-(H[2]-me.z)), p=clamp(Math.atan2(H[1]-.20-cam.y,Math.hypot(H[0]-me.x,H[2]-me.z)),-.75,.5), q=1-Math.exp(-real*16); me.ty+=wrap(y-me.ty)*q; me.tp+=(p-me.tp)*q*.8; if(X.foe) Object.assign(X.foe,dummy(foe)); } if(busy-real<=0){ app.jolt=null; app.shift=null; X.foe=null; foe=null; B.turn=0; } }
     app.look(); see(); for(const k of ['l','r']) hand(hands[k],dt); for(const k of ['l','r']){ const h=hands[k]; if(h.m==='out'&&foe&&!h.met&&h.u>(h.kind==='upper'?.84:h.kind==='hook'?.86:.80)) hit(h); }
     // near a wall the arms are drawn in
-    up+=((X.rest==='down'?0:1)-up)*(1-Math.exp(-real*9)); U.seen=up>.03||hands.l.m!=='rest'||hands.r.m!=='rest'||X.calmHands; if(U.seen) X.pose(dt); wear(!!(up>.10||want||busy>0||tired>0||look>0||spent>0)); document.body.classList.toggle('mitts',!!(touch&&can()&&(seen>0||want)&&!(app.hands?.up>.02))); };
+    up+=((X.rest==='down'?0:1)-up)*(1-Math.exp(-real*9)); U.seen=up>.03||hands.l.m!=='rest'||hands.r.m!=='rest'||X.calmHands; if(U.seen) X.pose(dt); wear(!!(up>.10||want||busy>0||tired>0||look>0||spent>0)); };
   U.leave=()=>{ wear(false); document.body.classList.remove('mitts'); app.slow=1; };
   // ---------- drawing: in front of everything that stands around
   const mine=()=>[X.me.m.l,X.me.m.r]; const own=()=>fit&&U.seen&&!X.on&&X.me?.cx!==undefined; const held=()=>[app.gorgon,app.letter,app.hammer,app.burst,app.cloth,app.grip,app.use].find(o=>o?.shows()); U.shows=()=>own()||!!held();
