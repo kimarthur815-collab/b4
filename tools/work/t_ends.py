@@ -9,7 +9,7 @@ async def main():
         await pg.add_init_script("window.__seed=777;window.__still=true;window.__sn=64;{ const st=window.setTimeout.bind(window); window.__k=1; window.setTimeout=(f,t,...a)=>st(f,(t||0)*window.__k,...a); }"); await pg.goto(f'http://127.0.0.1:{port}/index.html'); J=lambda s,*a: pg.evaluate(s,*a)
         await pg.wait_for_function("window.__ready===true",timeout=200000); await J("async()=>{ const g=__game,a=g.app; if(!a.came){ await a.beings(); a.came=true; } await g.later?.(); await a.hidden?.(); a.HU.quiet=true; }")
         for plan in plans:
-            await J("""()=>{ window.__done=0; const g=__game,a=g.app,G=a.G; window.__k=%s; G.won={}; a.RUN.note=null; a.RUN.gone={}; a.RUN.n=0; localStorage.removeItem('b4-heard'); G.hold=true; G.story_??=G.story; G.story=async w=>{ window.__story=w; return false; }; window.__story=null; G.bout('woman',()=>{}).then(()=>{ window.__done=1; }); }"""%('.25' if name else '.05')); t0=time.time(); k=0; last=''; L=[]; love=[]; shots=0
+            await J("""()=>{ window.__done=0; const g=__game,a=g.app,G=a.G; window.__k=%s; G.won={}; a.RUN.note=null; a.RUN.gone={}; a.RUN.n=0; localStorage.removeItem('b4-heard'); G.hold=true; G.story_??=G.story; G.story=async w=>{ window.__story=w; return false; }; window.__story=null; G.bout('woman',()=>{}).then(()=>{ window.__done=1; }); }"""%('.05')); t0=time.time(); k=0; last=''; L=[]; love=[]; shots=0
             while time.time()-t0<(100 if name else 45):
                 s=await J("()=>{ const e=document.querySelector('#novel'); if(window.__done) return {done:1}; if(!e) return {}; const q=e.querySelector('.say'); return {say:q.textContent,more:e.querySelector('.more').classList.contains('on'),pick:[...e.querySelectorAll('.pick.on button')].map(b=>b.textContent),st:__game.app.novel.state(),gives:e.classList.contains('gives'),real:e.querySelector('.real.on')?1:0,full:e.querySelector('.love').classList.contains('full')}; }")
                 if s.get('done'): break
@@ -17,7 +17,7 @@ async def main():
                     v=await J("(L)=>fetch('m/novel.js').then(r=>r.text()).then(t=>L.map(x=>{ const m=t.split(\"{t:'\"+x+\"',v:\")[1]; return parseFloat(m); }))",s['pick']); o=sorted(range(3),key=lambda i:v[i]); i=o[int(plan[min(k,3)])-1]; k+=1; L.append('['+s['pick'][i]+' '+str(v[i])+']'); await J("i=>document.querySelectorAll('#novel .pick button')[i].click()",i); await asyncio.sleep(.05 if not name else .3); continue
                 if s.get('more') and s['say'] and s['say']!=last:
                     last=s['say']; L.append(last); love=[s['st']['love'],s['full']]
-                    if name and k==4: await asyncio.sleep(.35); shots+=1; await pg.screenshot(path=f'/tmp/lay/{name}_{shots:02d}.png',timeout=60000)
+                    if name and s['gives']: await asyncio.sleep(.9); shots+=1; await pg.screenshot(path=f'/tmp/lay/{name}_{shots:02d}.png',timeout=60000)
                     await J("()=>document.querySelector('#novel')?.click()")
                 await asyncio.sleep(.02)
             print('PLAN',plan,'| heart',love,'|',await J("()=>JSON.stringify({done:__done,story:__story,letters:__game.app.RUN.note,won:__game.app.G.won,gone:__game.app.RUN.gone,hands:__game.app.RUN.n,hold:__game.app.G.hold,log:__game.app.G.log.slice(-3)})"),round(time.time()-t0,1),'s'); print('     ',' / '.join(L[-9:]))
