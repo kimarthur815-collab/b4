@@ -110,7 +110,7 @@ export function boxing(app,G){
   const NUM=['하나','둘','셋','넷','다섯','여섯','일곱','여덟','아홉','열'], EACH=.82;
   function ten(n){ const b=X.foe; let e=$('count'); if(!e){ e=document.createElement('p'); e.id='count'; e.setAttribute('role','status'); document.body.append(e); } e.textContent=NUM[n-1]; e.style.setProperty('--n',n/10); e.className=''; void e.offsetWidth; e.className=n>9?'go ten':'go'; snd.count?.(n,b.x,b.z); note('counts',n); }
   function resume(b){ X.slow=1; b.n=b.last?10:7; if(b.last){ snd.bell(3); recall(b); } else { X.mode='again'; X.T=0; b.up_=null; } }
-  function recall(b){ const on=()=>{ X.mode='ko'; X.T=4; }; if(!G.tale?.('boxer')||!app.past?.has('boxer')) return on(); X.mode='film'; (async()=>{ await new Promise(r=>setTimeout(r,900)); if(!X.on||X.foe!==b) return; snd.stands(0,0); G.dark=true; await G.story('boxer'); if(!X.on||X.foe!==b) return; G.dark=false; app.release?.(); on(); })(); }
+  function recall(b){ const on=()=>{ X.mode='ko'; X.T=4; }; if(!G.tale?.('boxer')||!app.past?.has('boxer')) return on(); X.mode='film'; (async()=>{ await new Promise(r=>setTimeout(r,900)); if(!X.on||X.foe!==b) return; snd.stands(0,0); G.dark=true; await G.story('boxer'); if(!X.on||X.foe!==b) return; snd.hall(true); /* the story takes the hall's sound away with it */ G.dark=false; app.release?.(); on(); })(); }
   function count(b,dt,T){
     if(X.mode==='ko'){ const at=1.45+EACH*b.n; if(b.n<3){ if(T>at) ten(++b.n); } else if(T>at+.05){ b.told=true; X.mode='on'; X.T=0; } }
     else if(X.mode==='on'){ const to=b.last?10:7, at=.1+EACH*(b.n-3); if(T>at){ if(b.n<to) ten(++b.n); else resume(b); } }

@@ -1,9 +1,5 @@
-box_ gy1
-box_ gy2
-box_ fight
-box_ gone
-box_ ten1
-box_ ten2
-box_ news
-box_ lone:base,bulb
-box_ alone
+crawl_ c1
+crawl_ c2
+crawl_ c3
+crawl_ d1:base,bulb
+crawl_ d2:base,bulb

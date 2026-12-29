@@ -19,21 +19,31 @@ def ward(what):
     if what=='run': # both feet off the ground nearly, the gloves going
         def r(m,R,h): h=h+np.array([.02,-.02,0]); feet(m,R,h,(.46,.16,-.09,.02),(-.52,.34,.09,-.12)); bend(m,R,.24); y=m.X0[AT['LeftArm']][1]; m.reach(R,h,'Left',(-.24,y-.34,-.30),(-.75,y-.22,-.55)); m.reach(R,h,'Right',(.40,y-.02,.20),(.05,y-.55,.50)); return h
         boxes(dad(),r,(.50,4.5),N+.04,RED,(.60,.58,.54,.6)); lamp('AREA',(1.0,1.0,2.4),16,(1.,.95,.85),to=(.4,4.4,1.),shape=(.8,.4)); eye((0,-.2,1.05),(0,6,1.02),38.6)
-    if what=='hold': # what he holds is very small. one sees it from behind, against his chest, and of him the arms
-        def r(m,R,h): bend(m,R,.06); m.turn(R,'Neck',about([0,0,1],-.30)); m.turn(R,'Head',about([0,0,1],-.42)); m.turn(R,'Head',about([1,0,0],-.16)); m.reach(R,h,'Left',(.345,1.225,-.165),(.02,.88,-.62)); m.reach(R,h,'Right',(.330,1.085,.085),(-.02,.80,.62)); return h
-        boxes(dad(),r,(.0,2.05),-N,RED,(.60,.58,.54,.6)); newborn((-.020,2.05-.225,1.100)); lamp('AREA',(1.25,.75,1.95),17,(1.,.90,.74),to=(0,1.8,1.25),shape=(.9,1.1)); lamp('AREA',(-1.2,2.8,2.1),16,(.80,.92,1.),to=(0,2,1.3),shape=(.5,1.)); c=eye((.05,.42,1.25),(.02,2.0,1.222),23.4); c.data.dof.use_dof=True; c.data.dof.focus_distance=1.32; c.data.dof.aperture_fstop=3.2
-def newborn(p): # wrapped up tightly, upright, its head on his shoulder: a small knitted cap and a neck is all there is of it
-    x,y,z=p; c=mat('linen',(.80,.77,.70),.92,sheen=.25); c.bump(c.noise(190,3,.6),.14,.0015); L=.300; n,k=96,70; V=[]; tilt=.17
+    if what=='hold': # it lies along his arm, its head in the crook of the elbow and turned to him: a small cap and a blanket is all there is of it
+        def r(m,R,h): bend(m,R,.10); m.turn(R,'Neck',about([0,0,1],-.30)); m.turn(R,'Head',about([0,0,1],-.40)); m.turn(R,'Head',about([0,1,0],.30)); m.reach(R,h,'Left',(.300,1.130,-.030),(-.10,.95,-.90)); m.reach(R,h,'Right',(.335,1.085,.200),(-.10,.85,.90)); return h
+        newborn(boxes(dad(),r,(.0,2.05),-N,RED,(.60,.58,.54,.6))); lamp('AREA',(1.25,.75,1.95),15,(1.,.90,.74),to=(0,1.8,1.25),shape=(.9,1.1)); lamp('AREA',(-1.2,2.8,2.1),16,(.80,.92,1.),to=(0,2,1.3),shape=(.5,1.)); c=eye((-.12,.36,1.42),(.0,2.0,1.235),24.5); c.data.dof.use_dof=True; c.data.dof.focus_distance=1.42; c.data.dof.aperture_fstop=3.2
+def newborn(O): # the blanket falls over it by itself (cloth), and over the arms that hold it
+    L_=lambda x,y,z: np.array([-z,2.05-x,y]); nk,ft=L_(.225,1.272,-.095),L_(.262,1.200,.240); d=u(nk-ft); up=np.array([0,0,1.]); side=u(np.cross(d,up)); up=np.cross(side,d); ln=np.linalg.norm(nk-ft)
+    c=mat('linen',(.80,.76,.69),.95,sheen=.35); wv=c.noise(260,3,.6); c.bump(wv,.16,.0012); n,k=64,60; V=[]
     for i in range(k):
-        v=i/(k-1); g=max(0,1-abs(2*v-1)**3.2)**.42; g*=.80+.24*math.sin(math.pi*min(1,v*.62+.18))
-        for q in range(n):
-            a=q/n*2*math.pi; e=0
-            for c0,sl,w_,d in ((.30,.42,.030,.0075),(.62,-.46,.034,.0080),(.47,.30,.018,.0032),(.80,-.25,.020,.0036),(.16,-.30,.022,.0040),(.90,.18,.016,.0030)): t=v-c0-sl*math.sin(a+math.pi)*.42; e+=d*(math.exp(-(t/w_)**2) if t>0 else math.exp(-(t/(w_*.35))**2))
-            r=1+e/.075; X=.100*g*r*math.cos(a); Y=.082*g*r*math.sin(a); Z=v*L; V.append((x+X+Z*math.sin(tilt),y+Y,z+Z*math.cos(tilt)))
-    mesh('wrap',V,[(i*n+q,i*n+(q+1)%n,(i+1)*n+(q+1)%n,(i+1)*n+q) for i in range(k-1) for q in range(n)],c)
-    H=np.array([x+(L+.024)*math.sin(tilt)+.012,y+.004,z+(L+.024)*math.cos(tilt)]); sk=mat('babe',(.66,.36,.27),.5); ball(H,.052,sk,(.98,1.04,1.08),40); ball(H+[-.052,.004,-.012],.011,sk,(.6,1.,1.35),16); hr=mat('down',(.05,.035,.028),.8); ball(H+[0,-.004,-.002],.0528,hr,(.985,1.035,1.05),40)
-    kn=mat('knit',(.86,.68,.30),.95,sheen=.4); w_=kn.node('ShaderNodeTexWave'); w_.inputs['Scale'].default_value=62; w_.bands_direction='X'; kn.L(kn.world(),w_.inputs['Vector']); w2=kn.node('ShaderNodeTexWave'); w2.inputs['Scale'].default_value=70; w2.bands_direction='Z'; kn.L(kn.world(),w2.inputs['Vector']); kn.bump(kn.math('ADD',w_.outputs[1],w2.outputs[1]),.35,.0016)
-    P=[(.0005,.0705),(.019,.069),(.039,.059),(.053,.041),(.0610,.016),(.0625,-.004),(.0655,-.006),(.0675,-.013),(.0660,-.021),(.0600,-.023)]; lathe(P,kn,64,tuple(H),(math.radians(-12),math.radians(14),0)); ball(H+np.array([.014,.012,.071]),.013,kn,(1,1,.9),20)
+        v=i/(k-1); g=(max(0,1-abs(2*v-1)**3.4))**.45; r=(.046+.036*math.sin(math.pi*min(1,.18+v*.72)))*g
+        for q in range(n): a=q/n*2*math.pi; V.append(ft+d*(v*ln)+side*(r*1.05*math.cos(a))+up*(r*.92*math.sin(a)))
+    body=mesh('wrap',V,[(i*n+q,(i+1)*n+q,(i+1)*n+(q+1)%n,i*n+(q+1)%n) for i in range(k-1) for q in range(n)],c); H=nk+d*.050+up*.004; hd=ball(H,.0585,mat('babe',(.66,.36,.27),.5),(1,1,1),32)
+    ball(H+side*.057+up*.004-u(d+up*.18-side*.12)*.034,.0135,mat('babe',(.66,.36,.27),.5),(.62,.5,1.1),16); kn=mat('knit',(.84,.66,.30),.95,sheen=.4); tc=kn.coord('Object'); 
+    for ax,sc in (('X',150),('Z',118)): w_=kn.node('ShaderNodeTexWave'); w_.inputs['Scale'].default_value=sc/6.283; w_.bands_direction=ax; kn.L(tc,w_.inputs['Vector']); w2=w_ if ax=='X' else w2; w1=w_
+    kn.bump(kn.math('ADD',w2.outputs[1],w1.outputs[1]),.30,.0014); cr=u(d+up*.18-side*.12); ro=Vector(cr).to_track_quat('Z','Y').to_euler()
+    P=[(r*1.12,z*1.12) for r,z in ((.0005,.0590),(.020,.0572),(.038,.0500),(.0500,.0370),(.0572,.018),(.0590,-.004),(.0628,-.006),(.0648,-.015),(.0630,-.026),(.0560,-.029))]; cap=lathe(P,kn,64,tuple(H),tuple(ro)); ball(H+cr*.074,.0145,kn,(1,1,1),20)
+    # the blanket: laid over it, a little longer on our side
+    nx,ny=84,84; x0,x1,S=-.052,ln+.050,.325; V=[]; U_=[]; R_=lambda a:max(.030,(.046+.036*math.sin(math.pi*min(1,max(0,.18+(1-a/ln)*.72))))*max(0,1-abs(2*min(1,max(0,a/ln))-1)**3.4)**.45,.060*math.exp(-(max(0,a)/.06)**2))+.009
+    for j in range(ny+1):
+        for i in range(nx+1): a,t=x0+(x1-x0)*i/nx,S*j/ny; r=R_(a); f=min(t/r,1.75); l=max(0,t-r*1.75); V.append(nk-d*a+side*(-math.cos(f)*r*1.05+l*math.sin(f))+up*(math.sin(f)*r*.95+l*math.cos(f)+.004*math.sin(a*41+t*13)*min(1,l*30))); U_.append((i/nx,j/ny))
+    F=[(j*(nx+1)+i,j*(nx+1)+i+1,(j+1)*(nx+1)+i+1,(j+1)*(nx+1)+i) for j in range(ny) for i in range(nx)]; bl=mat('blank',(.82,.79,.72),.95,sheen=.35); bl.bump(bl.noise(230,3,.6),.18,.0014); sp=bl.node('ShaderNodeSeparateXYZ'); bl.L(bl.coord('UV'),sp.inputs[0]); ln_=lambda a,b_: bl.math('MULTIPLY',bl.ramp(sp.outputs[1],a-.004,a+.004),bl.ramp(sp.outputs[1],b_-.004,b_+.004,1,0)); bl.color(bl.mix(bl.math('ADD',ln_(.885,.915),ln_(.935,.946)),(.82,.79,.72),(.36,.52,.62))); o=mesh('blank',V,F,bl,uv=U_); sc=bpy.context.scene
+    g_=o.vertex_groups.new(name='tuck'); g_.add([i for i in range(nx-9)],1.,'REPLACE'); g_.add([nx+1+i for i in range(nx-9)],.6,'REPLACE')
+    for q in [body,hd,cap,*O]: q.modifiers.new('hit','COLLISION'); q.collision.thickness_outer=.004; q.collision.use_culling=False; q.collision.cloth_friction=18
+    m=o.modifiers.new('cloth','CLOTH'); st=m.settings; st.quality=5; st.mass=.16; st.air_damping=2.; st.tension_stiffness=12; st.compression_stiffness=12; st.shear_stiffness=4; st.bending_stiffness=.12; st.vertex_group_mass='tuck'; st.pin_stiffness=2.; m.collision_settings.distance_min=.004; m.collision_settings.collision_quality=2; sc.frame_start=1; sc.frame_end=60; m.point_cache.frame_start=1; m.point_cache.frame_end=60
+    for f in range(1,46): sc.frame_set(f)
+    e=o.evaluated_get(bpy.context.evaluated_depsgraph_get()); q=[tuple(v.co) for v in e.data.vertices]; o.modifiers.clear(); [o.data.vertices[i].__setattr__('co',v) for i,v in enumerate(q)]; o.data.update(); t=o.modifiers.new('thick','SOLIDIFY'); t.thickness=.0035; sb=o.modifiers.new('sub','SUBSURF'); sb.levels=sb.render_levels=2
+    for q in [body,hd,cap,*O]: q.modifiers.clear()
 # ---------- a day with sun: she has her raincoat on all the same
 def yard(what):
     fresh(w,h,spp); stuff(); s=bpy.context.scene; n=s.world.node_tree; L=n.links.new; bg=n.nodes['Background']; tc=n.nodes.new('ShaderNodeTexCoord'); sp=n.nodes.new('ShaderNodeSeparateXYZ'); L(tc.outputs['Generated'],sp.inputs[0]); r=n.nodes.new('ShaderNodeValToRGB'); e=r.color_ramp.elements; e[0].position=0; e[0].color=(.80,.86,.92,1); e[1].position=.55; e[1].color=(.10,.30,.72,1); q=n.nodes.new('ShaderNodeTexNoise'); q.inputs['Scale'].default_value=2.2; q.inputs['Detail'].default_value=8; mp=n.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(1,1,3.); L(tc.outputs['Generated'],mp.inputs[0]); L(mp.outputs[0],q.inputs['Vector']); rr=n.nodes.new('ShaderNodeValToRGB'); rr.color_ramp.elements[0].position=.50; rr.color_ramp.elements[1].position=.68; L(q.outputs[0],rr.inputs[0]); mx=n.nodes.new('ShaderNodeMix'); mx.data_type='RGBA'; L(rr.outputs[0],mx.inputs[0]); L(r.outputs[0],mx.inputs[6]); mx.inputs[7].default_value=(1.05,1.05,1.05,1); L(sp.outputs[2],r.inputs[0]); L(mx.outputs[2],bg.inputs[0]); bg.inputs[1].default_value=.9

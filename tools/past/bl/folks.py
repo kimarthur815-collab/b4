@@ -75,7 +75,7 @@ def fighter(tall=1.78,hair_='hair_short04',shape=None):
     if not _B: _B.update(_old())
     m=Man(tall,ok(shape or FIGHT),(hair_,'shoes_shoes06') if hair_ else ('shoes_shoes06',)); r=_B['trunks'](m,.55); V,F,W=r[0],r[1],r[2]; F=np.array([list(f)+[f[-1]]*(4-len(f)) for f in F]) if any(len(f)!=4 for f in F) else np.array(F); m.add('trunks',F,F,V,W,np.zeros((len(V),2))); return m
 def glove(p,dirn,up_,side,col): # p: the wrist, dirn: where the knuckles are, up_: the back of the hand
-    m=mat('glove'+col,col,.28,coat=.5); w=mat('cuff','#e8e2d4',.6); d=Vector(u(dirn)); a=Vector(u(up_)); s=d.cross(a).normalized(); a=s.cross(d).normalized(); M3=Matrix((s,d,a)).transposed(); O=[]
+    m=mat('glove'+col,col,.40,coat=.22); m.times(m.ramp(m.noise(16,6,.62),.3,.75,.66,1.08)); m.rough(m.ramp(m.noise(22,6,.6),.3,.7,.30,.58)); m.bump(m.math('ADD',m.noise(38,7,.72),m.math('MULTIPLY',m.noise(320,3,.6),.25)),.55,.0045); w=mat('cuff','#e8e2d4',.7); w.times(w.ramp(w.noise(30,5,.6),.3,.75,.80,1.03)); w.bump(w.noise(60,5,.7),.3,.002); d=Vector(u(dirn)); a=Vector(u(up_)); s=d.cross(a).normalized(); a=s.cross(d).normalized(); M3=Matrix((s,d,a)).transposed(); O=[]
     for c,r,q in (((0,.105,0),.080,(1.,1.12,.92)),((0,.050,-.012),.062,(1.,1.1,.9)),((-.062*side,.075,-.028),.034,(.9,1.7,.95))): o=ball((0,0,0),r,m,(1,1,1),28); o.scale=q; o.rotation_euler=M3.to_euler(); o.location=Vector(p)+M3@Vector(c); O.append(o)
     O.append(rod(Vector(p)-d*.065,Vector(p)+d*.030,.052,w)); return O
 def boxes(m,pose,at,yaw,col='#a3161a',trunk=(.62,.60,.56,.6),shoes=.35,**k): # like stand(), with gloves on
