@@ -51,7 +51,7 @@
 
 ## 괴물 모델
 
-복서는 이 저장소 주인이 [Tripo](https://www.tripo3d.ai)로 직접 만든 모델에 움직임을 입힌 것입니다. 긴 사람, 기는 것, 경비원, 젖은 여자는 [Tripo](https://www.tripo3d.ai)로 모델과 기본 움직임을 만든 다음 면 수를 줄이고 색을 다시 칠했습니다. 덮개는 천을 계산해서 만들었습니다. 아직 만드는 중인 복서도 Tripo로 모델과 뼈대를 만들고 색을 다시 칠했고, 움직임은 아래의 CMU 기록에서 옮겼습니다. 메두사 머리는 ChatGPT로 그린 그림을 Tripo로 입체로 만들고 다시 손질한 것입니다. 노란 비옷 입은 아이도 Tripo로 만들고 색을 다시 칠했습니다. 휴대폰을 든 손도 Tripo로 만들고 손질했습니다.
+복서는 이 저장소 주인이 [Tripo](https://www.tripo3d.ai)로 직접 만든 모델에 움직임을 입힌 것입니다. 긴 사람, 기는 것, 경비원, 젖은 여자는 [Tripo](https://www.tripo3d.ai)로 모델과 기본 움직임을 만든 다음 면 수를 줄이고 색을 다시 칠했습니다. 덮개는 천을 계산해서 만들었습니다. 아직 만드는 중인 복서도 Tripo로 모델과 뼈대를 만들고 색을 다시 칠했고, 움직임은 아래의 CMU 기록에서 옮겼습니다. 메두사 머리는 ChatGPT로 그린 그림을 Tripo로 입체로 만들고 다시 손질한 것입니다. 노란 비옷 입은 아이도 Tripo로 만들고 색을 다시 칠했습니다. 휴대폰을 든 손도 Tripo로 만들고 손질했습니다. `m/d/wed`의 사람도 Tripo로 만들고 고쳤고, 나머지는 `tools/wed`의 코드로 만들었습니다.
 
 도발하거나 천을 잡을 때 나오는 손, 손전등을 든 손은 [MakeHuman](https://static.makehumancommunity.org/)의 몸과 피부(CC0)를 굽히고 소매를 만들어 붙인 것입니다.
 
@@ -102,7 +102,7 @@
 ## 비주얼노벨 장면
 
 - 사람은 ChatGPT로 그린 그림을 오려 내고 색과 선을 다듬어 움직이게 했습니다. 거리는 [Blender](https://www.blender.org)로 만들어 붓질한 그림처럼 바꿨습니다.
-- 글씨: [Gowun Batang](https://fonts.google.com/specimen/Gowun+Batang), [Gowun Dodum](https://fonts.google.com/specimen/Gowun+Dodum) (SIL OFL 1.1). 쓰는 글자만 남겼습니다. 빗소리는 소리 파일 없이 게임이 만들어 내고, 비명은 위 젖은 여자 목소리입니다.
+- 글씨: [Gowun Batang](https://fonts.google.com/specimen/Gowun+Batang), [Gowun Dodum](https://fonts.google.com/specimen/Gowun+Dodum) (SIL OFL 1.1). 쓰는 글자만 남겼고, 나중에 모자란 "줘"와 "결"은 같은 글씨의 다른 글자 조각으로 짜 맞췄습니다(`tools/wed/glyphs.py`). 빗소리는 소리 파일 없이 게임이 만들어 내고, 비명은 위 젖은 여자 목소리입니다.
 - 러브레터의 손글씨: [Nanum Pen Script](https://fonts.google.com/specimen/Nanum+Pen+Script) (SIL OFL 1.1). 글꼴 파일은 들어 있지 않고, 그림으로 그려 번지게 했습니다.
 - 지하로 내려가는 길은 Blender로 만들어 붓질한 그림이고, 뒷모습은 받은 그림에 머리카락을 덧그린 것입니다.
 
