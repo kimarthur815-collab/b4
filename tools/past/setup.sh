@@ -12,7 +12,7 @@ for f in $T/mh/*.gz; do g=$H/work/hand/$(basename $f .gz); [ -f $g ] || gzip -dc
 python3 -c "import OpenEXR" 2>/dev/null || pip install -q --break-system-packages OpenEXR
 cd $C/bl && python3 tx.py
 if [ "$1" = sound ]; then
-  cd $C/say; for f in *.ogg; do [ -f ${f%.ogg}.wav ] || ffmpeg -loglevel error -i $f -ar 24000 -ac 1 ${f%.ogg}.wav; done # what they say
+  cd $C/say; for f in *.ogg; do [ -f ${f%.ogg}.wav ] || ffmpeg -loglevel error -i $f -ar $([[ $f = *_v.ogg ]] && echo 48000 || echo 24000) -ac 1 ${f%.ogg}.wav; done # what they say
   mkdir -p $H/snd/fs; cp $T/find.py $T/get.py $T/sheet.py $H/snd/fs/; cd $H/snd/fs; python3 get.py $(cat $T/tell.py $T/fx.py | grep -o "[0-9]\{5,6\}" | sort -u | grep -v "11000\|28318") # what was recorded (freesound, CC0)
   mkdir -p $H/vl; cp -r --update=none $R/tools/sting/. $H/vl/; cd $H/vl; [ -d vsco ] || { git clone -q --depth 1 --filter=blob:none --sparse https://github.com/sgossner/VSCO-2-CE vsco; cd vsco; git sparse-checkout set --no-cone "/LICENSE" "/Strings/Solo Violin/Arco Vib/*" "/Strings/Cello Section/susvib/*" "/Strings/Viola Section/susvib/*" "/Strings/Violin Section/susVib/*"; } # cellos and violins (CC0)
 fi

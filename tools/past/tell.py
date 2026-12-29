@@ -1,12 +1,12 @@
 # tell.py who… : his own words, the music box and the cellos, and the small sounds between -> out/who.wav, and when everything happens -> out/who.json
-import sys,json,os,re; sys.path.insert(0,'/home/claude/cut'); from music import *; import fx; from story import S as STORY
+import sys,json,os,re,itertools; sys.path.insert(0,'/home/claude/cut'); from music import *; import fx; from story import S as STORY
 OUT='/home/claude/cut/out/'; os.makedirs(OUT,exist_ok=True); PICK=json.load(open('/home/claude/cut/pick.json')) if os.path.exists('/home/claude/cut/pick.json') else {}
 # how the tune goes for each of them | the pause before each line
 O={'crawler':dict(m=dict(key=0,q=66,seed=11),gap=[2.7,1.0,1.1,2.4,1.4,2.0],tail=5.2),'woman':dict(m=dict(key=3,q=63,tune='B',seed=12,duet=1),gap=[2.8,1.0,1.2,1.3,1.4,1.5],tail=5.4),'cover':dict(g=.80,m=dict(key=-2,q=60,seed=13,skip=8,q2=64),gap=[2.7,1.1,2.9,1.1,3.7,2.0],tail=7.0),'boxer':dict(m=dict(key=-3,q=60,seed=14),gap=[2.7,1.2,3.6,1.6,1.2,2.0],tail=5.6),'guard':dict(m=dict(key=0,q=68,tune='C',seed=15,home=0),gap=[2.9,1.1,1.1,1.3,2.9,2.1],tail=6.0),'long':dict(m=dict(key=3,q=63,seed=16,duet=1,skip=8,q2=66),gap=[2.6,.9,1.3,1.0,1.1,5.0,2.6],tail=8.0)}
 RMS=lambda x:np.sqrt((x**2).mean()+1e-12)
 def voice(w,i):
     n=PICK.get(f'{w}{i}',f'{w}{i}_1'); x,r=sf.read(f'/home/claude/cut/say/{n}.wav',dtype='f4'); x=x if x.ndim==1 else x.mean(1); h=int(.01*r); e=np.array([RMS(x[k:k+h]) for k in range(0,len(x)-h,h)]); on=np.where(e>.030*e.max())[0]; a,b=max(0,on[0]*h-int(.04*r)),min(len(x),(on[-1]+1)*h+int(.16*r)); x=x[a:b]
-    x=ss.resample_poly(x,147,80).astype(np.float32); x=ss.sosfilt(ss.butter(2,75,'highpass',fs=SR,output='sos'),x).astype(np.float32); f=int(.010*SR); x[:f]*=np.linspace(0,1,f); f=int(.12*SR); x[-f:]*=np.linspace(1,0,f)**1.4
+    x=ss.resample_poly(x,SR,r).astype(np.float32); x=ss.sosfilt(ss.butter(2,75,'highpass',fs=SR,output='sos'),x).astype(np.float32); f=int(.010*SR); x[:f]*=np.linspace(0,1,f); f=int(.12*SR); x[-f:]*=np.linspace(1,0,f)**1.4
     # quiet words a little nearer, loud ones a little further away
     e=np.sqrt(ss.sosfiltfilt(ss.butter(1,7,'lowpass',fs=SR,output='sos'),x.astype(np.float64)**2).clip(1e-10)); t=np.percentile(e[e>.05*e.max()],70); g=np.clip((e/t)**-.34,.62,1.75); g=np.where(e<.05*e.max(),np.minimum(g,1.1),g); g=ss.sosfiltfilt(ss.butter(1,5,'lowpass',fs=SR,output='sos'),g); x=(x*g).astype(np.float32); a=e[e>.1*e.max()]; x*=10**(-19.0/20)/np.sqrt((x[e>.1*e.max()]**2).mean()); x=np.tanh(x*1.15)/1.15
     # the pieces between the pauses in it
@@ -18,6 +18,11 @@ def voice(w,i):
             else: P.append([s*h/SR,k*h/SR])
             s=None
     P=[p for p in P if p[1]-p[0]>.07]; return x,P
+def words(P,s): # when he says each word: the pieces between the pauses, and the syllables spread over them. a pause comes where there is a comma or a full stop, if that can be
+    W=s.split(' '); n=[len(re.sub('[^가-힣]','',w)) for w in W]; best=(1e9,)
+    for q in itertools.combinations(range(1,len(W)),len(P)-1): c=(0,)+q+(len(W),); best=min(best,(np.std([np.log(sum(n[u:v])/(b-a)) for (a,b),u,v in zip(P,c,c[1:])])+.6*sum(W[k-1][-1] not in '.,…' for k in q),c))
+    if len(best)<2: return None
+    return [round(a+(b-a)*sum(n[u:k])/sum(n[u:v]),2) for (a,b),u,v in zip(P,best[1],best[1][1:]) for k in range(u,v)]
 def when(L,end,q,start=1.25): # the cellos come in with one of his lines, as late as the tune can still be played to its end
     B=[]
     for k in (4,3,2):
@@ -116,5 +121,5 @@ def tell(w):
     for i,(x,P) in enumerate(V): put(A,fx.two(x),L[i],1); k=int(L[i]*SR); sp[k:k+len(x)]=1
     d=ss.sosfiltfilt(ss.butter(1,1.1,'lowpass',fs=SR,output='sos'),sp); d=(1-.30*np.clip(d,0,1)).astype(np.float32)[:,None]; Y=mix(M*d,S*d,.20,.42,.092,.60)*o.get('g',1); A=hall(A,1.5,.075,9,.018,3600); F=F*(1-.75*(1-d)); n=N; Z=fit(Y,n)+fit(A,n)+fit(F,n); f=int(1.4*SR); Z[-f:]*=np.linspace(1,0,f)[:,None]; Z=Z[:int(end*SR)]; f=int(.8*SR); Z[-f:]*=(np.linspace(1,0,f)**1.5)[:,None]; m=np.abs(Z).max(); Z=np.where(np.abs(Z)>.70,np.sign(Z)*(.70+.25*np.tanh((np.abs(Z)-.70)/.25)),Z).astype(np.float32)
     db=lambda x:round(20*np.log10(RMS(x)),1); print(w,'len',round(end,2),'lines',[round(v,1) for v in L],'turn',round(turn,1),info,'peak',round(float(m),2),'marks',[round(v,2) for v in at]); v=sp[:len(Z)]>0; print('   voice',db(A[:len(Z)][v]),'music under it',db(fit(Y,len(Z))[v]),'music alone',db(fit(Y,len(Z))[~v]),'rest under it',db(F[:len(Z)][v]),'rest alone',db(F[:len(Z)][~v]))
-    sf.write(OUT+w+'.wav',Z,SR); np.save('/tmp/F_'+w+'.npy',F[:len(Z)]); json.dump(dict(len=round(end,2),say=[[round(L[i],2),round(Z_[i],2),STORY[w][i][0]] for i in range(n_)],at=[round(float(v),2) for v in at]),open(OUT+w+'.json','w'),ensure_ascii=False)
+    sf.write(OUT+w+'.wav',Z,SR); np.save('/tmp/F_'+w+'.npy',F[:len(Z)]); json.dump(dict(len=round(end,2),say=[[round(L[i],2),round(Z_[i],2),STORY[w][i][0],words(V[i][1],STORY[w][i][0])] for i in range(n_)],at=[round(float(v),2) for v in at]),open(OUT+w+'.json','w'),ensure_ascii=False)
 for w in sys.argv[1:]: tell(w)
