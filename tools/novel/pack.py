@@ -9,7 +9,7 @@ REPO='/home/claude/b4-no-exit'; VN='/home/claude/vn'; D=f'{REPO}/m/d/novel'; os.
 for f in glob.glob(f'{VN}/out/her/*'): subprocess.run(['cp',f,D])
 Image.open(f'{VN}/out/bg2.jpg').save(f'{D}/bg.webp',quality=84,method=6); Image.open(f'{VN}/out/ghost.png').convert('RGB').resize((1600,900),Image.LANCZOS).save(f'{D}/ghost.webp',quality=76,method=6); Image.open(f'{VN}/out/off.jpg').save(f'{D}/off.webp',quality=80,method=6); Image.open(f'{VN}/out/car2.jpg').resize((1600,900),Image.LANCZOS).save(f'{D}/car.webp',quality=76,method=6)
 [Image.open(f'{VN}/out/ramp{k}.jpg').resize((1600,900),Image.LANCZOS).save(f'{D}/r{k}.webp',quality=76,method=6) for k in(1,2,3)]; subprocess.run(['cp','/home/claude/letter/out/given.webp',f'{D}/letter.webp'])
-Image.open(f'{VN}/her/cg2.png').resize((1840,1110),Image.LANCZOS).save(f'{D}/cg.webp',quality=86,method=6)
+Image.open(f'{VN}/her/cg2.png').resize((1840,1110),Image.LANCZOS).save(f'{D}/cg.webp',quality=86,method=6); subprocess.run(['cp',f'{VN}/out/cut.webp',D])
 for i in range(8): Image.open(f'{VN}/out/att{i+2}.png').convert('RGB').resize((1024,576),Image.LANCZOS).save(f'{D}/bite{i}.webp',quality=68,method=6)
 open(f'{D}/scream.mp3','wb').write(base64.b64decode(json.load(open(f'{REPO}/m/d/voices.json'))['scream2']))
 js=open(f'{REPO}/m/novel.js',encoding='utf8').read(); page_='비 오는 저녁 소리 있음, 깜짝 놀랄 수 있음 시작 다시 하기 붙잡혔다. 편지를 받았다. 편지는 못 받았다.'; used={c for c in js+page_ if ord(c)>0x2000}|set(map(chr,range(32,127)))

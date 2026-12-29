@@ -10,11 +10,10 @@
 #novel .far img{inset:0;width:100%;height:100%;object-fit:cover}
 #novel .far i{position:absolute;left:83.8%;top:12%;width:64cqh;height:64cqh;margin:-32cqh;border-radius:50%;background:radial-gradient(closest-side,#ffd59a59,#ffb96a21 34%,#ffb96a00);mix-blend-mode:screen;animation:n-lamp 5.3s ease-in-out infinite}
 #novel .rain{inset:0;width:100%;height:100%}
-/* the lights go out one step after the other, and at last it is not a street any more */
+/* the lights go out one step after the other. it stays a street for as long as one stands in it */
 #novel .far [data-n=off],#novel .far [data-n=car]{opacity:0;transition:opacity 1.5s}
 #novel .far [data-n^=r]{opacity:0}
 #novel:is([data-bad="1"],[data-bad="2"],[data-bad="3"]) .far [data-n=off]{opacity:1}
-#novel[data-bad="2"][data-at="0"] .far [data-n=car]{opacity:.62}
 #novel[data-bad="3"] .far [data-n=car]{opacity:1}
 #novel:not([data-bad="0"]) .far i,#novel:not([data-at="0"]) .far i{opacity:0;animation:none}
 #novel .gloom,#novel .edge{position:absolute;inset:0;pointer-events:none;opacity:0}
@@ -24,6 +23,7 @@
 #novel .edge{background:radial-gradient(58% 78% at 53% 42%,#02040b00 34%,#02040bd9 100%);transition:opacity 1.6s}
 #novel[data-bad="1"] .edge{opacity:.62}
 #novel:is([data-bad="2"],[data-bad="3"]) .edge{opacity:.30}
+#novel[data-bad="2"][data-at="0"] .edge{opacity:.62}
 /* the way down: into the entrance, then round and round, and at the bottom the car park itself */
 #novel.leaves .far{transform-origin:15.7% 61%;animation:n-in 1.9s cubic-bezier(.5,0,.9,.6) both}
 #novel.there.leaves .her{opacity:0;transform:translate(calc(-54.34% - 34cqw),8cqh) scale(.36);transition:transform 1.9s cubic-bezier(.45,0,.75,.7),opacity .5s 1.2s}
@@ -76,9 +76,16 @@
 /* ---------- she, as somebody drew her who has seen her: twice the wrong answer, and one stands before this */
 #novel .cg{position:absolute;left:53.5%;top:-.4cqh;height:133cqh;aspect-ratio:2400/1448;margin-left:-117.94cqh;transform-origin:53.5% 31%;opacity:0;transition:opacity 1.2s}
 #novel .cg img{inset:0;width:100%;height:100%;transform-origin:54% 100%;animation:n-lean 11s ease-in-out infinite alternate}
+/* in the street it is she alone, cut out of that picture: the car park behind her comes only once one is down there */
+#novel .cg [data-n=cut]{left:28.917%;width:45.25%;transform-origin:55.4% 100%}
+#novel[data-at="0"] .cg [data-n=cg],#novel:not([data-at="0"]) .cg [data-n=cut]{opacity:0}
 #novel:is([data-bad="2"],[data-bad="3"]) .cg{opacity:1;transition:none}
 #novel:is([data-bad="2"],[data-bad="3"]) .her{opacity:0;transition:none}
-#novel:is([data-at="1"],[data-at="2"],[data-at="3"],.leaves) .cg{opacity:0;transition:none}
+#novel:is([data-at="1"],[data-at="2"],[data-at="3"]) .cg{opacity:0;transition:none}
+/* she turns round and goes ahead, whatever she looks like */
+#novel.turns .cg{opacity:0;transition:opacity .3s}
+#novel.there.turns:not(.leaves) .her{opacity:1;transition:opacity .2s}
+#novel[data-bad="2"][data-at="0"] .pose.b img{filter:brightness(.66) saturate(.7)}
 #novel.there:is([data-at="1"],[data-at="2"],[data-at="3"]) .her{opacity:1}
 #novel.near .cg{animation:n-near .75s cubic-bezier(.4,0,.8,.5) both}
 @keyframes n-lean{from{transform:scale(1.012) rotate(-.22deg)}to{transform:scale(1.034) rotate(.26deg)}}
