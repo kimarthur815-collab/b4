@@ -1,6 +1,6 @@
 # what the other files here share. work is done in WORK, nothing is written into the game before swap.py
 import json,os,re,base64,subprocess,sys,numpy as np
-HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.abspath(HERE+'/../../../..'); WORK=os.environ.get('WORK','/home/claude/again'); GAME=ROOT+'/m/d/novel/voice.json'
+HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.abspath(HERE+'/../../../..'); WORK=os.environ.get('WORK','/home/claude/again'); GAME=os.environ.get('GAME',ROOT+'/m/d/novel/voice.json')
 sys.path.insert(0,HERE); from feat import *
 J=json.load(open(HERE+'/lines.json')); LINES={int(k):v for k,v in J['lines'].items()}; p=lambda s:re.sub('[^가-힣]','',s); os.makedirs(WORK+'/say',exist_ok=True)
 V=json.load(open(GAME)); LEAD=V.pop('~'); K=list(V)+[t for t in J['more'] if t not in V] # her lines in the order of the game, then those that are not in it yet
