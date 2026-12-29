@@ -1,5 +1,5 @@
-crawl_ c1
-crawl_ c2
-crawl_ c3
-crawl_ d1:base,bulb
-crawl_ d2:base,bulb
+street shut
+street late
+street past1
+street past2
+street far

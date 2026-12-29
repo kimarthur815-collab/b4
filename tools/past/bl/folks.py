@@ -21,7 +21,12 @@ class Kid: # the little one of the game, on the same strings as the others
         s.W/=np.maximum(s.W.sum(1,keepdims=True),1e-9); s.parts={'kid':dict(F=I,V=s.V,W=s.W,T=uv,lay=lay)}
     fk=Man.fk; skin_=Man.skin_; rest=Man.rest; reach=Man.reach; turn=Man.turn
 KIDS={}
+def bare(tex,shirt=None,name='plain06.jpg'): # the shirt without what is printed on it. shirt: its colour
+    import cv2,shutil; a=cv2.imread(TX+tex).astype(np.float32); k=a.shape[0]/600; [a.__setitem__((slice(int(y0*k),int(y1*k)),slice(int(x0*k),int(x1*k))),a[int(20*k),int(560*k)]) for x0,y0,x1,y1 in ((116,66,178,102),(264,70,376,124),(438,90,452,108))]
+    if shirt: a[:int(256*k)]*=np.array(shirt[::-1],np.float32)
+    cv2.imwrite(TX+name,a.clip(0,255).astype(np.uint8),[1,95]); shutil.copy(TX+tex.replace('.jpg','_normal.jpg'),TX+name.replace('.jpg','_normal.jpg')); return name
 def cloth(n,tex,tint=(1,1,1),rough=.85):
+    if tex=='outfit_male_casualsuit06.jpg': tex=bare(tex)
     m=Mat(n,(.5,.5,.5),rough,sheen=.15); m.color(m.mix(1.,m.picture(TX+tex),tint,'MULTIPLY')); nm=TX+tex.rsplit('.',1)[0]+'_normal.jpg'
     if os.path.exists(nm): q=m.node('ShaderNodeNormalMap'); q.inputs[0].default_value=1.; m.L(m.picture(nm,raw=True),q.inputs[1]); m.L(q.outputs[0],m.p.inputs['Normal'])
     return m

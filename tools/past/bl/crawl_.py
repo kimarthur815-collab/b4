@@ -3,7 +3,10 @@ from park import *; from folks import *; from long_ import walks
 OLD=(.46,.44,.42); WORK={'outfit_male_worksuit01':(.95,.95,.98),'shoes_shoes02':.5}
 def him(): return Man(1.71,ok({MALE:1,YM+'averagemuscle-averageweight':1.}),('outfit_male_worksuit01','hair_short03','shoes_shoes02'))
 CHILD='macrodetails/asian-male-child'
-def son(tall=1.12): return Man(tall,ok({CHILD:1}),('outfit_male_casualsuit06','hair_short04','shoes_shoes06'))
+def son(tall=1.08):
+    q='child-averagemuscle-averageweight'; m=Man(tall,ok({CHILD:1,'macrodetails/universal-male-'+q:1,'macrodetails/height/male-'+q+'-minheight':1.}),('outfit_male_casualsuit06','hair_short02','shoes_shoes06')); y0=m.X0[AT['Neck']][1]+.012; c=np.array([m.X0[AT['Head']][0],y0,0]) # a small one has a large head on narrow shoulders
+    def small(P): t=np.clip((P[:,1]-y0)/.035,0,1)[:,None]; w_=.86+.14*np.clip((P[:,1]-y0)/.03+.5,0,1); P=P*np.c_[P[:,0]*0+1,P[:,0]*0+1,w_]; return P*(1-t)+(c+(P-c)*1.24)*t
+    seen={}; [q_.__setitem__('V',seen.setdefault(id(q_['V']),small(np.asarray(q_['V'],float)))) for q_ in m.parts.values()]; m.X0=small(np.asarray(m.X0,float)); m.V=seen.get(id(m.V),m.V) if False else m.parts['body']['V']; m.parts['outfit_male_casualsuit06']['tex']=bare('outfit_male_casualsuit06.jpg',(.95,.30,.22),'son06.jpg'); return m
 def helm(yaw,tip=0.,col='#e9b11c',up_=.112,fw=.018): # on the head of whoever was put there last
     p=np.array(stand.hand('','Head')); m=mat('helm'+col,col,.32,coat=.4); m.times(m.ramp(m.noise(30,5,.6),.3,.7,.72,1.05)); P=[(.150,0),(.146,.006),(.137,.010),(.134,.045),(.120,.085),(.085,.118),(.040,.131),(.0,.133)]; o=lathe(P,m,40); o.scale=(1.13,.98,1.); e=link(bpy.data.objects.new('helm',None)); o.parent=e
     k=box((-.128,-.016,.0),(.128,.016,.012),m,.004); k.location=(0,0,.128); k.parent=e; b=mesh('peak',[(.10,-.10,.004),(.10,.10,.004),(.205,.055,-.012),(.215,0,-.014),(.205,-.055,-.012)],[(0,4,3,2,1)],m,smooth=False); b.modifiers.new('s','SOLIDIFY').thickness=.006; b.parent=e
@@ -59,7 +62,7 @@ def site(what):
         def p(m,R,h): feet(m,R,h,(-.03,0,-.12),(.05,0,.13)); m.turn(R,'Neck',about([0,0,1],.10)); m.turn(R,'Head',about([0,0,1],.16)); y=h[1]; m.reach(R,h,'Right',(.05,y-.045,.34),(-.4,1.2,.6)); m.reach(R,h,'Left',(-.02,y-.06,-.26),(-.6,1.2,-.5)); return h
         stand(m,p,(-.42,3.5),a,WORK); helm(a,-.24); q=stand.hand('Right'); k=son()
         def s_(m,R,h): feet(m,R,h,(-.02,0,-.075),(.03,0,.08)); m.turn(R,'Neck',about([0,0,1],.14)); m.turn(R,'Head',about([0,0,1],.24)); y=m.X0[AT['LeftArm']][1]; m.reach(R,h,'Left',(.07,y+.0,-.235),(-.2,y-.28,-.35)); m.reach(R,h,'Right',(.32,y+.23,.10),(.1,y-.05,.34)); return h
-        stand(k,s_,(q[0]+.215,3.47),a+.05,{'outfit_male_casualsuit06':(.95,.42,.34),'shoes_shoes06':.6}); lamp('AREA',(3.0,.9,2.4),26,(1.,.60,.32),to=(0,3.5,.9),shape=(1.2,1.2)); eye((.0,-.05,1.02),(0,20,4.3),38.6)
+        stand(k,s_,(q[0]+.215,3.47),a+.05,{'shoes_shoes06':.6,'hair_short02':(1.8,1.6,1.5)}); lamp('AREA',(3.0,.9,2.4),26,(1.,.60,.32),to=(0,3.5,.9),shape=(1.2,1.2)); eye((.0,-.05,1.02),(0,20,4.3),38.6)
 def crayon(path): # what he has in the lid of his lunch box: his child drew it
     import cv2; g=np.random.default_rng(3); H_,W__=900,1240; a=np.full((H_,W__,3),(214,226,232),np.float32); tooth=cv2.GaussianBlur(g.normal(0,1,(H_,W__)).astype(np.float32),(0,0),1.1); tooth/=tooth.std()
     def line(P,c,w_=15,n=2):
@@ -108,6 +111,77 @@ def cellar(what): # d1: the lamp hangs still. d2: it does not
         o=box((-1.6,-.9,-.13),(1.6,.9,.13),c); o.location=(2.3,7.2,1.25); o.rotation_euler=(math.radians(18),math.radians(42),.2); [rod((1.3+.2*k,6.6+.2*k,2.0-.1*k),(.9+.25*k,6.4+.2*k,2.9),.012,mat('rust',(.16,.07,.035),.8),6) for k in range(5)]
     v=Mat('air',(.5,.5,.5)); n=v.t; n.nodes.remove(v.p); s=n.nodes.new('ShaderNodeVolumePrincipled'); s.inputs['Color'].default_value=(.78,.70,.60,1); s.inputs['Density'].default_value=.0; ns=v.noise(.75,5,.6,.6); dens=v.ramp(ns,.38,.72,.02 if br else .012,.42 if br else .03); v.L(dens,s.inputs['Density']); v.L(s.outputs[0],n.nodes['Material Output'].inputs['Volume']); a_=box((-6,1.2,.0),(6,12,2.89),v); bpy.context.scene.cycles.volume_step_rate=3.; bpy.context.scene.cycles.volume_bounces=0
     lamp('AREA',(-5.,1.,2.2),12 if br else 26,(.45,.58,.9),to=(0,6,1.),shape=(1.,1.4)); eye((0,-.1,1.30),(.05,6,1.34),38.6)
-F_={'c1':site,'c3':site,'c2':lunch,'d1':cellar,'d2':cellar}
+# ---------- the hole. a pipe that goes up to where the others are, a hammer, and one crack with light in it. ray: what falls through it
+def lump(G,c,at,r_,flat=.7): V=np.array([[sx,sy,sz] for sx in (-1,1) for sy in (-1,1) for sz in (-1,1)])*r_*G.uniform(.45,1.,(8,3))*(1,1,flat); a=G.uniform(0,6.28); R=np.array([[math.cos(a),-math.sin(a),0],[math.sin(a),math.cos(a),0],[0,0,1]]); return mesh('pc',V@R.T+np.array(at),[(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)],c,smooth=False)
+def raw_(): c=mat('raw',(.36,.35,.33),.85); c.times(c.ramp(c.noise(.8,7,.65),.3,.75,.62,1.08)); c.bump(c.noise(14,8,.7),.35,.02); return c
+def slab(c,at,size,rot): o=box(tuple(-np.array(size)/2),tuple(np.array(size)/2),c,.012); o.location=at; o.rotation_euler=[math.radians(a) for a in rot]; return o
+def air(lo,hi,a,b,step=3.): # dust, so that light can be seen on its way
+    v=Mat('air',(.5,.5,.5)); n=v.t; n.nodes.remove(v.p); s=n.nodes.new('ShaderNodeVolumePrincipled'); s.inputs['Color'].default_value=(.80,.76,.70,1); v.L(v.ramp(v.noise(1.6,5,.6,.7),.34,.72,a,b),s.inputs['Density']); v.L(s.outputs[0],n.nodes['Material Output'].inputs['Volume']); box(lo,hi,v); bpy.context.scene.cycles.volume_step_rate=step; bpy.context.scene.cycles.volume_bounces=0
+def hole(what): # h1: he lifts it. h2: it hits. h3: he cannot any more
+    fresh(w,h,spp); stuff(); c=raw_(); G=np.random.default_rng(11); rs=mat('rust',(.16,.07,.035),.8); box((-5,-3,-.1),(5,6,0),mat('flr',(.10,.09,.08),.9)); box((-5,4.4,-.1),(5,4.6,4),c)
+    slab(c,(-.75,2.7,1.70),(3.6,2.6,.24),(5,-5,3)); slab(c,(2.15,2.7,.95),(2.6,2.4,.22),(4,-58,6)); slab(c,(-2.25,2.9,.75),(2.4,2.2,.22),(-6,52,-4)); slab(c,(-.2,4.0,.7),(3.4,.24,1.9),(-16,4,2)); slab(c,(1.55,2.9,1.62),(1.9,1.5,.2),(6,16,10)); [lump(G,c,(1.12+x_,2.06+y_,1.36+z_),r_) for x_,z_,y_,r_ in ((-.30,.10,.06,.13),(.36,.02,.04,.15),(.02,.17,.08,.16),(.10,-.17,.10,.13),(-.17,-.13,.12,.09),(.30,-.20,.06,.11),(-.12,.20,.02,.10))]
+    for i in range(130): x,y=G.uniform(-2.2,2.4),G.uniform(1.3,4.1); r_=G.uniform(.03,.10)*(2.2 if i%9==0 else 1); (abs(x+.2)<.62 and 1.5<y<2.5) or lump(G,c,(x,y,r_*.35+.25*max(0,abs(x)-1.1)*G.uniform(0,1)),r_)
+    for k in range(9): x=-1.9+.42*k; wire([(x,2.0+.1*math.sin(k*2),1.78-.10*x*.3),(x+.05,1.92,1.45-.05*(k%3)),(x+.16*math.sin(k*3),1.80,1.22-.10*(k%2))],.007,rs)
+    X,Y_=.50,1.98; pm=mat('pipe',(.20,.075,.045),.55,metal=.35); pm.times(pm.ramp(pm.noise(9,7,.68),.3,.75,.45,1.35)); pm.rough(pm.ramp(pm.noise(12,6,.6),.35,.7,.35,.8)); pm.bump(pm.noise(60,6,.7),.35,.003); rod((X,Y_,-.02),(X+.02,Y_,1.9),.046,pm,28); [rod((X,Y_,z),(X,Y_,z+.035),.082,pm,28) for z in (.36,.40)]; [ball((X+.066*math.cos(a),Y_+.066*math.sin(a),.445),.011,pm,(1,1,.8),10) for a in np.arange(0,6.2,1.05)]; rod((X,Y_,.205),(X+1.2,Y_+.5,.24),.036,pm,20)
+    m=him(); T3=what=='h3'; dirty={'outfit_male_worksuit01':(.62,.60,.58),'shoes_shoes02':.4,'body':(.80,.76,.72)}
+    def p(m,R,h):
+        h=np.array([-.10,.40,0]); m.reach(R,h,'Left',(.27,m.X0[AT['LeftFoot']][1],-.15),(2.,.6,-.2),leg=True); m.reach(R,h,'Right',(-.40,m.X0[AT['RightFoot']][1]+.03,.14),(1.5,-.4,.2),leg=True); m.turn(R,'RightFoot',about([0,0,1],-1.1)); bend(m,R,.62 if T3 else .30); m.turn(R,'Neck',about([0,0,1],-.25 if T3 else .06)); m.turn(R,'Head',about([0,0,1],-.40 if T3 else .10)); m.turn(R,'Head',about([0,1,0],.0 if T3 else -.18))
+        m.reach(R,h,'Left',(.82,.66 if T3 else .74,-.02),(.3,.35,-.5)); m.reach(R,h,'Right',(.30,.20,.24) if T3 else (.40,.90,.20) if what=='h1' else (.62,.70,.13),(.0,.5,.7)); fist(m,R,h,'Right'); fist(m,R,h,'Left',.7); return h
+    stand(m,p,(-.28,2.05),0.,dirty); helm(0.,.30 if T3 else -.05); r=np.array(stand.hand('Right')); f=np.array(stand.hand('Right','ForeArm')); r=r+u(r-f)*.075
+    a,b=(np.array([-.62,-.05,.78]),np.array([.78,0,.62])) if what=='h1' else (np.array([.10,-.02,.99]),np.array([.99,0,-.10])) if what=='h2' else (np.array([.93,-.25,-.12]),np.array([.10,.30,-.95])); hd=mat('haft',(.36,.22,.10),.6); hs=mat('hmh',(.16,.16,.17),.35,metal=.9); a,b=u(a),u(b); e=r+a*.225; rod(tuple(r-a*.075),tuple(e),.0135,hd); rod(tuple(e-b*.055),tuple(e+b*.060),.021,hs); rod(tuple(e+b*.052),tuple(e+b*.066),.024,hs)
+    q=np.array([1.12,2.04,1.36]); V=[q+np.array(v) for v in ((-.20,0,.02),(-.05,.0,-.035),(.12,0,-.01),(.24,0,.05),(.10,0,.055),(-.06,0,.03))]; g=mesh('crack',V,[(0,1,2,3,4,5)],Mat('sky_','#ffffff').glow(16,'#fff0da'),smooth=False); g.visible_shadow=False; GROUP.setdefault('ray',[]).append((g,0)); lamp('SPOT',tuple(q-[.03,.02,.06]),620,(1.,.90,.74),.012,to=(.28,1.90,.62),spot=math.radians(30),blend=.35,group='ray'); lamp('AREA',(-1.6,.1,1.5),3.4,(.42,.55,1.),to=(0,2,.7),shape=(.8,.8)); air((-3,1.0,.01),(3,4.3,2.2),.05,.22,2.); eye((.20,-.12,.80),(.16,2,.80),31.)
+# ---------- what he sees from down there: the ones with the lamps, and that they go. u1: they stand and listen. u2, u3, u4: fewer. u5: nobody
+def above(what):
+    fresh(w,h,spp); stuff(); sky((.012,.020,.045),1.); c=raw_(); G=np.random.default_rng(7); g=mud(); box((-30,1.72,.0),(30,60,.60),g); k=int(what[1])
+    slab(c,(-.1,1.75,1.62),(4.2,1.3,.26),(9,-3,2)); slab(c,(2.05,1.7,.85),(1.6,1.0,.24),(2,-66,4)); slab(c,(-2.05,1.7,.8),(1.7,1.0,.24),(3,60,-4)); box((-4,1.55,-2),(4,1.72,.58),c); box((-4,-3,-2.1),(4,1.6,-1.4),c); [slab(c,(s*2.6,.6,.2),(.3,3.,4.),(0,s*7,0)) for s in (-1,1)]
+    for i in range(70): x=G.uniform(-1.9,1.9); r_=G.uniform(.03,.09)*(1.7 if abs(x)>1.05 else 1); lump(G,c,(x,G.uniform(1.62,1.95),.60+r_*.35+.35*max(0,abs(x)-1.0)),r_)
+    for q in range(7): x=-1.5+.5*q; wire([(x,1.55,1.52),(x+.04,1.45,1.34-.05*(q%3)),(x+.12*math.sin(q*3),1.42,1.16-.08*(q%2))],.006,mat('rust',(.16,.07,.035),.8))
+    # the site at night: what is left of the house, and two big lamps
+    [box((x-.3,y-.3,0),(x+.3,y+.3,z),c) for x,y,z in ((-7,19,7.),(-3.6,20,4.2),(1.5,21,6.),(5.8,19,3.4),(9.,21,7.5))]; o=slab(c,(-3.,20.,5.2),(9.,4.,.3),(6,14,3)); o=slab(c,(5.5,21.,4.4),(8.,4.,.3),(-4,-19,-3)); [lump(G,c,(G.uniform(-9,11),G.uniform(15,21),.6+G.uniform(0,.8)),G.uniform(.3,1.1)) for i in range(60)]
+    for x,y in ((-3.3,13.5),(4.6,15.)):
+        rod((x,y,.6),(x,y,4.9),.05,mat('steel_')); [rod((x,y,1.6),(x+.8*math.cos(a),y+.8*math.sin(a),.6),.025,mat('steel_'),8) for a in (.4,2.5,4.6)]; box((x-.45,y-.12,4.8),(x+.45,y+.05,5.3),mat('dkc',(.02,.02,.02),.5)); box((x-.40,y-.135,4.84),(x+.40,y-.125,5.26),Mat('fl_','#ffffff').glow(38,'#e9f1ff')); lamp('SPOT',(x,y-.3,5.05),1900,(.86,.93,1.),.12,to=(x*.2,2.5,.6),spot=math.radians(62),blend=.6)
+    suit={'outfit_male_worksuit01':(1.9,.62,.16),'shoes_shoes02':.35}; W=lambda kk: (lambda m,R,h: walks(m,R,h,kk)); 
+    def looks(up=0): 
+        def f(m,R,h): feet(m,R,h,(.05,0,-.14),(-.05,0,.15)); bend(m,R,.10); y=m.X0[AT['LeftArm']][1]; m.reach(R,h,'Left',(.10,h[1]-.02,-.27),(-.6,1.2,-.5)); m.reach(R,h,'Right',(.10,y+.52,.20) if up else (.36,h[1]+.12,.22),(-.3,1.1,.6)); return h
+        return f
+    P={1:((-1.05,5.2,math.radians(-25),looks()),(.10,6.4,math.radians(-120),looks(1)),(1.25,5.6,math.radians(200),looks()),(-.35,8.6,math.radians(60),W(.8))),2:((-.85,6.4,math.radians(66),W(1)),(.25,7.6,math.radians(84),W(-1)),(1.25,6.8,math.radians(98),W(1)),(-.10,10.4,math.radians(80),W(.9))),3:((.42,9.4,math.radians(86),W(1)),(1.30,8.6,math.radians(94),W(-1))),4:((1.20,11.2,math.radians(90),W(1)),),5:()}[k]
+    for x,y,a,f in P:
+        m=Man(1.75,ok({MALE:1,YM+'averagemuscle-averageweight':1.}),('outfit_male_worksuit01','hair_short01','shoes_shoes02')); stand(m,f,(x,y,.60),a,suit); helm(a,-.02,'#e8e8e4'); d=np.array([math.cos(a),math.sin(a),0]); q=np.array(stand.hand('','Head'))+d*.17+np.array([0,0,.155]); b=ball(tuple(q),.026,Mat('hl_','#ffffff').glow(160,'#fff2d8')); b.visible_diffuse=False; b.visible_shadow=False; lamp('SPOT',tuple(q+d*.05),160,(1.,.94,.82),.02,to=tuple(q+d*4-np.array([0,0,1.1])),spot=math.radians(34),blend=.5)
+        if f not in (): r=np.array(stand.hand('Right')); t=u(d-np.array([0,0,.30])); rod(tuple(r),tuple(r+t*.17),.02,mat('dkc',(.02,.02,.02),.5)); lamp('SPOT',tuple(r+t*.2),210,(1.,.95,.86),.02,to=tuple(r+t*4),spot=math.radians(22),blend=.4)
+    m=him() # and he, with one arm out
+    def calls(m,R,h): bend(m,R,-.02); m.turn(R,'Neck',about([0,0,1],.10)); m.turn(R,'Head',about([0,0,1],.12)); y=m.X0[AT['LeftArm']][1]; feet(m,R,h,(0,0,-.12),(0,0,.12)); far=k<4; m.reach(R,h,'Right',(.40,y+.42,.16) if far else (.34,y+.10,.20),(.1,y-.2,.7)); m.reach(R,h,'Left',(.30,y+.02,-.24),(-.1,y-.3,-.6)); return h
+    stand(m,calls,(-.46,.80,-1.17),N-.16,{'outfit_male_worksuit01':(.62,.60,.58),'body':(.8,.76,.72)}); helm(N-.16,-.16); lamp('AREA',(.6,-.6,1.2),2.6,(.45,.58,1.),to=(-.4,.8,.1),shape=(.6,.6)); air((-14,2.0,.61),(14,24,8),.010,.034,3.); eye((.0,-.62,.42),(.03,4,1.24),35.)
+# ---------- and it was finished after all. the same place, the same child
+def home(what):
+    fresh(w,h,spp); stuff(); dusk((.34,.20,.20),(.12,.13,.26),(.012,.020,.065),.75,.5); crayon(TEX+'draw.png'); G=np.random.default_rng(4); pv=mat('pave',(.24,.235,.23),.55); br=pv.node('ShaderNodeTexBrick'); br.inputs['Scale'].default_value=1.; [setattr(br.inputs[n_],'default_value',v) for n_,v in (('Color1',(.27,.26,.25,1)),('Color2',(.19,.185,.18,1)),('Mortar',(.07,.07,.07,1)),('Mortar Size',.012),('Brick Width',.6),('Row Height',.3))]; pv.L(pv.world(),br.inputs['Vector']); pv.color(br.outputs[0]); pv.rough(pv.ramp(pv.noise(.7,5,.6),.42,.62,.12,.6)); box((-60,-6,-.3),(60,90,0),pv)
+    X0,X1,Y0=-11.6,8.6,23.4; wl=mat('wallh',(.62,.58,.52),.8); wl.times(wl.ramp(wl.noise(.5,6,.6),.3,.75,.86,1.04)); w2=mat('wallh2',(.34,.25,.20),.8); fr=mat('frm',(.05,.05,.055),.4); gl=mat('glas',(.02,.03,.045),.06); box((X0,Y0,0),(X1,Y0+9,20.2),wl); box((X0-.1,Y0-.12,0),(X1+.1,Y0,3.1),w2); box((X0-.2,Y0-.25,20.0),(X1+.2,Y0+9,20.6),w2); box((-4,Y0+3,20.6),(0,Y0+7,23.),wl)
+    for f in range(6):
+        z=f*3.3+.95; box((X0,Y0-.10,f*3.3+3.12),(X1,Y0,f*3.3+3.30),wl)
+        for i in range(6):
+            x=X0+1.75+i*3.35
+            if f==0 and 1.0<x<5.2: continue
+            t=G.random(); col=((1.,.72,.40),(1.,.80,.52),(1.,.66,.34),(.86,.90,1.))[G.integers(4)] if t<.82 else None; box((x-1.1,Y0-.05,z),(x+1.1,Y0-.005,z+1.65),gl if col is None else Mat('w%d_%d'%(f,i),col,.4).glow(float(G.uniform(1.1,2.6)),col)); [box((a-.03,Y0-.09,z-.03),(a+.03,Y0,z+1.68),fr) for a in (x-1.1,x-.02,x+1.1)]; [box((x-1.13,Y0-.09,b-.03),(x+1.13,Y0,b+.03),fr) for b in (z,z+1.65)]
+            if col is not None and G.random()<.7: s_=G.choice((-1,1)); a=x+s_*.72; box((min(a,x+s_*1.08),Y0-.062,z+.03),(max(a,x+s_*1.08),Y0-.052,z+1.62),Mat('cu%d_%d'%(f,i),tuple(.55*v for v in col),.9).glow(.45,col))
+            if f: box((x-1.25,Y0-.75,z-.55),(x+1.25,Y0-.10,z-.45),wl); [rod((x-1.2+.2*q,Y0-.72,z-.45),(x-1.2+.2*q,Y0-.72,z+.35),.013,fr,6) for q in range(13)]; rod((x-1.25,Y0-.72,z+.36),(x+1.25,Y0-.72,z+.36),.025,fr,8)
+    x=3.15; box((x-1.9,Y0-2.2,3.0),(x+1.9,Y0,3.22),w2); [box((x+s_*1.75-.1,Y0-2.1,0),(x+s_*1.75+.1,Y0-1.9,3.),w2) for s_ in (-1,1)]; box((x-1.4,Y0-.14,0),(x+1.4,Y0-.125,2.7),Mat('door_',(1.,.80,.52),.3).glow(3.4,(1.,.78,.48))); [box((a-.035,Y0-.17,0),(a+.035,Y0-.12,2.7),fr) for a in (x-1.4,x-.7,x,x+.7,x+1.4)]; lamp('AREA',(x,Y0-1.1,2.95),160,(1.,.80,.52),to=(x,Y0-1.1,0),shape=(3.,1.6)); lamp('SPOT',(x,Y0-.6,2.2),900,(1.,.78,.48),.5,to=(.6,3.,.2),spot=math.radians(40),blend=.8)
+    lw=mat('lawn',(.035,.075,.022),.95); lw.bump(lw.noise(60,6,.8),.9,.05); [box((a,15.5,0),(b,22.4,.12),lw) for a,b in ((-16,.6),(5.7,16))]; lf=mat('leaf',(.07,.15,.035),.6); lf.times(lf.ramp(lf.noise(5.,4,.6),.3,.75,.55,1.35)); VL=[]
+    for x,y,s_ in ((-9.5,17.5,1.),(-5.4,18.2,.9),(-1.4,17.4,.95),(7.4,17.8,1.),(11.3,17.,1.1)):
+        rod((x,y,0),(x+.05,y,2.3*s_),.055,mat('bark',(.10,.07,.05),.9),10); [rod((x+.75*math.cos(a),y+.75*math.sin(a),0),(x+.05,y,1.3),.022,mat('plank',(.24,.16,.08),.8),6) for a in (.5,2.6,4.7)]
+        bl_=[(G.uniform(-.55,.55),G.uniform(-.5,.5),G.uniform(-.5,.75),G.uniform(.34,.62)) for _ in range(9)]
+        for i in range(1300): b0=bl_[i%9]; a=G.normal(0,1,3); a=a/np.linalg.norm(a)*G.uniform(.1,1.15)**.5*b0[3]; c_=np.array([x,y,2.3*s_+.85])+(a+np.array(b0[:3]))*s_; q_=u(G.normal(0,1,3)); b_=u(np.cross(q_,[.3,.5,.8])); r_=G.uniform(.05,.10); VL+=[c_+q_*r_,c_+b_*r_*.55,c_-q_*r_,c_-b_*r_*.55]
+    mesh('lf',VL,[(i*4,i*4+1,i*4+2,i*4+3) for i in range(len(VL)//4)],lf,smooth=False)
+    for x,y in ((-6.8,11.5),(8.2,12.5)): rod((x,y,0),(x,y,3.9),.045,fr); b=ball((x,y,4.02),.16,Mat('gl_','#fff0d0').glow(26,'#ffd9a0')); b.visible_shadow=False; lamp('POINT',(x,y,4.02),190,(1.,.80,.52),.15)
+    dk=mat('far',(.035,.035,.05),.9)
+    for i,(x,w_,z) in enumerate(((-34,9,14.),(-23,8,20.),(-15.5,3.5,11.),(12.,6,13.),(20,9,22.),(32,10,16.))): box((x,44+i%2*6,0),(x+w_,54,z),dk); [box((x+.8+1.6*q,43.9+i%2*6,1.2+3.*f),(x+1.7+1.6*q,43.96+i%2*6,2.4+3.*f),Mat('fw%d%d%d'%(i,q,f),(1,.8,.5)).glow(float(G.uniform(.5,1.3)),((1.,.74,.42),(1.,.84,.62),(.8,.88,1.))[G.integers(3)])) for q in range(int((w_-1)/1.6)) for f in range(int(z/3.)-1) if G.random()<.42]
+    box((-60,38,0),(60,38.4,1.3),mat('hedge',(.02,.04,.018),.95)); k=son(); a=N+.02
+    def alone(m,R,h): feet(m,R,h,(-.02,0,-.07),(.03,0,.075)); y=m.X0[AT['LeftArm']][1]; two=what=='e2'; m.turn(R,'Neck',about([0,0,1],-.16 if two else .14)); m.turn(R,'Head',about([0,0,1],-.24 if two else .22)); m.reach(R,h,'Left',(.0,h[1]-.04,-.20),(-.5,.8,-.4)); m.reach(R,h,'Right',(.03,h[1]+.02,.225),(-.5,.8,.5)); fist(m,R,h,'Right',.8); return h
+    stand(k,alone,(.135,3.47),a,{'shoes_shoes06':.6,'hair_short02':(1.8,1.6,1.5)}); r=np.array(stand.hand('Right')); f=np.array(stand.hand('Right','ForeArm')); r=r+u(r-f)*.055; P=Mat('draw',(.8,.8,.8),.8); P.color(P.picture(TEX+'draw.png')); nu,nv=22,16; V=[]; U_=[]; t=math.radians(-14)
+    for j in range(nv):
+        for i in range(nu): u_,v_=i/(nu-1),j/(nv-1); lx,lz=(u_-.16)*.235,(v_-.97)*.171; V.append(r+np.array([lx*math.cos(t)-lz*math.sin(t)+.004,-.022-.016*math.sin(u_*3.)*(1-v_)-.02*(1-v_)**2,lx*math.sin(t)+lz*math.cos(t)])); U_.append((u_,v_))
+    mesh('draw',V,[(j*nu+i,j*nu+i+1,(j+1)*nu+i+1,(j+1)*nu+i) for j in range(nv-1) for i in range(nu-1)],P,uv=U_)
+    lamp('AREA',(-2.4,.6,2.6),16,(.55,.68,1.),to=(.1,3.4,.8),shape=(1.2,1.2)); lamp('AREA',(2.2,1.9,1.6),5,(1.,.80,.56),to=(.2,3.4,.7),shape=(.8,.8))
+    if what=='e1': eye((.0,-.05,1.02),(0,20,4.3),38.6)
+    else: c=eye((.52,2.02,.98),(.24,3.5,.717),36.); c.data.dof.use_dof=True; c.data.dof.focus_distance=1.46; c.data.dof.aperture_fstop=2.6
+F_={'c1':site,'c3':site,'c2':lunch,'d1':cellar,'d2':cellar,**{k:hole for k in ('h1','h2','h3')},**{k:above for k in ('u1','u2','u3','u4','u5')},'e1':home,'e2':home}
 if __name__=='__main__':
     for k in W_: n,g=(k.split(':')+['base'])[:2]; F_[n](n); [shot(f'{n}_{x}',[x]) for x in g.split(',')]
