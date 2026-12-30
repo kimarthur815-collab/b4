@@ -45,7 +45,7 @@ export function exit(app,G){
   const mine_=()=>{ if(!app.mine?.at) return; G.think('mine','차로 들이받으면 부서질 거야… 내 차!',null,{max:99,gap:0,now:true,s:3}); app.mine.out=true; app.mine.chirp(); setTimeout(()=>{ if(!G.hold&&U.broke) app.mine.call(); },2600); };
   function snap(){ U.broke=true; U.hold=false; U.fall=0; av=0; note('the chain gives way',+turns.toFixed(1)); const p=out_(U.at,-.3,.3); snd.shard?.(.5); snd.one('plate',...p,1.5,1.5,12); snd.one('snap2',...p,1.6,.7,12); buzz([30,20,60]); app.lurch0=(app.lurch0||0)-.012; app.stuck=.55; }
   // in another hall, by hand: before this cell, on this side of it, standing open so far
-  U.stand=(i,j,o,s,k)=>{ U.at=make(i,j,o,s); U.at.still=()=>false; U.k=k; gone=true; lit=0; U.walk=null; U.come=U.open=0; U.load(); U.at.hand=true; was=99; carve(k*TOP,true); return U.at; }; U.place=(a,b)=>out_(U.at,a,b); U.GATE=GATE;
+  U.stand=(i,j,o,s,k)=>{ U.torn=false; U.white=0; U.at=make(i,j,o,s); U.at.still=()=>false; U.k=k; gone=true; lit=0; U.walk=null; U.come=U.open=0; U.load(); U.at.hand=true; was=99; carve(k*TOP,true); return U.at; }; U.place=(a,b)=>out_(U.at,a,b); U.GATE=GATE;
   // through it: nothing of it is left but the hole
   U.burst=()=>{ U.k=1; carve(TOP,false); U.show=[]; U.torn=true; };
   U.drop=()=>{ U.at=null; U.show=null; U.torn=false; U.walk=null; };

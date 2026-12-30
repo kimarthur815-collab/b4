@@ -46,7 +46,7 @@ export function drive(app,G){
   const hands=()=>U.own||U.raw();
   U.raw=()=>({turn:grip?grip.u:(K.r?1:0)-(K.l?1:0),brake:foot!=null||K.b?1:0});
   // ---------- on and off
-  U.enter=()=>{ Object.assign(U,{on:true,s:4,o:0,v:0,w:0,T:0,turn:0,brake:0,dive:0,roll:0,slip:0,nod:0,acc:0,look:[0,0],lamps:0,lead:0,own:null,far:undefined,expo:6.5,run:0,high:0}); U.jolt=[0,0,0]; was=null; grip=foot=null; for(const k in K) K[k]=0; board(); app.tilt=0; place(); };
+  U.enter=()=>{ Object.assign(U,{on:true,s:4,o:0,v:0,w:0,T:0,turn:0,brake:0,dive:0,roll:0,slip:0,nod:0,acc:0,look:[0,0],lamps:0,lead:0,own:null,far:undefined,expo:6.5,run:0,high:0,eyes:null,mirror:false,hit:null}); U.cab.fresh(); U.jolt=[0,0,0]; was=null; grip=foot=null; for(const k in K) K[k]=0; board(); app.tilt=0; place(); };
   U.leave=()=>{ document.body.classList.remove('driving'); U.on=false; app.beams=null; app.force=null; app.tilt=0; app.expo0=0; M.plan?.(null); car.lamp(0,0,0,0); if(el) el.hidden=true; snd.engine(null); };
   U.show=(s,o=0)=>{ U.on=true; U.s=s; U.o=o; U.v=0; U.lamps=1; place(); app.around(Math.floor(me.x/H),Math.floor(me.z/H)); };
   U.kick=(y=0,p=0,r=0)=>{ U.hit=[y,p,r,0]; };

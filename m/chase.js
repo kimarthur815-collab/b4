@@ -118,7 +118,7 @@ export function chase(app,G,D){
   // once more. nothing is seen of it: only the glass, black from where it was broken
   function* again(f){ note('hit'); gone(f); D.controls(false); D.own={turn:0,brake:1}; app.veil(0); snd.engine(null); snd.one('thud',undefined,undefined,2.2,.5); buzz([260]); D.v=0; yield* clock(.65); snd.shard(1); D.run=0; D.cab.dials=.20; D.lamps=.35; const C=D.cab; C.crack=1.5; D.kick(.02,.03,.02); app.veil(1); let drip=0; yield* clock(4.6,(k,t,dt)=>{ C.black=.02+.98*Math.pow(k,1.25); D.lamps=.35*(1-ss(.4,.9,k)); if((drip-=dt)<0){ drip=rand(.3,.7); snd.drip(me.x,me.z,Math.random()*.4); } if(t>1.5&&t-dt<=1.5) say('twice','…또. 멈추지 않았어.',3); C.dials=.20*(1-ss(.75,1,k)); }); yield* clock(.8); app.veil(0); return 'hit'; }
 
-  U.start=g=>{ U.on=true; it=g||run(); }; U.run=run;
+  U.start=g=>{ U.on=true; FLY.length=0; U.day=null; it=g||run(); }; U.run=run;
   // straight into one of the last scenes, by hand
   U.jump=async n=>{ const at=s=>{ D.s=s; D.v=0; }; D.lamps=1; D.run=1; D.cab.dials=.30; app.veil(1); const go=function*(){ if(typeof n==='number') return yield* run(n); if(n==='last'){ at(S_BAN+1); D.v=6; return yield* last(); } if(n==='again'){ at(446); return yield* again(fig('girl')); } if(n==='spared'){ at(446); return yield* spared(fig('girl'),D.at(450.6,.05),450.6); } if(n==='out'){ at(452); return yield* out(); } if(n==='leave'){ at(500); } return 'nothing'; }; app.exit?.stand?.(109,5,0,1,.055); BAN.on=true; BAN.s=S_BAN; U.start(go()); }; U.stop=()=>{ it=null; U.on=false; for(const k in F){ BO.drop(F[k]); } F={}; U.F=F; S.a=0; S.all=0; glim=null; car.lamp(0,0,0,0); D.mirror=false; D.eyes=null; D.own=null; call(); };
   U.step=dt=>{ if(!it) return; const r=it.next(dt); shine(); if(r.done){ it=null; U.end?.(r.value); } };
