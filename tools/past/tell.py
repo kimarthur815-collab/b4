@@ -18,6 +18,8 @@ def voice(w,i):
             else: P.append([s*h/SR,k*h/SR])
             s=None
     P=[p for p in P if p[1]-p[0]>.07]; return x,P
+# where the crawler really speaks. he draws a breath before he goes on, and that would be taken for a word; these were read off a picture of the sound
+SAID={'crawler':[[[.02,.80],[1.72,2.72],[3.38,4.00],[4.40,4.90]],[[.88,2.60],[3.00,4.38]],[[.04,.48],[1.37,2.66]],[[.04,1.20],[2.33,2.74],[3.32,3.74],[4.38,4.84]],[[.04,1.30],[2.28,3.38]],[[.04,.52],[1.12,1.88]]]}
 def words(P,s): # when he says each word: the pieces between the pauses, and the syllables spread over them. a pause comes where there is a comma or a full stop, if that can be
     W=s.split(' '); n=[len(re.sub('[^가-힣]','',w)) for w in W]; best=(1e9,)
     for q in itertools.combinations(range(1,len(W)),len(P)-1): c=(0,)+q+(len(W),); best=min(best,(np.std([np.log(sum(n[u:v])/(b-a)) for (a,b),u,v in zip(P,c,c[1:])])+.6*sum(W[k-1][-1] not in '.,…' for k in q),c))
@@ -51,7 +53,7 @@ def crash(N,cut,far=0.,hi=None): # a car comes, too fast; it sees them, too late
 def hit(N,cut,g,wet,far=0.,hi=None): # the same in that big room. it is quiet sooner than the room would have it
     y=fit(garage(crash(N,cut,far,hi),wet,2.4),N); t=np.arange(N)/SR-cut; return y*(g*np.where(t<.05,1,np.exp(-np.maximum(t-.05,0)*3.4)))[:,None].astype(np.float32)
 def tell(w):
-    o=O[w]; n_=len(STORY[w]); V=[voice(w,i) for i in range(n_)]; L=[]; t=0
+    o=O[w]; n_=len(STORY[w]); V=[(x,SAID[w][i] if w in SAID else P) for i in range(n_) for x,P in [voice(w,i)]]; L=[]; t=0
     for i,(x,P) in enumerate(V): t+=o['gap'][i]; L.append(t); t+=len(x)/SR
     last=t; end=last+o['tail']; N=int((end+1.2)*SR); D=[len(x)/SR for x,P in V]; Z_=[a+b for a,b in zip(L,D)]; seg=lambda i:[(L[i]+a,L[i]+b) for a,b in V[i][1]]; at=[]; F=np.zeros((N,2),np.float32); T=np.arange(N)/SR; near=lambda *a:put(F,*a); cut=None; ramp=lambda *p:np.interp(T,[a for a,_ in p],[b for _,b in p]).astype(np.float32)[:,None]
     if w=='long': cut=Z_[4]+2.7
@@ -61,11 +63,12 @@ def tell(w):
     if w=='crawler':
         near(loop(real(221922,4,18,.5,.5,-31),int((Z_[0]+1.6)*SR))*ramp((0,0),(.8,1),(Z_[0]+.2,1),(Z_[0]+1.6,0))[:int((Z_[0]+1.6)*SR)],0) # they are building
         g=np.random.default_rng(4); [near(garage(real(271170,a,a+.32,.002,.12,-27,st=-3,peak_=True),.35,1.2),t+g.normal(0,.03),1,.5) for t,a in ((1.2,2.53),(1.75,2.90),(2.3,3.28),(4.9,3.62),(5.45,4.02),(6.0,4.35))]
-        z=L[2]+1.05; near(real(712918,.0,2.9,.10,1.0,-15,st=-6,hi=2600),z,1); near(real(712918,.3,2.6,.02,1.1,-19,st=-10,hi=900),z+.25,1); near(real(675741,.18,1.8,.01,.5,-20,st=-3),z+.75,1,-.5); near(real(675741,2.7,3.9,.01,.4,-22,st=-4),z+1.6,1,.5); near(garage(real(675741,6.5,7.7,.01,.4,-29,st=-1),.5,1.8),z+2.7,1,.2); near(game('hall','lamp',db=-26),z+.35)
+        q_=V[2][1]; z=L[2]+q_[0][1]+min(.53,.48*(q_[1][0]-q_[0][1])); hit=z; near(real(712918,.0,2.9,.10,1.0,-15,st=-6,hi=2600),z,1); near(real(712918,.3,2.6,.02,1.1,-19,st=-10,hi=900),z+.25,1); near(real(675741,.18,1.8,.01,.5,-20,st=-3),z+.75,1,-.5); near(real(675741,2.7,3.9,.01,.4,-22,st=-4),z+1.6,1,.5); near(garage(real(675741,6.5,7.7,.01,.4,-29,st=-1),.5,1.8),z+2.7,1,.2); near(game('hall','lamp',db=-26),z+.35)
         s=seg(3); at=[b+.10 for a,b in (s[-3:] if len(s)>=3 else s)]; K=lambda v,q,st:garage(real(687242,*q,.001,.30,-19+v,st=st,peak_=True,lo=140),.42,2.4)
         near(K(-1,(6.80,7.55),-2),L[3]-1.25); near(K(-2,(6.80,7.55),-2.3),L[3]-.85)
         for k,z in enumerate(at): near(K(-2.2*k,(6.80,7.55),-2),z); near(K(-2-2.4*k,(6.80,7.55),-2.4),z+.38) if k<2 else None
-        [near(garage(game('sounds',f's{i%3}',db=-31-1.3*i,peak_=True,hi=700),.8,2.0),Z_[4]-1.2+i*.52,1,-.4+i*.16) for i in range(7)] # they go away, up there
+        go=L[4]+words(V[4][1],STORY[w][4][0])[4]+.6; at+=[hit,go,L[0]+words(V[0][1],STORY[w][0][0])[5]-.45] # and for the pictures: when it comes down, when the first of them goes, when he looks into his lunch box
+        [near(garage(game('sounds',f's{i%3}',db=-31-1.3*i,peak_=True,hi=700),.8,2.0),go+i*.52,1,-.4+i*.16) for i in range(7)] # they go away, up there
         near(real(587372,.2,8,1.5,2.,-41),L[5]-.8)
     if w in ('woman','long'):
         R=loop(real(683707,.3,9.2,.3,.3,-29.5),N)+loop(real(497151,.2,10.2,.3,.3,-37),N,.8); s=seg(2)
