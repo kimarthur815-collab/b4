@@ -46,6 +46,7 @@ const SCENE={
     {who:'her',say:'다 왔어요. 여기는 비 안 와요.',her:'calm'},
     {who:'her',say:'제가 기다린 사람, 여기서 일했어요.',her:'away'},
     {who:'her',say:'키가 아주 컸거든요. 저랑 말할 땐 허리를 이만큼 숙였는데.',her:'smile'},
+    {who:'her',say:'우산을 늘 제 쪽으로 기울여서, 그 사람은 맨날 한쪽 어깨만 젖었어요.',her:'smile'},
     {who:'her',say:'그날부터 여기 계속 서 있었는데, 아무도 저를 안 봤어요.',her:'calm'},
     {who:'her',say:'봐 준 건 그쪽이 처음이에요.',her:'shy'},
     {who:'her',say:'저, 하나만 물어볼게요. 지금 제 얼굴, 이상해요?',her:'calm',ask:[
