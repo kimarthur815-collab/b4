@@ -97,6 +97,7 @@
 ## 리듬 게임
 
 - 망치와 쇠파이프, 판때기, 사슬, 발 구르는 소리: Freesound [75338](https://freesound.org/s/75338/)(Neotone), [415559](https://freesound.org/s/415559/), [415578](https://freesound.org/s/415578/), [415581](https://freesound.org/s/415581/)(hullum), [262516](https://freesound.org/s/262516/)(Stereo surgeon), [100051](https://freesound.org/s/100051/)(menegass), [4832](https://freesound.org/s/4832/)(Zajo) (모두 CC0, [Sonic Pi](https://github.com/sonic-pi-net/sonic-pi)에서). 높낮이와 길이를 바꿔 썼습니다.
+- 나무가 부러지는 소리와 막대가 콘크리트 바닥에 떨어지는 소리: Freesound [164472](https://freesound.org/s/164472/)(deleted_user_2104797), [774269](https://freesound.org/s/774269/)(loganzsound) (모두 CC0). 잘라서 썼습니다.
 - 낮은 줄 소리: Salamander Grand Piano, Alexander Holm ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)). 낮추고 잘라서 썼습니다.
 
 ## 비주얼노벨 장면
