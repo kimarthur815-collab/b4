@@ -43,7 +43,7 @@ export function menu(app,FRONT){
   const pass=async(text,frag,note)=>{ const web=/^https?:/.test(location.protocol)&&!/claude/.test(location.hostname)&&window.top===window, url=web?location.origin+location.pathname+'#'+frag:''; try{ if(navigator.share){ await navigator.share(url?{text,url}:{text}); return; } }catch(e){ if(e.name==='AbortError') return; } try{ await navigator.clipboard.writeText(url?text+' '+url:text); note.textContent='복사했다. 친구한테 붙여 넣자.'; }catch(e){ note.textContent=`친구한테 이 번호를 알려 주자: ${RUN.seed}`; } };
   U.send=()=>pass(`B4 미로 번호 ${RUN.seed}. ${best.outs?`나는 ${best.sec?clock(best.sec):best.min+'분'} 만에 탈출했어.`:'나는 아직 못 나갔어.'} 같은 미로에서 먼저 나가는 사람이 이기는 거야.`,RUN.seed,$('note2'));
   // the time goes along behind the number, so that the friend sees what he has to beat
-  U.tell=()=>pass(`B4에서 ${clock(RUN.t||0)} 만에 나왔어. ${RUN.n?RUN.n+'번 붙잡혔고':'한 번도 안 붙잡혔고'} 난이도는 ${HARD[RUN.d??1].name}. 같은 미로에서 이겨 봐.`,RUN.seed+'.'+Math.max(1,Math.round(RUN.t||0)),$('sent'));
+  U.tell=()=>pass(`B4에서 ${clock(RUN.t||0)} 만에 나왔어. ${RUN.n||RUN.k?(RUN.n||0)+(RUN.k||0)+'번 붙잡혔고':'한 번도 안 붙잡혔고'} 난이도는 ${HARD[RUN.d??1].name}. 같은 미로에서 이겨 봐.`,RUN.seed+'.'+Math.max(1,Math.round(RUN.t||0)),$('sent'));
   // ---------- another number, on the buttons of an elevator
   const good=()=>+typed>0&&+typed<100000, show=()=>{ $('typed').textContent=typed||'00000'; $('typed').classList.toggle('empty',!typed); $('goto').disabled=!good(); };
   const digit=d=>{ if(d==='x') typed=typed.slice(0,-1); else if(typed.length<5&&!(typed===''&&d==='0')) typed+=d; snd.click(); show(); };
