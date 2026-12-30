@@ -290,7 +290,7 @@ body.bout.bye #say{top:auto;bottom:max(30px,calc(var(--b) + 9cqh))!important}
 @media (prefers-reduced-motion:reduce){#card.on .sheet,#card.on .fig{animation:none}}
 /* what one of them remembers: light, his voice, and what he says */
 @font-face{font-family:Past;font-display:block;src:url(ui/pastk.woff2) format("woff2");unicode-range:U+AC00-D7A3,U+2026,U+2C,U+2E,U+3F}
-#past{position:fixed;inset:0;z-index:6;display:none;background:#000;overflow:hidden}
+#past{position:fixed;inset:0;z-index:6;display:none;background:#000;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #past.on{display:block}
 #past :is(canvas,video){position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #past video{display:none;object-fit:cover}
@@ -301,9 +301,13 @@ body.bout.bye #say{top:auto;bottom:max(30px,calc(var(--b) + 9cqh))!important}
 #past .say{left:7cqw;right:7cqw;bottom:max(7.5cqh,calc(var(--b,0px) + 4cqh));text-align:center;font-family:Past,Card,Batang,serif;font-size:clamp(18px,5.5cqh,46px);line-height:1.52;letter-spacing:-.012em;word-break:keep-all;color:#f3ecdc;text-shadow:0 0 2px #000a,0 .1em .5em #000c}
 #past .say span{display:block}
 #past .say i{font-style:normal;opacity:0;transition:opacity .5s}
-#past .say.on i{opacity:1;transition:opacity .7s}
-#past .say:not(.on) i{transition-delay:0s!important}
-#past .hint{right:calc(var(--r) + 26px);top:calc(var(--t,0px) + 20px);font-size:15px;line-height:1.3;font-weight:500;color:#ece9dfa0;text-shadow:0 0 3px #000,0 0 8px #000;opacity:0;transition:opacity .6s}
+#past .say.on i.on{opacity:1;transition:opacity .7s}
+#past.fast .say.on i.on{transition:opacity .35s}
+#past .out{position:absolute;z-index:2;right:calc(var(--r) + 18px);top:calc(var(--t,0px) + 14px);height:44px;padding:0 18px;border-radius:3px;background:#0b0c0b8c;color:#ece9dfd9;box-shadow:inset 0 0 0 1px #ece9df47;font-size:15px;font-weight:600;letter-spacing:-.02em;opacity:0;animation:past 1s 1.1s forwards;touch-action:manipulation}
+#past .out:active{background:var(--lit);color:#12110c}
+@keyframes past{to{opacity:1}}
+@media (hover:hover) and (pointer:fine){#past .out::before{content:"E";display:inline-grid;place-items:center;min-width:22px;height:22px;margin-right:9px;border-radius:3px;background:#ece9dfd9;color:#12110c;font-size:13px}#past .out:hover{background:#2a2b28cc}}
+#past .hint{left:0;right:0;text-align:center;top:calc(var(--t,0px) + 24px);font-size:15px;line-height:1.3;font-weight:500;color:#ece9dfa0;text-shadow:0 0 3px #000,0 0 8px #000;opacity:0;transition:opacity .6s}
 #past .hint.on{opacity:1}
 
 /* ---------- out in the morning ---------- */
