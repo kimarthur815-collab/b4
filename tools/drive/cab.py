@@ -137,14 +137,6 @@ for q in(-1,1):
 pit=mat('pit',(.004,.004,.004),.95); box((0,-.3,.33),(.80,1.0,.02),pit,0); box((0,.925,.32),(.765,.012,.555),pit,0); [box((q*.72,-.3,.5),(.02,1.0,.2),pit,0) for q in(-1,1)]
 # the looking glass outside, on the left: dark
 box((-.905,.660,.985),(.085,.030,.052),black,.018,(0,0,math.radians(18)),5); box((-.805,.690,.940),(.05,.018,.022),black,.01)
-# ---------- the bonnet
-V=[];F=[]; NX,NY=36,22
-for j in range(NY+1):
-    y=1.00+1.10*j/NY
-    for i in range(NX+1): x=-.78+1.56*i/NX; V.append((x,y,.888-.060*(j/NY)**1.5-.075*(j/NY)**9-.030*(x/.78)**4+.010*math.exp(-((abs(x)-.42)/.05)**2)))
-for j in range(NY):
-    for i in range(NX): a=j*(NX+1)+i; F.append((a,a+1,a+NX+2,a+NX+1))
-mesh('bonnet',V,F,paint)
 # ---------- from where it is seen
 c=bpy.data.cameras.new('c'); c.type='PANO'; c.panorama_type='EQUIRECTANGULAR'; c.longitude_min,c.longitude_max=[math.radians(v) for v in AZ]; c.latitude_min,c.latitude_max=[math.radians(v) for v in EL]; c.clip_start=.02; co=link(bpy.data.objects.new('c',c)); co.location=EYE; co.rotation_euler=(math.pi/2,0,0); s.camera=co; s.render.resolution_x=W; s.render.resolution_y=round(W*(EL[1]-EL[0])/(AZ[1]-AZ[0])); s.render.image_settings.file_format='OPEN_EXR'; s.render.image_settings.color_mode='RGBA'; s.render.image_settings.color_depth='16'
 def area(at,to,size,power,spread=180): l=bpy.data.lights.new('a','AREA'); l.shape='RECTANGLE'; l.size,l.size_y=size; l.energy=power; l.spread=math.radians(spread); o=link(bpy.data.objects.new('a',l)); o.location=at; o.rotation_euler=(Vector(to)-Vector(at)).to_track_quat('-Z','Y').to_euler(); return o

@@ -416,3 +416,21 @@ body.bout.bye #say{top:auto;bottom:max(30px,calc(var(--b) + 9cqh))!important}
 #deal .skip{inset:0;width:100%;height:100%}
 .deal :is(#lamp,#nub,#key,#wind,#phone,#act,#say,#hint,#air){display:none!important}
 .deal #halt{opacity:0!important;z-index:6}
+/* at the wheel: the left thumb steers anywhere on its side, the right one brakes */
+#drv{position:fixed;inset:0;z-index:3;touch-action:none;user-select:none;-webkit-user-select:none;cursor:default}
+#drv[hidden]{display:none}
+#drv .wh{position:absolute;left:max(26px,var(--l,0px) + 18px);bottom:max(26px,var(--b) + 18px);width:min(208px,30cqw);height:64px;background:#0b0c0ba8;box-shadow:inset 0 0 0 1.5px #ece9df59;border-radius:3px}
+#drv .wh::before,#drv .wh::after{content:"";position:absolute;top:50%;width:11px;height:11px;border:solid var(--ink);border-width:3px 0 0 3px;opacity:.75}
+#drv .wh::before{left:18px;transform:translateY(-50%) rotate(-45deg)}
+#drv .wh::after{right:18px;transform:translateY(-50%) rotate(135deg)}
+#drv .wh i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;background:#e3aa17;border-radius:3px;transform:translateX(calc(var(--u,0)*min(72px,9.6cqw)))}
+#drv .br{position:absolute;right:max(26px,var(--r,0px) + 18px);bottom:max(26px,var(--b) + 18px);width:min(150px,24cqw);height:84px;display:grid;place-items:center;background:#0b0c0ba8;box-shadow:inset 0 0 0 1.5px #ece9df59;border-radius:3px;color:var(--ink);font-size:19px;font-weight:700;letter-spacing:-.02em}
+#drv .br.on{background:#b3261c;box-shadow:none}
+#drv .br.call{animation:drvcall .5s steps(2) infinite}
+#drv .wh.call i{animation:drvcall .5s steps(2) infinite}
+#drv.go .wh{opacity:0}
+#drv.go .br b{font-size:0}
+#drv.go .br b::after{content:"밟기";font-size:22px}
+#drv.keys .wh,#drv.keys .br{height:44px;font-size:16px;opacity:.9}
+#drv.keys .wh i{height:34px;margin-top:-17px}
+@keyframes drvcall{to{background:#e3aa17;color:#12110c}}

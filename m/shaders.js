@@ -20,11 +20,11 @@ void spots(vec4 l, out vec4 a, out vec4 b){ const vec2 A=vec2(2048.,1904.), B=ve
   else { int k=int(l.x+.5), n=(((k>>6)&7)*8+((k>>2)&7))*4+(k&3); const vec2 q=vec2(.25,1.); vec2 t=vec2(float(n&127),float(32+(n>>7))), w=vec2(float(k&255),float(64+(k>>8))); a=vec4((t*TD*q+l.zw*(TD*q-1.)+.5)/A,(t*TI*q+l.zw*(TI*q-1.)+.5)/B); b=vec4((w*TF*q+l.zw*(TF*q-1.)+.5)/C,(w*TG*q+l.zw*(TG*q-1.)+.5)/B); } }
 // what a cheap torch throws: a hot spot a little beside the middle, a field with the rings of its mirror in it, a rim, and far out the faint light that never met the mirror. w: from the torch outwards
 // the lamps of a car, when it is not a torch (uTdir.w): two hot spots side by side under a sharp edge that rises to the right, and a wide low field
-vec3 beams(vec3 w, float c){ if(c<.12) return vec3(0.); vec3 r=normalize(vec3(-uTdir.z,0.,uTdir.x)), u=cross(r,uTdir.xyz); vec2 v=vec2(dot(w,r),dot(w,u))/c; float x=abs(v.x), y=v.y-max(v.x,0.)*.12, cut=smoothstep(.030,-.012,y); float k=cut*(1.15*exp(-sqr((x-.085)*7.5)-sqr((y+.030)*17.))+.40*exp(-sqr(v.x*2.1)-sqr((y+.080)*8.5))+.12*exp(-sqr(v.x*1.15)-sqr((y+.30)*3.4)))+.018*exp(-sqr(v.x*1.1)-sqr(v.y*1.6)); return vec3(1.,.93,.78)*k; }
+vec3 beams(vec3 w, float c){ if(c<.12) return vec3(0.); vec3 r=normalize(vec3(-uTdir.z,0.,uTdir.x)), u=cross(r,uTdir.xyz); vec2 v=vec2(dot(w,r),dot(w,u))/c; float x=abs(v.x), y=v.y-max(v.x,0.)*.12, cut=smoothstep(.030,-.012,y); float k=cut*(1.15*exp(-sqr((x-.085)*7.5)-sqr((y+.030)*17.))+.40*exp(-sqr(v.x*2.1)-sqr((y+.080)*8.5))+.12*exp(-sqr(v.x*1.15)-sqr((y+.30)*3.4)))+.62*exp(-sqr(v.x*5.2)-sqr((y-.03)*10.5))+.018*exp(-sqr(v.x*1.1)-sqr(v.y*1.6)); return vec3(1.,.93,.78)*k; }
 vec3 pool(vec3 w){ float c=dot(w,uTdir.xyz); if(uTdir.w>.5) return beams(w,c); if(c<.70) return vec3(0.); vec3 r=normalize(vec3(-uTdir.z,0.,uTdir.x)), u=cross(r,uTdir.xyz); vec2 v=vec2(dot(w,r),dot(w,u))/c, h=(v-vec2(.012,-.009))*vec2(1.,1.2); float q=length(v), k=.78*exp(-dot(h,h)*88.); k+=.47*smoothstep(.392,.300,q)*(1.+.040*sin(q*88.+1.5*sin(v.x*9.+v.y*7.)))*(1.+.15*sin(v.x*17.+2.1*sin(v.y*11.+.7))*sin(v.y*14.-1.3*sin(v.x*13.))); k+=.085*smoothstep(.026,.0,abs(q-.338));
   vec3 t=mix(vec3(1.,.985,.93),vec3(1.,.915,.77),smoothstep(.24,.36,q)); return t*k+vec3(.88,.95,1.)*(.050*smoothstep(1.,.90,q)); }
 // dust in the air sends a little of it back before it gets anywhere: what lies on the way to p, seen from right behind the torch
-vec3 dusty(vec3 p){ if(uTor.w<.01) return vec3(0.); vec3 w=p-uCam.xyz; float L=length(w), c=dot(w,uTdir.xyz)/L; if(c<.90) return vec3(0.); float q2=(1.-c*c)/(c*c); return vec3(1.,.97,.90)*(uTor.w*.00036*(.75*exp(-q2*46.)+.25*smoothstep(.19,.03,q2))*atan(L*.437)); }
+vec3 dusty(vec3 p){ if(uTor.w<.01) return vec3(0.); vec3 w=p-uCam.xyz; float L=length(w), c=dot(w,uTdir.xyz)/L; if(c<.90) return vec3(0.); float q2=(1.-c*c)/(c*c); return vec3(1.,.97,.90)*(uTor.w*(uTdir.w>.5?.00011:.00036)*(.75*exp(-q2*46.)+.25*smoothstep(.19,.03,q2))*atan(L*.437)); }
 #ifdef RING_
 // in the ring: four rows of lamps, one above each side
 layout(std140) uniform Ring { mat4 uSk[4]; vec4 uRw; vec4 uRg; vec4 uRh; }; // what each row sees | how bright each is just now | time, how loud it is in the stands, how soft a shadow is, are there any | light that hangs in the air, 0, 0, 0
@@ -60,7 +60,7 @@ vec3 torch(vec3 p, vec3 n){
 #ifdef RING_
  return vec3(0.);
 #else
- if(uTor.w<.01) return vec3(0.); vec3 l=uTor.xyz-p; float d2=dot(l,l), d=sqrt(d2); l/=d; float lit=max(dot(n,l),0.); if(lit<.0005) return vec3(0.); vec3 k=pool(-l); if(k.r<.0005) return k; return k*(uTor.w*(lit*.88+.12)/(d2*.42+2.2))*blocked(p,l); 
+ if(uTor.w<.01) return vec3(0.); vec3 l=uTor.xyz-p; float d2=dot(l,l), d=sqrt(d2); if(uTdir.w>.5&&d>67.) return vec3(0.); l/=d; float lit=max(dot(n,l),0.); if(lit<.0005) return vec3(0.); vec3 k=pool(-l); if(k.r<.0005) return k; return k*(uTor.w*(lit*.88+.12)/(uTdir.w>.5?(d2*.075+24.)/smoothstep(68.,36.,d):d2*.42+2.2))*blocked(p,l); 
 #endif
 }
 // one of four numbers, chosen while drawing. written v[i], windows (direct3d) cannot build the program and draws nothing at all

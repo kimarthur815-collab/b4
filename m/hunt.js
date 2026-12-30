@@ -173,7 +173,7 @@ export function hunt(app,G){
     if(out){ if(b.hop){ b.peek=null; slide(b,F,b.hop); b.moved=(b.moved||0)+b.hop; b.hop=0; pose(b); snd.crack?.(b.x,b.z,1); } return; }
     if(b.unseen<(b.green?.55:.18)) return; // give the eye a moment
     if(b.wait>0){ b.wait-=dt; if(b.wait<=0) b.peek=null; }
-    else { const v=(d>13?3.2:d>6?2.3:1.5)*(b.green?.72:1)*(app.exit?.near()?.58:1), x=b.x,z=b.z; /* close behind you it is as slow as a walk: who keeps walking is not caught */ slide(b,F,v*dt); const m=Math.hypot(b.x-x,b.z-z); b.moved=(b.moved||0)+m; b.lap=(b.lap||0)+m; if(b.lap>.85){ b.lap=0; snd.tread?.(b.x,b.z,1); if(Math.random()<.33){ const p=lurk(b); if(p){ b.peek=p; b.wait=rand(2.5,6); pose(b); return; } } } }
+    else { const v=(d>13?3.68:d>6?2.65:1.73+.77*ss(.6,2.6,b.unseen))*(b.green?.72:1)*(app.exit?.near()?.58:1), x=b.x,z=b.z; /* close behind you it begins as slow as a walk. but whoever does not look round for a while is caught up with */ slide(b,F,v*dt); const m=Math.hypot(b.x-x,b.z-z); b.moved=(b.moved||0)+m; b.lap=(b.lap||0)+m; if(b.lap>.85){ b.lap=0; snd.tread?.(b.x,b.z,1); if(Math.random()<(d>9?.33:.15)){ const p=lurk(b); if(p){ b.peek=p; b.wait=rand(2.5,6); pose(b); return; } } } }
     if((b.re=(b.re||0)-dt)<0){ b.re=.30; pose(b); }
     const w=net.dist(F,b.x,b.z); if((w<1.25||d<.95)&&b.unseen>.4) return grab(b); if(w>44||(!hot(b)&&((b.age>110&&d>16)||(b.age>60&&d>22)))) gone(b,'lost you'); },
   // ---------- the one under the sheet: suit.js ----------
