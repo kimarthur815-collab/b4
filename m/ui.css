@@ -420,6 +420,9 @@ body.bout.bye #say{top:auto;bottom:max(30px,calc(var(--b) + 9cqh))!important}
 .deal #halt{opacity:0!important;z-index:6}
 body.driving :is(.round,#halt,#act,#wind,#nub,#phone,#gaze,#burst,#toss,#letter,#drape,#pads){display:none!important}
 body.driving #say{bottom:auto;top:max(20px,calc(var(--t) + 5cqh))}
+/* a piece of somebody's memory, for a second before everything else */
+#shard{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-events:none}
+#shard[hidden]{display:none}
 /* at the wheel: the left thumb steers anywhere on its side, the right one brakes */
 #drv{position:fixed;inset:0;z-index:3;touch-action:none;user-select:none;-webkit-user-select:none;cursor:default}
 #drv[hidden]{display:none}
