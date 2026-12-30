@@ -1,5 +1,0 @@
-street shut
-street late
-street past1
-street past2
-street far

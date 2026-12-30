@@ -2,6 +2,7 @@
 import sys,os; sys.path.insert(0,'/home/claude/cut/bl'); import grade as G; from grade import *
 R='/home/claude/b4/m/d/past/'; S={ # what lamps are in it, how strong | how long it is exposed | how much bleeds | colour
 'pair':([('street_pair',1)],.95,.16),'wait':([('street_wait',1)],.95,.16),
+**{a:([('street_'+a,1)],e,b) for a,e,b in (('soak',1.1,.12),('tel1',1.1,.14),('tel2',1.0,.10),('s1',.98,.16),('s2',1.03,.16),('s3',1.12,.16),('late',1.32,.16),('shut',1.4,.16),('far',1.4,.16),('let0',1.35,.12),('let1',1.35,.12),('let2',1.35,.12),*((f'past{k}{n}',1.42,.15) for k in (1,2,3) for n in ('','n')))},
 'l1':([('l1_base',1)],1.7,.10),'l2':([('l2_base',1)],1.7,.10),'w1':([('w1_base',1)],2.3,.10),'w2':([('w2_base',1)],2.2,.10),'w3':([('w3_base',1)],2.3,.10),'p1':([('p1_base',1)],2.2,.10),'p2':([('p2_base',1)],2.2,.10),'p3':([('p3_base',1)],2.2,.10),'p3a':([('p3_base',.7),('p3_far',1.5)],1.7,.10),'p3b':([('p3_base',.6),('p3_near',2.3)],1.8,.12),
 'q1':([('q1_base',1)],1.55,.10,(.80,.95,1.05),.45),'q2':([('q2_base',1)],1.55,.10,(.80,.95,1.05),.45),'q3':([('q3_base',1)],1.55,.10,(.80,.95,1.05),.45),
 'wall':([('wall_base',1)],1.75,.10),'wall1':([('wall_base',.8),('wall_far',1.7)],1.5,.10),'wall2':([('wall_base',.7),('wall_near',2.6)],1.6,.12),
