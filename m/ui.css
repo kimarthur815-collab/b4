@@ -87,10 +87,12 @@ button:focus{outline:0}
 @container (max-width:720px){#menu[data-page] #list button small{display:none}}
 #goal>p{font-size:clamp(13px,3.9cqh,18px);line-height:1.5}
 #goal>p b{display:block;font-size:1.42em;line-height:1.35;margin-bottom:.12em;letter-spacing:-.025em;color:var(--ink)}
-#goal ol{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,3.4cqh,22px);margin:clamp(8px,3.2cqh,22px) 0 0;padding:0}
-#goal i{display:block;aspect-ratio:3/2;margin-bottom:clamp(5px,1.9cqh,12px);background:#141613 url(ui/how.webp) 0 0/300% 100%}
-#goal li:nth-child(2) i{background-position:50% 0}
-#goal li:nth-child(3) i{background-position:100% 0}
+#goal ol{list-style:none;display:grid;gap:clamp(6px,2.1cqh,14px);margin:clamp(8px,2.8cqh,22px) 0 0;padding:0}
+#goal li{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:clamp(12px,3.6cqh,20px)}
+#goal i{display:block;aspect-ratio:3/2;height:clamp(40px,12.4cqh,92px);background:#141613 url(ui/how.webp) 0 0/400% 100%}
+#goal li:nth-child(2) i{background-position:33.3333% 0}
+#goal li:nth-child(3) i{background-position:66.6667% 0}
+#goal li:nth-child(4) i{background-position:100% 0}
 #goal span{display:block;font-size:clamp(12px,3.35cqh,15.5px);line-height:1.5;color:#ece9dfb8}
 #goal kbd{display:inline-block;min-width:1.05em;margin-right:.12em;padding:0 .42em;border:1px solid #ece9df66;border-radius:3px;font:inherit;font-size:.86em;line-height:1.45;text-align:center;color:var(--ink)}
 #goal svg{display:inline-block;width:1.1em;height:1.1em;margin-right:.06em;vertical-align:-.16em;color:var(--ink)}
