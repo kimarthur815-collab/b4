@@ -47,10 +47,10 @@ export function drive(app,G){
   U.raw=()=>({turn:grip?grip.u:(K.r?1:0)-(K.l?1:0),brake:foot!=null||K.b?1:0});
   // ---------- on and off
   U.enter=()=>{ Object.assign(U,{on:true,s:4,o:0,v:0,w:0,T:0,turn:0,brake:0,dive:0,roll:0,slip:0,nod:0,acc:0,look:[0,0],lamps:0,lead:0,own:null,far:undefined,expo:6.5,run:0,high:0}); U.jolt=[0,0,0]; was=null; grip=foot=null; for(const k in K) K[k]=0; board(); app.tilt=0; place(); };
-  U.leave=()=>{ U.on=false; app.beams=null; app.force=null; app.tilt=0; app.expo0=0; M.plan?.(null); car.lamp(0,0,0,0); if(el) el.hidden=true; snd.motor?.(null); };
+  U.leave=()=>{ document.body.classList.remove('driving'); U.on=false; app.beams=null; app.force=null; app.tilt=0; app.expo0=0; M.plan?.(null); car.lamp(0,0,0,0); if(el) el.hidden=true; snd.motor?.(null); };
   U.show=(s,o=0)=>{ U.on=true; U.s=s; U.o=o; U.v=0; U.lamps=1; place(); app.around(Math.floor(me.x/H),Math.floor(me.z/H)); };
   U.kick=(y=0,p=0,r=0)=>{ U.hit=[y,p,r,0]; };
-  U.step=dt=>{ if(!U.on) return; dt=Math.min(dt,.05); U.T+=dt; const h=hands(); U.turn+=(h.turn-U.turn)*ease(dt,h.turn?9:7); U.brake+=(h.brake-U.brake)*ease(dt,h.brake?16:10); U.feet=h.brake>.5;
+  U.step=dt=>{ if(!U.on) return; dt=Math.min(dt,.05); U.T+=dt; app.RUN.t=(app.RUN.t||0)+dt; const h=hands(); U.turn+=(h.turn-U.turn)*ease(dt,h.turn?9:7); U.brake+=(h.brake-U.brake)*ease(dt,h.brake?16:10); U.feet=h.brake>.5;
     // along
     const v0=U.v, want=Math.min(U.lead,limit(U.s)), a=h.brake>.5?-10.5:clamp((want-U.v)*2.4,-6,h.gas?4.4:3.3); U.v=Math.max(0,U.v+a*dt); U.s=Math.min(U.far??WAY.all-3,U.s+(U.v+v0)/2*dt); const acc=dt>0?(U.v-v0)/dt:0; U.acc+=(acc-U.acc)*ease(dt,14);
     // across: it answers the wheel only as long as it rolls, and finds back by itself
@@ -60,7 +60,11 @@ export function drive(app,G){
     // it trembles, and shakes when something strikes it
     const m=U.run*(.0006+.0011*Math.min(1,U.v/9)); let j=[Math.sin(U.T*61)*m*.3,Math.sin(U.T*83)*m*.8+Math.sin(U.T*47+1)*m*.6,Math.sin(U.T*53)*m]; if(U.hit){ const q=U.hit; q[3]+=dt; const e=Math.exp(-q[3]*6.5), z=Math.cos(q[3]*31); j=j.map((v,i)=>v+q[i]*e*z); if(q[3]>1) U.hit=null; } U.jolt=j;
     U.rot=-(U.turn*.80+k*2.6*Math.min(1,U.v/3)-U.o*(Math.abs(U.turn)>.06?0:.10)); U.cab.rot+=(clamp(U.rot,-1.15,1.15)-U.cab.rot)*ease(dt,9); U.cab.kmh=U.v*3.6*1.25/200; { const g=U.v<4?U.v/4:U.v<7.4?.45+(U.v-4)/7:.50+(U.v-7.4)/12, r=U.run*(.105+.42*g*(h.brake>.5?.7:1)); U.cab.rpm+=(r-U.cab.rpm)*ease(dt,6); }
-    place(); U.cab.front=.050*U.lamps; if(el&&!el.hidden){ el.children[0].style.setProperty('--u',U.turn.toFixed(3)); el.children[1].classList.toggle('on',h.brake>.5); } snd.motor?.(U); U.play?.step(dt); };
+    place(); U.cab.front=.050*U.lamps+.006; if(el&&!el.hidden){ el.children[0].style.setProperty('--u',U.turn.toFixed(3)); el.children[1].classList.toggle('on',h.brake>.5); } snd.motor?.(U); U.play?.step(dt); };
+  // from the parking place on: it goes dark, and then one sits in it. from: which part one begins with (nothing: from getting in)
+  const wait=s=>new Promise(r=>setTimeout(r,s*1000)); let busy=false; U.go=async from=>{ if(busy||U.on) return; busy=true; const RUN=app.RUN; G.hold=true; app.release?.(); app.guide?.off?.(true); app.hands?.away?.(); snd.one('open',undefined,undefined,.9,.9); if(!RUN.dev){ RUN.road=1; app.save(); } for(let k=0;k<14;k++){ app.veil(1-(k+1)/14); await wait(.035); } document.body.classList.add('driving'); app.freeMouse?.(); app.lampOff?.(); app.HU.clear(); U.mode0=app.HU.mode; app.HU.mode='off'; app.phone?.wait?.(true);
+    await app.wheel(); app.exit.drop(); app.mine.leave(); app.power&&(app.power.show=null); U.hall(); for(const f of [...app.BO.list]) app.BO.drop(f); U.enter(); U.controls(false); app.around(Math.floor(me.x/H),Math.floor(me.z/H)); await app.light(); busy=false; U.play.end=over; from!==undefined?U.play.jump(from):U.play.start(); };
+  function over(r){ if(r==='over'){ U.play.stop(); app.veil(0); G.think('drv-again','손자국이 세 개… 다시 정신 차리고, 처음부터!',null,{max:99,gap:0,now:true,s:3}); setTimeout(()=>{ if(U.on) U.play.start(); },2600); return; } const s=U.play.shot; app.end.road(r,s); setTimeout(()=>{ U.play.stop(); U.on=false; if(el) el.hidden=true; snd.motor?.(null); },2500); }
   U.controls=v=>{ board(); el.hidden=!v; el.classList.toggle('keys',!app.touch); };
   // ---------- what of it lies in the room
   U.world=()=>{ if(!U.ready||!U.car) return 0; const ax=app.axes(); let p=P.far; gl.useProgram(p); gl.uniform3fv(loc(p,'uR'),ax.r); gl.uniform3fv(loc(p,'uU'),ax.u); gl.uniform3fv(loc(p,'uF'),ax.f); gl.bindVertexArray(nil); gl.disable(gl.CULL_FACE); gl.drawArrays(gl.TRIANGLES,0,3); p=P.hood; gl.useProgram(p); gl.uniform4fv(loc(p,'uM'),MA); gl.uniform4f(loc(p,'uB'),.055*U.lamps,0,0,0); gl.bindVertexArray(va); gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_SHORT,0); gl.bindVertexArray(null); return n/3+(U.play?.world?.()||0); };
@@ -69,5 +73,5 @@ export function drive(app,G){
   // the mirror over the windscreen, as long as somebody can be seen in it: the room and who sits behind, drawn once more
   const MC=[.020,1.246,.395], MN=[-.31158,-.13011,-.94127], MX=[.94934,0,-.31425], MY=[-.04089,.99150,-.12352]; U.panes=()=>{ if(!U.mirror||!U.car) return []; const d=v=>{ const a=U.out(0,0,0), b=U.out(...v); return [b[0]-a[0],b[1]-a[1],b[2]-a[2]]; }, c=(x,y)=>U.out(MC[0]+MX[0]*x+MY[0]*y,MC[1]+MX[1]*x+MY[1]*y,MC[2]+MX[2]*x+MY[2]*y); return [{kind:'glass',own:1,f:1,d:.6,p:U.out(...MC),n:d(MN),c:[c(-.126,-.033),c(.126,-.033),c(.126,.033),c(-.126,.033)],at:[Math.floor(me.x/H),Math.floor(me.z/H)],L:{ci:0,cj:0}}]; };
   U.struck=()=>U.cab.hurt();
-  U.draw=(ax,S,seed)=>U.cab.draw(ax,S,seed)+(U.play?.draw()||0);
+  U.draw=(ax,S,seed)=>{ const n=U.cab.draw(ax,S,seed)+(U.play?.draw()||0); /* a photograph of just this */ if(U.snap){ U.snap=false; try{ app.canvas.toBlob(b=>{ if(b) U.play.shot=URL.createObjectURL(b); },'image/jpeg',.9); }catch(e){} } return n; };
   return U; }
