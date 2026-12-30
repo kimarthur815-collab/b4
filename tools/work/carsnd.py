@@ -1,0 +1,21 @@
+# the car's own sounds, rendered without a listener: levels every quarter of a second, and a picture of the spectrum. python3 carsnd.py out.jpg [root]
+import sys,asyncio,base64,os
+if len(sys.argv)>2: os.environ['ROOT']=sys.argv[2]
+sys.path.insert(0,'/home/claude/work'); import numpy as np, cv2; from lib import *
+JS="""async()=>{ const M=await import('./m/world.js'); const {sound}=await import('./m/sound.js'); M.setSeed(5,0); const R=32000,L=30,ctx=new OfflineAudioContext(2,R*L,R); const S=sound(M); S.on=true; S.wake(ctx); for(let k=0;k<200&&!S.ready;k++) await new Promise(r=>setTimeout(r,50)); const me={x:1.2,z:3.35,yaw:1.57}; const o={lamps:[],flick:1,veil:1,odd:0,hush:false,swell:0}; const at=[]; for(let t=.05;t<L-.1;t+=.033) at.push([t,()=>S.listen(me,.033,o)]); const err=[];
+ const C={run:0,v:0,feet:0,acc:0,w:0,car:{k:0},cab:{rpm:0}}; const ev=(t,n,f)=>at.push([t,()=>{ try{ f(); }catch(e){ err.push(n+': '+e.message); } }]);
+ for(let k=0;k<3;k++) ev(.5+k*.5,'step',()=>S.step(0,.85)); ev(2.4,'starter',()=>S.starter(1.1,false)); ev(4.2,'starter ok',()=>S.starter(1.0,true)); ev(29,'off',()=>S.engine(null));
+ for(let t=5.2;t<14.4;t+=.033) ev(t,'engine',()=>{ const u=t-5.2; C.run=1; const v=u<1?0:u<4?(u-1)/3*8.6:u<6.4?8.6:u<7.2?8.6*(1-(u-6.4)/.8):0; C.acc=(v-C.v)/.033; C.v=v; C.feet=u>6.4&&u<7.6?1:0; C.w=u>4.6&&u<5.4?3.1:0; C.cab.rpm=(850+v/8.6*2600)/8000; S.engine(C); }); ev(14.6,'left',()=>S.engine(null));
+ ev(16,'shard',()=>S.shard(1)); ev(18,'smash',()=>S.smash()); ev(21,'tear',()=>S.tear(1,1.25)); ev(23.5,'tear .5',()=>S.tear(.5,.6)); ev(25,'thud',()=>S.one('thud',undefined,undefined,2.2,.5)); ev(27,'sp4',()=>S.one('sp4'));
+ at.sort((a,b)=>a[0]-b[0]); const groups=new Map(); for(const [t,f] of at){ const q=Math.ceil(t*R/128)*128/R; if(!groups.has(q)) groups.set(q,[]); groups.get(q).push(f); } for(const [t,F] of groups) ctx.suspend(t).then(()=>{ for(const f of F) try{ f(); }catch(e){ err.push(e.message); } ctx.resume(); }); const b=await ctx.startRendering(); const a=b.getChannelData(0),c=b.getChannelData(1),o2=new Int16Array(a.length*2); let peak=0; for(let i=0;i<a.length;i++){ peak=Math.max(peak,Math.abs(a[i]),Math.abs(c[i])); o2[i*2]=Math.max(-1,Math.min(1,a[i]))*32767; o2[i*2+1]=Math.max(-1,Math.min(1,c[i]))*32767; } const u=new Uint8Array(o2.buffer); let s=''; for(let i=0;i<u.length;i+=32768) s+=String.fromCharCode(...u.subarray(i,i+32768)); return {s:btoa(s),peak,err:[...new Set(err)]}; }"""
+async def main():
+    port=serve()
+    async with async_playwright() as p:
+        b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--autoplay-policy=no-user-gesture-required']); pg=await b.new_page(); pg.on('console',lambda m: print('[c]',m.text[:300]) if m.type=='error' and '404' not in m.text else None)
+        await pg.goto(f'http://127.0.0.1:{port}/README.md'); await pg.set_content('x'); r=await pg.evaluate(JS); d=np.frombuffer(base64.b64decode(r['s']),'<i2').reshape(-1,2).astype('f4')/32768; R=32000; print('peak',round(r['peak'],2),'errors',r['err'])
+        db=lambda x: 20*np.log10(max(np.sqrt((x**2).mean()),1e-6)); q=[db(d[int(k*.25*R):int((k*.25+.25)*R)]) for k in range(int(len(d)/R*4))]
+        for a,e,n in ((0,2.25,'steps'),(2.25,4,'starter'),(4,5.25,'starter ok'),(5.25,6.25,'idle'),(6.25,9.25,'faster'),(9.25,11.5,'steady, turning'),(11.5,12.75,'brake'),(12.75,14.5,'idle'),(14.5,16,'left'),(16,18,'shard'),(18,21,'smash'),(21,23.5,'tear'),(23.5,25,'tear .5'),(25,27,'thud'),(27,29,'sp4')): print(f'{n:16s}',' '.join(f'{v:.0f}' for v in q[int(a*4):int(e*4)]))
+        m=d.mean(1); n=1024; h=np.hanning(n); S=np.array([np.abs(np.fft.rfft(m[i:i+n]*h)) for i in range(0,len(m)-n,n//2)]).T; G=np.clip((20*np.log10(S+1e-6)+50)/80,0,1); f=np.geomspace(2,n//2-1,300).astype(int); I=(G[f][::-1]*255).astype('u1'); I=cv2.applyColorMap(cv2.resize(I,(1600,420),interpolation=cv2.INTER_AREA),cv2.COLORMAP_INFERNO)
+        for s in range(0,30,2): cv2.putText(I,str(s),(int(s/30*1600),414),0,.5,(255,255,255),1)
+        cv2.imwrite(sys.argv[1],I); d16=(np.clip(d,-1,1)*32767).astype('<i2'); import wave; w=wave.open('/tmp/carsnd.wav','wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(R); w.writeframes(d16.tobytes()); w.close(); await b.close()
+asyncio.run(main())
