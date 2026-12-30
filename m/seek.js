@@ -4,7 +4,7 @@ import {add,about,qrot} from './bodies.js';
 export function seek(app,G){
   const {M,me,cam,BO,snd,car,$}=app, U={on:false,ready:false,log:[]}, rand=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), ss=(a,b,x)=>{ const t=clamp((x-a)/(b-a),0,1); return t*t*(3-2*t); }, wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)), one=L=>L[Math.floor(Math.random()*L.length)], hard=()=>app.hard?.id??1, eye=()=>[cam.x,cam.y,cam.z], speed=()=>Math.hypot(me.vx,me.vz), wait=s=>new Promise(r=>setTimeout(r,s*1000));
   // easy, as it is, hard: how long the battery lasts
-  const LAST=[230,175,135], FAR=[[10,17],[14,22],[15,26]], TALL=1.08; let t=0, foot=0, g=null, p=null, raw=null, last=''; const N=()=>app.HU.net, far=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+  const LAST=[200,138,106], FAR=[[10,17],[14,22],[15,26]], TALL=1.08; let t=0, foot=0, g=null, p=null, raw=null, last=''; const N=()=>app.HU.net, far=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
   const note=(...a)=>{ U.log.push([+U.T.toFixed(1),...a]); if(U.log.length>60) U.log.shift(); }, set=m=>{ U.m=m; t=0; note(m); }, out=v=>app.veil(v?.012:1);
   U.load=()=>U.coming??=(async()=>{ await app.guest('girl'); raw=await (await fetch(new URL('d/child.json',import.meta.url))).json(); U.ready=true; })().catch(e=>{ console.warn('seek',e); U.coming=null; });
   // ---------- where a child would hide: something at her back and at her side, and nobody sees it from here
