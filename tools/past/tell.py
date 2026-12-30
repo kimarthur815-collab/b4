@@ -18,8 +18,8 @@ def voice(w,i):
             else: P.append([s*h/SR,k*h/SR])
             s=None
     P=[p for p in P if p[1]-p[0]>.07]; return x,P
-# where the crawler really speaks. he draws a breath before he goes on, and that would be taken for a word; these were read off a picture of the sound
-SAID={'crawler':[[[.02,.80],[1.72,2.72],[3.38,4.00],[4.40,4.90]],[[.88,2.60],[3.00,4.38]],[[.04,.48],[1.37,2.66]],[[.04,1.20],[2.33,2.74],[3.32,3.74],[4.38,4.84]],[[.04,1.30],[2.28,3.38]],[[.04,.52],[1.12,1.88]]]}
+# where the crawler and the boxer really speak. they draw a breath before they go on, and that would be taken for a word; these were read off a picture of the sound
+SAID={'boxer':[[[.04,1.55],[2.24,3.50],[4.22,5.24]],[[.09,1.53],[2.15,3.96]],[[.09,1.94],[2.52,3.87]],[[.08,1.34],[1.98,3.16]],[[.08,.68],[1.19,2.13],[2.58,3.64]],[[.08,.66],[1.08,2.36],[2.88,4.09],[4.64,6.06]]],'crawler':[[[.02,.80],[1.72,2.72],[3.38,4.00],[4.40,4.90]],[[.88,2.60],[3.00,4.38]],[[.04,.48],[1.37,2.66]],[[.04,1.20],[2.33,2.74],[3.32,3.74],[4.38,4.84]],[[.04,1.30],[2.28,3.38]],[[.04,.52],[1.12,1.88]]]}
 def words(P,s): # when he says each word: the pieces between the pauses, and the syllables spread over them. a pause comes where there is a comma or a full stop, if that can be
     W=s.split(' '); n=[len(re.sub('[^가-힣]','',w)) for w in W]; best=(1e9,)
     for q in itertools.combinations(range(1,len(W)),len(P)-1): c=(0,)+q+(len(W),); best=min(best,(np.std([np.log(sum(n[u:v])/(b-a)) for (a,b),u,v in zip(P,c,c[1:])])+.6*sum(W[k-1][-1] not in '.,…' for k in q),c))
@@ -86,9 +86,9 @@ def tell(w):
         # the others are counted out, he has nobody to be counted against: ten, and it is over
         x=game('deal','r7',db=-25); near(garage(lp(hp(x[:int(3.4*SR)],260),3000),.7,2.2),Z_[1]+.45,1); d=.31; at=[Z_[1]+.55,d]; K=lambda v:game('sounds','c0',db=v,peak_=True)
         for k in range(10): near(garage(K(-27),.4,1.6),at[0]+k*d,1)
-        for k,z in enumerate((L[3]-.75,L[3]-.15,L[3]+1.55,L[3]+2.5)): near(real(232130,.55,1.7,.002,.5,-23-2.5*k,peak_=True),z,1,(-.4,.5,.1,-.2)[k]); near(real(337231,.05,.45,.002,.1,-26-2*k,peak_=True),z-.05)
+        for k,z in enumerate((L[3]-.75,L[3]-.15,L[3]+1.4,L[3]+2.1)): near(real(232130,.55,1.7,.002,.5,-23-2.5*k,peak_=True),z,1,(-.4,.5,.1,-.2)[k]); near(real(337231,.05,.45,.002,.1,-26-2*k,peak_=True),z-.05)
         near(real(52291,1.55,2.4,.05,.2,-27),L[3]+.35); near(real(52291,3.2,4.0,.05,.2,-29),Z_[3]-.3)
-        near(garage(real(886834,.0,2.2,.001,.8,-23,peak_=True),.3,1.6),L[4]+1.9)
+        near(garage(real(886834,.0,2.2,.001,.8,-23,peak_=True),.3,1.6),L[4]+2.1)
         z=L[5]+2.6; e_=max(.3,(end-L[5]-5)/10)
         for k in range(9): near(garage(K(-30),.8,2.2),z+k*e_)
     if w=='guard':
