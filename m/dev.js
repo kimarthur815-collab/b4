@@ -18,7 +18,7 @@ export function dev(app){
   const LIST=[
     ['게임',[['리듬 게임 (기는 것)',()=>play('crawler')],['딸 찾기 (경비원)',()=>play('guard')],['무궁화 꽃 (긴 사람)',()=>play('long')],['복싱 (복서)',()=>play('boxer')],['비주얼노벨 (젖은 여자)',drawn],['카드 싸움 (도박꾼)',()=>app.deal.ready?play('cover'):say('지금은 열 수 없어')]]],
     ['물건',[['망치',()=>G().mine(()=>app.hammer.give())],['눈부신 손전등',()=>G().mine(()=>app.burst.give())],['메두사 머리',()=>G().mine(()=>app.gorgon.give())],['글러브',()=>G().mine(()=>app.fists.give('boxer'))],['러브레터',()=>G().mine(()=>app.letter.give())],['도박꾼의 천',()=>G().mine(()=>app.cloth.give())]]],
-    ['생전 이야기',[...KINDS.map(k=>[k.name,()=>reel(k.id)]),['복서',()=>reel('boxer')]]],
+    ['생전 이야기',[...KINDS.filter(k=>k.id!=='woman').map(k=>[k.name,()=>reel(k.id)]),['복서',()=>reel('boxer')]]],
     ['붙잡힌 그림',[...KINDS.map(k=>[k.name,()=>page(k.id)]),['복서',()=>page('boxer')],...[1,2,3].map(n=>[`손자국 ${n}개`,()=>page(n)])]],
     ['괴물',[...KINDS.map(k=>[k.name,()=>call(k.id)]),['복서',()=>call('boxer')]]],
     ['엘리베이터 지붕',[...KINDS.map(k=>[k.name,()=>hop(k.id)]),['복서',()=>hop('boxer')]]],
