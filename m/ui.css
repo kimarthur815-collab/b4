@@ -52,12 +52,14 @@ button:focus{outline:0}
 #menu:not(.halt) #here,#menu.halt .first,#menu:not(.halt) .later{display:none}
 #menu.halt #go{font-size:var(--f);height:var(--h);line-height:var(--h);margin:0;letter-spacing:inherit}
 #made{position:absolute;right:max(var(--r) + 26px,5.4cqw);bottom:calc(var(--y) - 14px);height:44px;padding:0 0 0 20px;font-size:14px;color:#ece9df8c;text-shadow:0 1px 3px #000a}
-#menu[data-page] #made,#menu.halt #made{display:none}
+/* what one should know before it begins: on the line of the last button, in the middle */
+#heed{position:absolute;left:50%;bottom:calc(var(--y) - var(--h)*.26 - 1px);transform:translateX(-50%);margin:0;font-size:calc(var(--f)*.76);line-height:var(--h);white-space:nowrap;color:#ece9dfb8;text-shadow:0 1px 3px #000a;pointer-events:none}
+#menu[data-page] :is(#made,#heed),#menu.halt :is(#made,#heed){display:none}
 #turn{display:none;position:absolute;left:var(--x);top:max(var(--t) + 20px,8cqh);margin:0;font-size:15px;color:#ece9dfb8}
 @media (pointer:coarse) and (orientation:portrait){#menu:not(.halt):not([data-page]) #turn{display:block}}
 #msg{position:absolute;left:var(--x);bottom:var(--y);margin:0;max-width:min(60cqw,30em);font-size:var(--f);line-height:1.55;word-break:keep-all}
 #msg:empty{display:none}
-#menu.broken :is(#list,#made,#page,#turn){display:none}
+#menu.broken :is(#list,#made,#heed,#page,#turn){display:none}
 #menu.broken{background:#060706d9}
 
 /* a page of it, on the right */
