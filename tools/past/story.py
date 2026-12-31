@@ -42,7 +42,21 @@ S={
  ('아빠 올 때까지만 놀아 주기로 했지. 무궁화 꽃이… 피었습니다.','벽에 팔을 대고 눈을 가린 남자, 뒤에서 살금살금 오는 아이'),
  ('그때 등 뒤에서, 차 소리가 났어.','벽에 커지는 그림자와 하얗게 번지는 빛'),
  ('웃음소리가… 뚝, 끊겼어.','젖은 주차장 바닥에 우산과 장화 한 짝, 비상등만 깜빡이는 차'),
- ('아무도 그만하자고 안 해서… 아직도 하고 있어.','어두운 주차장, 벽에 기대 선 아주 긴 그림자와 바닥에 놓인 우산')]}
+ ('아무도 그만하자고 안 해서… 아직도 하고 있어.','어두운 주차장, 벽에 기대 선 아주 긴 그림자와 바닥에 놓인 우산')],
+# this one is not told in pictures: the game shows it itself (m/then.js, me.py)
+'me':[
+ ('여보세요. 신고할 게 있어요.','지금, 차 안. 전화기에 112'),
+ ('그날 밤에, 비가 왔어요. 주차장으로 내려가는데… 전화가 울렸어요.','운전석. 앞유리의 빗방울과 와이퍼, 울리는 전화기'),
+ ('딱 한 번… 딱 한 번 내려다봤어요.','눈이 전화기로 내려가고, 앞유리 구석에 노란 비옷. 모든 것이 멈춤'),
+ ('앞에 애가 있었어요. 키 큰 남자랑, 무궁화 꽃 놀이를 하고 있었어요. 웃으면서.','멈춘 채로 차 밖으로. 아이와, 벽에 팔을 대고 세는 남자'),
+ ('차 덮개 밑에 숨은 사람도 있었어요. 그 사람은, 다 봤어요.','차 옆에 덮개를 쓴 사람, 라디오 불빛'),
+ ('저만… 앞을 안 보고 있었어요.','다시 운전석. 전화기만 밝음'),
+ ('웃음소리가… 뚝, 끊겼어요.','캄캄함'),
+ ('내려서 봤어야 했는데… 문을 못 열었어요.','금 간 앞유리, 비상등, 우산과 장화 한 짝. 눈이 문으로 갔다가 내려감'),
+ ('그리고 그냥… 갔어요.','장화 뒤로 불빛 두 개가 뒷걸음쳐 멀어짐'),
+ ('애 아빠가 뛰어왔대요. 시합하다 말고, 글러브도 못 벗고.','장화를 든 채 무릎 꿇은 아빠'),
+ ('다들 그날 밤에 멈춰 있는데… 저만, 잊고 살았어요.','모두가 지금 모습으로 바뀌고, 불이 꺼짐'),
+ ('그날 밤 그 차… 제가 운전했어요.','지금, 차 안. 밖이 밝아 옴')]}
 V={ # the voices, said in words. the wet woman has hers already, the tall man is asked for here too
 'crawler':'A Korean construction worker in his fifties. Warm, low, a little hoarse, humble and honest. He speaks slowly and quietly, with a tired smile in his voice that breaks at the end, as if he were telling it to somebody for the first time. Restrained and very sad. Natural acting like in a serious Korean film, realistic human voice, close microphone, no music, no background noise.',
 'cover':'A Korean man in his fifties with a husky, worn smoker\'s voice. Bitter, ashamed, almost mumbling, he confesses something he has never told anybody. Slow, with heavy breaths and small pauses, close to tears but hiding it. Natural acting like in a serious Korean film, realistic human voice, close microphone, no music, no background noise.',

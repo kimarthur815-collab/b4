@@ -298,6 +298,9 @@ body.bout.bye #say{top:auto;bottom:max(30px,calc(var(--b) + 9cqh))!important}
 #past video{display:none;object-fit:cover}
 #past.film video{display:block}
 #past.film canvas{display:none}
+#past.live{background:none}
+#past.live canvas{display:none}
+#past.live::after{content:"";position:absolute;left:0;right:0;bottom:0;height:38%;background:linear-gradient(#0000,#000a);pointer-events:none}
 #past.film::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--dark,0)}
 #past p{position:absolute;margin:0;z-index:1}
 #past .say{left:7cqw;right:7cqw;bottom:max(7.5cqh,calc(var(--b,0px) + 4cqh));text-align:center;font-family:Past,Card,Batang,serif;font-size:clamp(18px,5.5cqh,46px);line-height:1.52;letter-spacing:-.012em;word-break:keep-all;color:#f3ecdc;text-shadow:0 0 2px #000a,0 .1em .5em #000c}
