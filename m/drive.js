@@ -72,6 +72,5 @@ export function drive(app,G){
   U.done=()=>{ was??=new Float32Array(12); was.set(MA); };
   // the mirror over the windscreen, as long as somebody can be seen in it: the room and who sits behind, drawn once more
   const MC=[.020,1.246,.395], MN=[-.31158,-.13011,-.94127], MX=[.94934,0,-.31425], MY=[-.04089,.99150,-.12352]; U.panes=()=>{ if(!U.mirror||!U.car) return []; const d=v=>{ const a=U.out(0,0,0), b=U.out(...v); return [b[0]-a[0],b[1]-a[1],b[2]-a[2]]; }, c=(x,y)=>U.out(MC[0]+MX[0]*x+MY[0]*y,MC[1]+MX[1]*x+MY[1]*y,MC[2]+MX[2]*x+MY[2]*y); return [{kind:'glass',own:1,f:1,d:.6,p:U.out(...MC),n:d(MN),c:[c(-.126,-.033),c(.126,-.033),c(.126,.033),c(-.126,.033)],at:[Math.floor(me.x/H),Math.floor(me.z/H)],L:{ci:0,cj:0}}]; };
-  U.struck=()=>U.cab.hurt();
   U.draw=(ax,S,seed)=>{ const n=(U.view?0:U.cab.draw(ax,S,seed))+(U.play?.draw()||0); /* a photograph of just this */ if(U.snap){ U.snap=false; try{ app.canvas.toBlob(b=>{ if(b) U.play.shot=URL.createObjectURL(b); },'image/jpeg',.9); }catch(e){} } return n; };
   return U; }

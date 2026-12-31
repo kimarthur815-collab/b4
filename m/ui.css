@@ -300,6 +300,7 @@ body.bout.bye #say{top:auto;bottom:max(30px,calc(var(--b) + 9cqh))!important}
 #past.film canvas{display:none}
 #past.live{background:none}
 #past.live canvas{display:none}
+body:has(#past.live) #halt{visibility:hidden} /* it would shine through the other button */
 #past.live::after{content:"";position:absolute;left:0;right:0;bottom:0;height:38%;background:linear-gradient(#0000,#000a);pointer-events:none}
 #past.film::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--dark,0)}
 #past p{position:absolute;margin:0;z-index:1}

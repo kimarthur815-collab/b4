@@ -77,8 +77,8 @@ export function cab(app,D){
     wh=wheel(); P.cab=ready(prog(`#version 300 es\nvoid main(){ vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.); gl_Position=vec4(p,0.,1.); }`,FS)); P.grip=ready(prog(VS2,FS2)); U.ready=true; })().catch(e=>{ U.coming=null; throw e; });
   // as it is found: nothing on the glass but the crack
   U.fresh=()=>Object.assign(U,{rot:0,rpm:0,kmh:0,red:0,left:0,right:0,phone:0,dials:.30,black:0,crack:1,flash:0,sheet:0,slip:0,drift:0,wave:1,damp:0,blind:null,page:null,prints:0,rain:null});
-  // where a place of the car lies in the picture, and where the glass was struck
-  U.spot=v=>{ if(!U.seen) return [.5,.5]; const d=sub(v,EYE), [r,u,f]=U.seen, k=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], w=Math.max(.05,k(d,f)); return [.5+.5*k(d,r)/k(r,r)/w,.5+.5*k(d,u)/k(u,u)/w]; }; U.hurt=()=>U.spot([.03,GP[1]+GT[1]*.375,GP[2]+GT[2]*.375]);
+  // where a place of the car lies in the picture
+  U.spot=v=>{ if(!U.seen) return [.5,.5]; const d=sub(v,EYE), [r,u,f]=U.seen, k=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], w=Math.max(.05,k(d,f)); return [.5+.5*k(d,r)/k(r,r)/w,.5+.5*k(d,u)/k(u,u)/w]; };
   // ---------- the hands lie on the ring and go round with it, as far as arms do
   const ring=(g,k=WHEEL.r)=>{ const c=Math.cos(WHEEL.tilt),s=Math.sin(WHEEL.tilt), x=Math.cos(g)*k,y=Math.sin(g)*k; return [WHEEL.c[0]+x,WHEEL.c[1]+y*c,WHEEL.c[2]-y*s]; };
   function grips(){ const Y=app.use; if(!Y?.ready()) return; for(const [s,g0,o] of [['l',158*R,U.lift?.l||0],['r',22*R,U.lift?.r||0]]){ const g=g0+U.rot, p=ring(g), q=ring(g+(s==='l'?-.02:.02)), A=sub(q,p), e=s==='l'?[-.50,.56,.22]:[-.14,.55,.24]; Y.grasp(s,[p[0],p[1]-o*.3,p[2]+o*.2],A,e,{}); } }
