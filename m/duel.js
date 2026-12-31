@@ -31,10 +31,11 @@ export const HELP={shine:{n:'손전등 비추기',d:'상대가 자주 빗나간�
 // 은/는, 이/가, 을/를, 으로/로
 export const jo=(w,p)=>{ const [a,b]=p.split('/'), c=w.charCodeAt(w.length-1)-0xAC00, t=c>=0&&c<11172?c%28:0; return w+(p==='으로/로'?t&&t!==8?a:b:t?a:b); };
 
-export function duel({hard=1,beaten={},rnd=Math.random}={}){
+// at: which of the three values, for easy, as it is and hard
+export function duel({hard=1,at=L=>L[hard],beaten={},rnd=Math.random}={}){
   const g={turn:0,stake:0,sides:{a:{team:[],on:0,help:{shine:1,cheer:1,feed:1}},b:{team:[],on:0}},over:null}, rand=(a,b)=>a+rnd()*(b-a), OTHER={a:'b',b:'a'};
   // a: my side, b: his
-  const make=(who,side)=>{ const W=WHO[who], hp=Math.round(W.hp*(who==='man'?[.72,.88,1.02][hard]:side==='b'?[.82,.94,1.04][hard]:1)); return {who,name:W.name,hp,max:hp,side,free:side==='b'||!GHOSTS.includes(who)||!!beaten[who],used:{},next:1,weak:0,blind:0,wet:0,hurt:0,frozen:0,charm:0,dodge:0,guard:0,count:0,tired:0,last:''}; };
+  const make=(who,side)=>{ const W=WHO[who], hp=Math.round(W.hp*(who==='man'?at([.72,.88,1.02]):side==='b'?at([.82,.94,1.04]):1)); return {who,name:W.name,hp,max:hp,side,free:side==='b'||!GHOSTS.includes(who)||!!beaten[who],used:{},next:1,weak:0,blind:0,wet:0,hurt:0,frozen:0,charm:0,dodge:0,guard:0,count:0,tired:0,last:''}; };
   g.add=(side,who)=>{ const f=make(who,side); g.sides[side].team.push(f); return f; };
   g.now=side=>g.sides[side].team[g.sides[side].on]; g.left=side=>g.sides[side].team.filter(f=>f.hp>0).length;
   // which of his moves he may choose just now. the last one only does something for somebody who has beaten him before
@@ -64,7 +65,7 @@ export function duel({hard=1,beaten={},rnd=Math.random}={}){
     const hits=m.k==='dice'?1+Math.floor(rnd()*5):m.k||1, aim=m.a*(f.blind&&f.who!=='crawler'?.62:1), mu=match(f.who,e.who); let n=0, sum=0, crit=0;
     if(e.dodge){ out.push({k:'miss',side,gone:1}); say(`${jo(e.name,'은/는')} 거기 없었다!`); f.next=1; f.count=0; return; }
     if(k==='light'&&e.who==='crawler'){ say('눈이 없어서 아무렇지도 않다…',{no:1}); return; }
-    for(let i=0;i<hits;i++){ if((i===0||hits===1)?rnd()>aim:rnd()>Math.max(aim,.8)) { if(i===0) break; continue; } const c2=rnd()<.06, d=Math.max(1,Math.round(m.p*mu*f.next*(f.weak?.62:1)*(e.wet?1.35:1)*(e.guard?.38:1)*(g.stake?1.45:1)*(c2?1.5:1)*(side==='b'?[.62,.74,.88][hard]:1)*rand(1.04,1.24))); n++; sum+=d; crit||=c2; hurt(e,d,{strong:mu>1,weak:mu<1,crit:c2,i,of:hits,m:k}); if(e.hp<=0) break; }
+    for(let i=0;i<hits;i++){ if((i===0||hits===1)?rnd()>aim:rnd()>Math.max(aim,.8)) { if(i===0) break; continue; } const c2=rnd()<.06, d=Math.max(1,Math.round(m.p*mu*f.next*(f.weak?.62:1)*(e.wet?1.35:1)*(e.guard?.38:1)*(g.stake?1.45:1)*(c2?1.5:1)*(side==='b'?at([.62,.74,.88]):1)*rand(1.04,1.24))); n++; sum+=d; crit||=c2; hurt(e,d,{strong:mu>1,weak:mu<1,crit:c2,i,of:hits,m:k}); if(e.hp<=0) break; }
     f.next=1; f.count=0;
     if(!n){ out.push({k:'miss',side}); if(k==='coin'){ say('동전이 뒷면이다!'); hurt(f,Math.round(rand(13,17)),{own:1}); } else say('빗나갔다!'); if(k==='upper') f.tired=1; return; }
     if(crit) say('급소에 맞았다!'); if(mu>1) say('제대로 통했다!',{why:BEATS[f.who][e.who],a:f.who,b:e.who}); else if(mu<1) say('별로 안 통한다…',{why:BEATS[e.who][f.who],a:e.who,b:f.who}); if(hits>1&&n>1) say(`${n}번 맞았다!`);
@@ -86,7 +87,7 @@ export function duel({hard=1,beaten={},rnd=Math.random}={}){
   // ---------- how good a move is, all in all: what it will probably do, and what it is worth besides
   const worth=(f,e,k)=>{ const m=MOVE[k], hits=m.k==='dice'?3:m.k||1, d=m.p*hits*Math.min(1,m.a)*(f.blind?.7:1)*match(f.who,e.who)*f.next*(f.weak?.62:1)*(e.wet?1.35:1); let v=Math.min(d,e.hp*1.05); if(d>=e.hp) v+=22; const low=f.hp/f.max;
     if(k==='home'||k==='sleeve') v=low<.45?46:low<.7?16:0; else if(k==='light') v+=e.blind||e.who==='crawler'?-9:11; else if(k==='stoop') v+=e.weak?0:13; else if(k==='shriek'||k==='rain') v+=e.wet?0:e.hp>45?15:2; else if(k==='still') v+=20; else if(k==='behind') v=e.hp>40?24:12; else if(k==='letter') v=30; else if(k==='hair') v+=e.hurt?3:18; else if(k==='count') v=f.count>1?6:e.hp>50&&low>.4?29:8; else if(k==='breath') v=low<.35?18:8; else if(k==='upper') v-=14; else if(k==='stake') v=g.stake?0:f.hp>e.hp?22:9; else if(k==='coin') v-=5; else if(k==='bite') v+=low<.8?9:0; return v; };
-  g.think=(side='b',wit)=>{ const f=g.now(side), e=g.now(OTHER[side]), w=wit??[.45,.75,.95][hard], L=g.moves(f).map(k=>[k,worth(f,e,k)*rand(1-.55*(1-w),1+.55*(1-w))]).sort((a,b)=>b[1]-a[1]); if(rnd()>w&&L.length>1) return {move:L[Math.floor(rnd()*L.length)][0]}; return {move:L[0][0]}; };
+  g.think=(side='b',wit)=>{ const f=g.now(side), e=g.now(OTHER[side]), w=wit??at([.45,.75,.95]), L=g.moves(f).map(k=>[k,worth(f,e,k)*rand(1-.55*(1-w),1+.55*(1-w))]).sort((a,b)=>b[1]-a[1]); if(rnd()>w&&L.length>1) return {move:L[Math.floor(rnd()*L.length)][0]}; return {move:L[0][0]}; };
   // which ghost he takes: one who beats mine, or at least one whom mine does not beat
-  g.pick=(free,mine,wit)=>{ const w=wit??[.35,.7,.95][hard], v=k=>mine.reduce((s,q)=>s+(match(k,q)-1)*(1)+(1-match(q,k))*.8,0)+rand(0,1.6*(1-w)); return [...free].sort((a,b)=>v(b)-v(a))[0]; };
+  g.pick=(free,mine,wit)=>{ const w=wit??at([.35,.7,.95]), v=k=>mine.reduce((s,q)=>s+(match(k,q)-1)*(1)+(1-match(q,k))*.8,0)+rand(0,1.6*(1-w)); return [...free].sort((a,b)=>v(b)-v(a))[0]; };
   return g; }
